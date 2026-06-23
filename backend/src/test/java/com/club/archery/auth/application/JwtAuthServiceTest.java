@@ -1,0 +1,264 @@
+package com.club.archery.auth.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.club.archery.auth.api.dto.AuthResponse;
+import com.club.archery.auth.api.dto.LoginRequest;
+import com.club.archery.auth.api.dto.RefreshTokenRequest;
+import com.club.archery.auth.api.dto.RegisterRequest;
+import com.club.archery.auth.api.dto.RegistrationResponse;
+import com.club.archery.auth.domain.RefreshToken;
+import com.club.archery.auth.infrastructure.RefreshTokenRepository;
+import com.club.archery.member.application.DuplicateMemberDniException;
+import com.club.archery.member.application.DuplicateMemberEmailException;
+import com.club.archery.member.application.DuplicateMemberRegistrationException;
+import com.club.archery.member.domain.AccountStatus;
+import com.club.archery.member.domain.Member;
+import com.club.archery.member.domain.MemberType;
+import com.club.archery.member.domain.Role;
+import com.club.archery.member.domain.RoleCode;
+import com.club.archery.member.infrastructure.MemberRepository;
+import com.club.archery.member.infrastructure.RoleRepository;
+import com.club.archery.security.JwtTokenService;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
+
+@ExtendWith(MockitoExtension.class)
+class JwtAuthServiceTest {
+
+    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-06-20T21:00:00Z"), ZoneOffset.UTC);
+
+    @Mock
+    private MemberRepository memberRepository;
+
+    @Mock
+    private RoleRepository roleRepository;
+
+    @Mock
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private JwtTokenService jwtTokenService;
+
+    private JwtAuthService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new JwtAuthService(memberRepository, roleRepository, refreshTokenRepository, passwordEncoder, jwtTokenService, FIXED_CLOCK);
+    }
+
+    @Test
+    void registerShouldNormalizeAndPersistPendingMember() {
+        RegisterRequest request = buildRequest();
+        Role role = role(RoleCode.ROLE_STUDENT);
+        Member persistedMember = new Member();
+        persistedMember.setId(42L);
+        persistedMember.setEmail("alice@example.com");
+        persistedMember.setAccountStatus(AccountStatus.PENDING_APPROVAL);
+        persistedMember.setMemberType(MemberType.STUDENT);
+        persistedMember.addRole(role);
+
+        when(memberRepository.existsByEmailIgnoreCase("alice@example.com")).thenReturn(false);
+        when(memberRepository.existsByDniIgnoreCase("12345678A")).thenReturn(false);
+        when(roleRepository.findByCode(RoleCode.ROLE_STUDENT)).thenReturn(Optional.of(role));
+        when(passwordEncoder.encode("PlainPassword1!")).thenReturn("encoded-password");
+        when(memberRepository.saveAndFlush(any(Member.class))).thenReturn(persistedMember);
+
+        RegistrationResponse response = service.register(request);
+
+        ArgumentCaptor<Member> memberCaptor = ArgumentCaptor.forClass(Member.class);
+        verify(memberRepository).saveAndFlush(memberCaptor.capture());
+        Member savedMember = memberCaptor.getValue();
+
+        assertThat(savedMember.getEmail()).isEqualTo("alice@example.com");
+        assertThat(savedMember.getDni()).isEqualTo("12345678A");
+        assertThat(savedMember.getFirstName()).isEqualTo("Alice");
+        assertThat(savedMember.getLastName()).isEqualTo("Archer");
+        assertThat(savedMember.getPhone()).isEqualTo("600123123");
+        assertThat(savedMember.getLicenseNumber()).isEqualTo("LIC-9");
+        assertThat(savedMember.getPasswordHash()).isEqualTo("encoded-password");
+        assertThat(savedMember.getAccountStatus()).isEqualTo(AccountStatus.PENDING_APPROVAL);
+        assertThat(savedMember.getRoles()).extracting(roleItem -> roleItem.getCode().name()).containsExactly("ROLE_STUDENT");
+
+        assertThat(response.memberId()).isEqualTo(42L);
+        assertThat(response.email()).isEqualTo("alice@example.com");
+        assertThat(response.accountStatus()).isEqualTo("PENDING_APPROVAL");
+        assertThat(response.roles()).containsExactly("ROLE_STUDENT");
+    }
+
+    @Test
+    void registerShouldTranslateDatabaseRaceToDuplicateEmailConflict() {
+        RegisterRequest request = buildRequest();
+        Role role = role(RoleCode.ROLE_STUDENT);
+
+        when(memberRepository.existsByEmailIgnoreCase("alice@example.com")).thenReturn(false, true);
+        when(memberRepository.existsByDniIgnoreCase("12345678A")).thenReturn(false, false);
+        when(roleRepository.findByCode(RoleCode.ROLE_STUDENT)).thenReturn(Optional.of(role));
+        when(passwordEncoder.encode("PlainPassword1!")).thenReturn("encoded-password");
+        when(memberRepository.saveAndFlush(any(Member.class))).thenThrow(new DataIntegrityViolationException("duplicate email"));
+
+        assertThatThrownBy(() -> service.register(request))
+                .isInstanceOf(DuplicateMemberEmailException.class)
+                .hasMessage("A member with email 'alice@example.com' already exists.");
+    }
+
+    @Test
+    void registerShouldTranslateDatabaseRaceToDuplicateDniConflict() {
+        RegisterRequest request = buildRequest();
+        Role role = role(RoleCode.ROLE_STUDENT);
+
+        when(memberRepository.existsByEmailIgnoreCase("alice@example.com")).thenReturn(false, false);
+        when(memberRepository.existsByDniIgnoreCase("12345678A")).thenReturn(false, true);
+        when(roleRepository.findByCode(RoleCode.ROLE_STUDENT)).thenReturn(Optional.of(role));
+        when(passwordEncoder.encode("PlainPassword1!")).thenReturn("encoded-password");
+        when(memberRepository.saveAndFlush(any(Member.class))).thenThrow(new DataIntegrityViolationException("duplicate dni"));
+
+        assertThatThrownBy(() -> service.register(request))
+                .isInstanceOf(DuplicateMemberDniException.class)
+                .hasMessage("A member with DNI '12345678A' already exists.");
+    }
+
+    @Test
+    void registerShouldReturnStableGenericConflictWhenDatabaseRaceCannotBeClassified() {
+        RegisterRequest request = buildRequest();
+        Role role = role(RoleCode.ROLE_STUDENT);
+
+        when(memberRepository.existsByEmailIgnoreCase("alice@example.com")).thenReturn(false, false);
+        when(memberRepository.existsByDniIgnoreCase("12345678A")).thenReturn(false, false);
+        when(roleRepository.findByCode(RoleCode.ROLE_STUDENT)).thenReturn(Optional.of(role));
+        when(passwordEncoder.encode("PlainPassword1!")).thenReturn("encoded-password");
+        when(memberRepository.saveAndFlush(any(Member.class))).thenThrow(new DataIntegrityViolationException("duplicate registration"));
+
+        assertThatThrownBy(() -> service.register(request))
+                .isInstanceOf(DuplicateMemberRegistrationException.class)
+                .hasMessage("A member with the provided registration data already exists.");
+    }
+
+    @Test
+    void loginShouldIssueAccessAndRefreshTokensForActiveMember() {
+        Member member = activeMember();
+
+        when(memberRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(member));
+        when(passwordEncoder.matches("PlainPassword1!", "encoded-password")).thenReturn(true);
+        when(jwtTokenService.generateRefreshTokenValue()).thenReturn("refresh-token");
+        when(jwtTokenService.generateAccessToken(any())).thenReturn("access-token");
+        when(jwtTokenService.getAccessTokenExpiresInSeconds()).thenReturn(900L);
+        when(jwtTokenService.getRefreshTokenLifetime()).thenReturn(java.time.Duration.ofDays(30));
+
+        AuthResponse response = service.login(new LoginRequest(" Alice@Example.com ", "PlainPassword1!"));
+
+        ArgumentCaptor<RefreshToken> refreshTokenCaptor = ArgumentCaptor.forClass(RefreshToken.class);
+        verify(refreshTokenRepository).save(refreshTokenCaptor.capture());
+
+        assertThat(refreshTokenCaptor.getValue().getToken()).isEqualTo("refresh-token");
+        assertThat(refreshTokenCaptor.getValue().getMember()).isEqualTo(member);
+        assertThat(refreshTokenCaptor.getValue().getExpiresAt()).isEqualTo(LocalDateTime.of(2026, 7, 20, 21, 0));
+        assertThat(response.accessToken()).isEqualTo("access-token");
+        assertThat(response.refreshToken()).isEqualTo("refresh-token");
+        assertThat(response.tokenType()).isEqualTo("Bearer");
+        assertThat(response.expiresIn()).isEqualTo(900L);
+        assertThat(response.accountStatus()).isEqualTo("ACTIVE");
+    }
+
+    @Test
+    void loginShouldRejectNonActiveMembers() {
+        Member member = activeMember();
+        member.setAccountStatus(AccountStatus.PENDING_APPROVAL);
+
+        when(memberRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(member));
+        when(passwordEncoder.matches("PlainPassword1!", "encoded-password")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.login(new LoginRequest("alice@example.com", "PlainPassword1!")))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("403 FORBIDDEN \"Account is pending approval and cannot authenticate yet.\"");
+    }
+
+    @Test
+    void refreshShouldIssueNewAccessTokenForPersistedRefreshToken() {
+        Member member = activeMember();
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("refresh-token");
+        refreshToken.setMember(member);
+        refreshToken.setExpiresAt(LocalDateTime.of(2026, 7, 1, 21, 0));
+
+        when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token")).thenReturn(Optional.of(refreshToken));
+        when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+        when(jwtTokenService.generateAccessToken(any())).thenReturn("new-access-token");
+        when(jwtTokenService.getAccessTokenExpiresInSeconds()).thenReturn(900L);
+
+        AuthResponse response = service.refresh(new RefreshTokenRequest("refresh-token"));
+
+        assertThat(response.accessToken()).isEqualTo("new-access-token");
+        assertThat(response.refreshToken()).isEqualTo("refresh-token");
+        assertThat(response.message()).isEqualTo("Access token refreshed successfully.");
+    }
+
+    @Test
+    void refreshShouldRejectExpiredRefreshTokens() {
+        Member member = activeMember();
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("refresh-token");
+        refreshToken.setMember(member);
+        refreshToken.setExpiresAt(LocalDateTime.of(2026, 6, 19, 21, 0));
+
+        when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token")).thenReturn(Optional.of(refreshToken));
+
+        assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
+    }
+
+    private RegisterRequest buildRequest() {
+        return new RegisterRequest(
+                " Alice ",
+                " Archer ",
+                " Alice@Example.com ",
+                "PlainPassword1!",
+                " 600123123 ",
+                LocalDate.of(2000, 1, 1),
+                " 12345678a ",
+                " LIC-9 ",
+                LocalDate.of(2030, 6, 1),
+                MemberType.STUDENT,
+                null,
+                null,
+                null
+        );
+    }
+
+    private Role role(RoleCode code) {
+        Role role = new Role();
+        role.setCode(code);
+        return role;
+    }
+
+    private Member activeMember() {
+        Member member = new Member();
+        member.setId(7L);
+        member.setEmail("alice@example.com");
+        member.setPasswordHash("encoded-password");
+        member.setAccountStatus(AccountStatus.ACTIVE);
+        member.addRole(role(RoleCode.ROLE_STUDENT));
+        return member;
+    }
+}

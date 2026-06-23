@@ -1,0 +1,177 @@
+package com.club.archery.member.api;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.club.archery.common.api.GlobalExceptionHandler;
+import com.club.archery.member.api.dto.MemberProfileResponse;
+import com.club.archery.member.application.MemberService;
+import com.club.archery.reservation.api.ReservationAuthorizationService;
+import com.club.archery.security.AuthenticatedMemberPrincipal;
+import com.club.archery.security.JwtAuthenticationFilter;
+import com.club.archery.security.JwtTokenService;
+import com.club.archery.security.MemberAuthenticationService;
+import com.club.archery.security.RestAuthenticationEntryPoint;
+import com.club.archery.security.SecurityConfig;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(controllers = MemberController.class)
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, RestAuthenticationEntryPoint.class, GlobalExceptionHandler.class})
+class MemberControllerSecurityTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private MemberService memberService;
+
+    @MockBean
+    private JwtTokenService jwtTokenService;
+
+    @MockBean
+    private MemberAuthenticationService memberAuthenticationService;
+
+    @MockBean
+    private ReservationAuthorizationService reservationAuthorizationService;
+
+    @Test
+    void getCurrentMemberShouldRequireAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/members/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    void getCurrentMemberShouldResolveAuthenticatedMemberFromJwt() throws Exception {
+        when(jwtTokenService.extractMemberId("valid-token")).thenReturn(7L);
+        when(memberAuthenticationService.loadActivePrincipal(7L)).thenReturn(java.util.Optional.of(principal()));
+        when(memberService.getCurrentMember(7L)).thenReturn(memberProfileResponse());
+
+        mockMvc.perform(get("/api/v1/members/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer valid-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.email").value("alice@example.com"))
+                .andExpect(jsonPath("$.roles[0]").value("ROLE_STUDENT"));
+
+        verify(memberService).getCurrentMember(7L);
+    }
+
+    @Test
+    void updateCurrentMemberShouldUseAuthenticatedSecurityContext() throws Exception {
+        when(jwtTokenService.extractMemberId("valid-token")).thenReturn(7L);
+        when(memberAuthenticationService.loadActivePrincipal(7L)).thenReturn(java.util.Optional.of(principal()));
+        when(memberService.updateCurrentMember(org.mockito.ArgumentMatchers.eq(7L), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(memberProfileResponse());
+
+        mockMvc.perform(put("/api/v1/members/me")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer valid-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Alice",
+                                  "lastName": "Archer",
+                                  "phone": "600123123",
+                                  "bowType": "RECURVE",
+                                  "bowCategory": "OLYMPIC",
+                                  "competitionCategory": "U21"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.competitionCategory").value("U21"));
+
+        verify(memberService).updateCurrentMember(org.mockito.ArgumentMatchers.eq(7L), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void getMemberByIdShouldRequireAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/members/7"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    void getMemberByIdShouldRejectNonAdminMembers() throws Exception {
+        when(jwtTokenService.extractMemberId("student-token")).thenReturn(7L);
+        when(memberAuthenticationService.loadActivePrincipal(7L)).thenReturn(java.util.Optional.of(principal()));
+
+        mockMvc.perform(get("/api/v1/members/11")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer student-token"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    void getMemberByIdShouldAllowAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(memberService.getMemberById(11L)).thenReturn(memberProfileResponse());
+
+        mockMvc.perform(get("/api/v1/members/11")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7));
+
+        verify(memberService).getMemberById(11L);
+    }
+
+    private AuthenticatedMemberPrincipal principal() {
+        return new AuthenticatedMemberPrincipal(
+                7L,
+                "alice@example.com",
+                "ACTIVE",
+                List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
+        );
+    }
+
+    private AuthenticatedMemberPrincipal adminPrincipal() {
+        return new AuthenticatedMemberPrincipal(
+                1L,
+                "admin@example.com",
+                "ACTIVE",
+                List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
+        );
+    }
+
+    private MemberProfileResponse memberProfileResponse() {
+        return new MemberProfileResponse(
+                7L,
+                "Alice",
+                "Archer",
+                "alice@example.com",
+                "600123123",
+                LocalDate.of(2000, 1, 1),
+                "12345678A",
+                "LIC-9",
+                LocalDate.of(2030, 6, 1),
+                "ACTIVE",
+                "STUDENT",
+                "RECURVE",
+                "OLYMPIC",
+                "U21",
+                Set.of("ROLE_STUDENT")
+        );
+    }
+}

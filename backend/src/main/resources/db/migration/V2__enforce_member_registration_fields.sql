@@ -1,0 +1,5 @@
+ALTER TABLE members
+    MODIFY COLUMN phone VARCHAR(32) NOT NULL,
+    MODIFY COLUMN birth_date DATE NOT NULL,
+    MODIFY COLUMN license_number VARCHAR(64) NOT NULL,
+    MODIFY COLUMN license_expiry_date DATE NOT NULL;
