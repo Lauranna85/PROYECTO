@@ -1,5 +1,12 @@
 package com.club.archery.common.api;
 
+import com.club.archery.championship.application.ChampionshipConflictException;
+import com.club.archery.championship.application.ChampionshipNotFoundException;
+import com.club.archery.classschedule.application.ClassEnrollmentNotFoundException;
+import com.club.archery.classschedule.application.ClassEnrollmentStateException;
+import com.club.archery.classschedule.application.ClassScheduleAccessDeniedException;
+import com.club.archery.classschedule.application.ClassScheduleConflictException;
+import com.club.archery.classschedule.application.ClassSessionNotFoundException;
 import com.club.archery.member.application.DuplicateMemberDniException;
 import com.club.archery.member.application.DuplicateMemberEmailException;
 import com.club.archery.member.application.DuplicateMemberRegistrationException;
@@ -92,6 +99,46 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return buildResponse(HttpStatus.FORBIDDEN, "RESERVATION_FORBIDDEN", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler({ClassSessionNotFoundException.class, ClassEnrollmentNotFoundException.class})
+    public ResponseEntity<ApiErrorResponse> handleClassNotFound(
+            RuntimeException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(HttpStatus.NOT_FOUND, "CLASS_NOT_FOUND", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(ClassScheduleAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleClassAccessDenied(
+            ClassScheduleAccessDeniedException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(HttpStatus.FORBIDDEN, "CLASS_FORBIDDEN", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler({ClassScheduleConflictException.class, ClassEnrollmentStateException.class})
+    public ResponseEntity<ApiErrorResponse> handleClassConflict(
+            RuntimeException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(HttpStatus.CONFLICT, "CLASS_CONFLICT", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(ChampionshipNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleChampionshipNotFound(
+            ChampionshipNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(HttpStatus.NOT_FOUND, "CHAMPIONSHIP_NOT_FOUND", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(ChampionshipConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleChampionshipConflict(
+            ChampionshipConflictException exception,
+            HttpServletRequest request
+    ) {
+        return buildResponse(HttpStatus.CONFLICT, "CHAMPIONSHIP_CONFLICT", exception.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -8,6 +8,14 @@ public record ClassSessionSummaryResponse(
         String timeSlot,
         String bowType,
         String bowCategory,
-        String status
+        String status,
+        Long createdByMonitorId,
+        String createdByMonitorName,
+        String notes,
+        long requestedEnrollments,
+        long confirmedEnrollments,
+        long rejectedEnrollments,
+        Long currentUserEnrollmentId,
+        String currentUserEnrollmentStatus
 ) {
 }

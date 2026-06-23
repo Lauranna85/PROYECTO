@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:8080
+@email = admin@clubarchery.es
+@password = 5mT85kO%uEF?
+
+### Login as seeded admin
+# @name login
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Access token from login
+@accessToken = {{login.response.body.accessToken}}
+
+### Refresh token from login
+@refreshToken = {{login.response.body.refreshToken}}
+
+### Get current member profile
+GET {{baseUrl}}/api/v1/members/me
+Authorization: Bearer {{accessToken}}
+
+### Refresh access token
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Create championship as admin
+# @name createChampionship
+POST {{baseUrl}}/api/v1/admin/championships
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "National Open",
+  "modality": "TARGET",
+  "environmentType": "OUTDOOR",
+  "location": "Madrid",
+  "startDate": "2026-07-10",
+  "endDate": "2026-07-12",
+  "externalUrl": "https://example.com/events/national-open",
+  "active": true
+}
+
+### Championship id from create response
+@championshipId = {{createChampionship.response.body.id}}
+
+### Upsert championship result as admin
+PUT {{baseUrl}}/api/v1/admin/championships/{{championshipId}}/results/1
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "rankingPosition": 1,
+  "score": 640,
+  "wonChampionship": true,
+  "notes": "Gold medal"
+}

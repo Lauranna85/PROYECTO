@@ -154,12 +154,13 @@ Expected generated files:
 - `GET /api/v1/members/{id}` remains available only to `ROLE_ADMIN` because it exposes sensitive profile data.
 - `/api/v1/auth/register` persists a pending member request, normalizes duplicate email/DNI conflicts to `409 Conflict`, and does not issue tokens.
 - `/api/v1/auth/login` authenticates only `ACTIVE` members against the persisted member record and encoded password, then returns an access token plus a persisted refresh token.
-- `/api/v1/auth/refresh` validates the persisted refresh token and returns a new access token.
+- `/api/v1/auth/refresh` validates the persisted refresh token, rotates it, and returns a fresh access token plus replacement refresh token.
+- `/api/v1/auth/logout` revokes the submitted refresh token and returns `204 No Content`.
 - Any route not explicitly listed in `SecurityConfig` is now denied by default (`anyRequest().denyAll()`), so new endpoints must be intentionally opened or protected.
 - The backend can now resolve datasource settings either from a full `DB_URL` or from split `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_OPTIONS` variables, which keeps Docker Compose and host-based startup aligned.
 - Sensitive local configuration no longer ships with runtime fallback credentials in `application.yml` or `compose.yaml`; copy `.env.example`, keep those values local-only, and do not reuse them outside dev.
 - Route protection now covers the scaffolded classes, reservations, and championships endpoints so bootstrap writes are no longer publicly reachable.
-- Flyway seeds the initial security roles and the four reservable targets.
+- Flyway seeds the initial security roles, the four reservable targets, and one bootstrap application admin account.
 - Target reservations now use the real backend workflow: exactly four seeded targets, reservation by date plus `MORNING`/`AFTERNOON`, student requests requiring monitor/admin approval, and direct booking for monitors/admins.
 
 ## Member Registration and Approval API
@@ -190,8 +191,14 @@ Expected generated files:
 
 - `POST /api/v1/auth/refresh`
 - Requires a persisted, non-revoked, non-expired refresh token.
-- Returns `200 OK` with a new `accessToken`, the same `refreshToken`, `tokenType`, `expiresIn`, `accountStatus`, and `message`.
+- Returns `200 OK` with a new `accessToken`, a rotated `refreshToken`, `tokenType`, `expiresIn`, `accountStatus`, and `message`.
 - Returns `401 Unauthorized` for invalid or expired refresh tokens.
+
+### Logout and revoke a refresh token
+
+- `POST /api/v1/auth/logout`
+- Accepts the refresh token in the request body.
+- Revokes the active refresh token if it exists and always returns `204 No Content`.
 
 ### Review pending member requests
 
@@ -211,18 +218,151 @@ Expected generated files:
 - Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_ADMIN`.
 - Moves the member to `REJECTED` and returns the updated status.
 
-## Current Authentication Limitations
+## Current Backend Scope Notes
 
-- Refresh tokens are persisted and validated, but refresh-token rotation and logout revocation are not implemented yet.
-- Bootstrap business logic is still partial, but the current route-level authorization is now narrowed as follows:
+- Bootstrap business logic is still partial only where explicitly documented as deferred, but the current route-level authorization is now narrowed as follows:
   - classes listing requires authentication
   - class publish/manage actions require `ROLE_MONITOR` or `ROLE_ADMIN`
+  - pending class enrollment review requires `ROLE_MONITOR` or `ROLE_ADMIN`
   - class enrollment requires `ROLE_STUDENT`
   - enrollment confirmation/rejection requires `ROLE_MONITOR` or `ROLE_ADMIN`
   - reservation creation and availability require authentication
   - pending reservation review plus approve/reject require `ROLE_MONITOR` or `ROLE_ADMIN`
   - reservation cancel requires the reservation owner, `ROLE_MONITOR`, or `ROLE_ADMIN`
-  - championship listing, detail, results, and participation notices require authentication
+- championship listing, detail, results, and participation notices require authentication
+
+### Admin championship setup flow for clean deployments
+
+- Log in with the seeded application admin account created by Flyway.
+- Create each championship through `POST /api/v1/admin/championships`.
+- Publish or correct member results through `PUT /api/v1/admin/championships/{championshipId}/results/{memberId}`.
+- Once a championship exists, members can use the existing authenticated list/detail/results/participation-notice endpoints without any bootstrap-only shortcuts.
+
+## Class Schedule API
+
+### Publish a class session
+
+- `POST /api/v1/classes`
+- Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_MONITOR` or `ROLE_ADMIN`.
+- Request body:
+
+```json
+{
+  "classDate": "2026-06-24",
+  "timeSlot": "MORNING",
+  "bowType": "RECURVE",
+  "bowCategory": "OLYMPIC",
+  "notes": "Intro class"
+}
+```
+
+### Review pending class enrollments
+
+- `GET /api/v1/classes/pending-enrollments`
+- Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_MONITOR` or `ROLE_ADMIN`.
+- Returns requested enrollments ordered for monitor/admin review.
+
+### Enroll in a class session
+
+- `POST /api/v1/classes/{id}/enrollments`
+- Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_STUDENT`.
+- Creates a `REQUESTED` enrollment for monitor/admin review.
+- Rejects duplicate enrollment for the same student and class session with `409 Conflict`.
+
+### Confirm or reject a pending enrollment
+
+- `POST /api/v1/classes/{id}/enrollments/{enrollmentId}/confirm`
+- `POST /api/v1/classes/{id}/enrollments/{enrollmentId}/reject`
+- Require `Authorization: Bearer <accessToken>` for `ROLE_MONITOR` or `ROLE_ADMIN`.
+- Only `REQUESTED` enrollments can transition; repeated decisions return `409 Conflict`.
+- There is intentionally no class capacity limit in v1.
+
+### Class error contract
+
+- `404 Not Found`: missing class session or enrollment
+- `403 Forbidden`: class action not allowed for the current actor
+- `409 Conflict`: duplicate enrollment, duplicate class slot, or invalid enrollment/class state
+
+## Championship API
+
+### List championships
+
+- `GET /api/v1/championships`
+- Requires authentication.
+- Optional query params:
+  - `q`: case-insensitive search by name, location, modality, or environment type
+  - `active`: filter by active state
+
+### Create a championship
+
+- `POST /api/v1/admin/championships`
+- Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_ADMIN`.
+- Request body:
+
+```json
+{
+  "name": "National Open",
+  "modality": "TARGET",
+  "environmentType": "OUTDOOR",
+  "location": "Madrid",
+  "startDate": "2026-07-10",
+  "endDate": "2026-07-12",
+  "externalUrl": "https://example.com/events/national-open",
+  "active": true
+}
+```
+
+- The backend stores admin-created championships with `sourceType = MANUAL`.
+- Returns `409 Conflict` if the date range is invalid.
+
+### Read a championship
+
+- `GET /api/v1/championships/{id}`
+- Requires authentication.
+- Returns championship metadata plus participation-notice counters for the current member context.
+
+### Create a participation notice
+
+- `POST /api/v1/championships/{id}/participation-notices`
+- Requires authentication.
+- Request body:
+
+```json
+{
+  "notes": "I plan to attend with recurve equipment."
+}
+```
+
+- Allows one notice per member and championship.
+- Returns `409 Conflict` if the member already submitted a notice or the championship is inactive.
+
+### List championship results
+
+- `GET /api/v1/championships/results`
+- Requires authentication.
+- Optional query params:
+  - `championshipId`
+  - `memberId`
+- Returns stored result rows with championship and member context.
+
+### Create or update a championship result
+
+- `PUT /api/v1/admin/championships/{championshipId}/results/{memberId}`
+- Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_ADMIN`.
+- Request body:
+
+```json
+{
+  "rankingPosition": 1,
+  "score": 640,
+  "wonChampionship": true,
+  "notes": "Gold medal"
+}
+```
+
+- Creates the result row if it does not exist yet.
+- Updates the same championship/member result row if it already exists.
+- Returns `404 Not Found` when the championship or member does not exist.
 
 ## Target Reservation API
 

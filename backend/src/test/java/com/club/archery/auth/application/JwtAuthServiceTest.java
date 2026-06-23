@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.lenient;
 
 import com.club.archery.auth.api.dto.AuthResponse;
 import com.club.archery.auth.api.dto.LoginRequest;
+import com.club.archery.auth.api.dto.LogoutRequest;
 import com.club.archery.auth.api.dto.RefreshTokenRequest;
 import com.club.archery.auth.api.dto.RegisterRequest;
 import com.club.archery.auth.api.dto.RegistrationResponse;
@@ -29,6 +32,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,6 +69,7 @@ class JwtAuthServiceTest {
     @BeforeEach
     void setUp() {
         service = new JwtAuthService(memberRepository, roleRepository, refreshTokenRepository, passwordEncoder, jwtTokenService, FIXED_CLOCK);
+        lenient().when(refreshTokenRepository.findAllByMember_IdAndRevokedAtIsNull(org.mockito.ArgumentMatchers.anyLong())).thenReturn(List.of());
     }
 
     @Test
@@ -164,6 +169,7 @@ class JwtAuthServiceTest {
         when(jwtTokenService.generateAccessToken(any())).thenReturn("access-token");
         when(jwtTokenService.getAccessTokenExpiresInSeconds()).thenReturn(900L);
         when(jwtTokenService.getRefreshTokenLifetime()).thenReturn(java.time.Duration.ofDays(30));
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         AuthResponse response = service.login(new LoginRequest(" Alice@Example.com ", "PlainPassword1!"));
 
@@ -205,12 +211,43 @@ class JwtAuthServiceTest {
         when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
         when(jwtTokenService.generateAccessToken(any())).thenReturn("new-access-token");
         when(jwtTokenService.getAccessTokenExpiresInSeconds()).thenReturn(900L);
+        when(jwtTokenService.generateRefreshTokenValue()).thenReturn("rotated-refresh-token");
+        when(jwtTokenService.getRefreshTokenLifetime()).thenReturn(java.time.Duration.ofDays(30));
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         AuthResponse response = service.refresh(new RefreshTokenRequest("refresh-token"));
 
         assertThat(response.accessToken()).isEqualTo("new-access-token");
-        assertThat(response.refreshToken()).isEqualTo("refresh-token");
+        assertThat(response.refreshToken()).isEqualTo("rotated-refresh-token");
         assertThat(response.message()).isEqualTo("Access token refreshed successfully.");
+        assertThat(refreshToken.getRevokedAt()).isEqualTo(LocalDateTime.of(2026, 6, 20, 21, 0));
+        verify(refreshTokenRepository).save(any(RefreshToken.class));
+    }
+
+    @Test
+    void refreshShouldRejectOldRefreshTokenAfterSuccessfulRotation() {
+        Member member = activeMember();
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("refresh-token");
+        refreshToken.setMember(member);
+        refreshToken.setExpiresAt(LocalDateTime.of(2026, 7, 1, 21, 0));
+
+        when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token"))
+                .thenReturn(Optional.of(refreshToken), Optional.empty());
+        when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+        when(jwtTokenService.generateAccessToken(any())).thenReturn("new-access-token");
+        when(jwtTokenService.getAccessTokenExpiresInSeconds()).thenReturn(900L);
+        when(jwtTokenService.generateRefreshTokenValue()).thenReturn("rotated-refresh-token");
+        when(jwtTokenService.getRefreshTokenLifetime()).thenReturn(java.time.Duration.ofDays(30));
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        AuthResponse response = service.refresh(new RefreshTokenRequest("refresh-token"));
+
+        assertThat(response.refreshToken()).isEqualTo("rotated-refresh-token");
+        assertThat(refreshToken.getRevokedAt()).isEqualTo(LocalDateTime.of(2026, 6, 20, 21, 0));
+        assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
     }
 
     @Test
@@ -226,6 +263,33 @@ class JwtAuthServiceTest {
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
+
+        assertThat(refreshToken.getRevokedAt()).isEqualTo(LocalDateTime.of(2026, 6, 20, 21, 0));
+    }
+
+    @Test
+    void logoutShouldRevokeActiveRefreshTokenWhenPresent() {
+        Member member = activeMember();
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("refresh-token");
+        refreshToken.setMember(member);
+        refreshToken.setExpiresAt(LocalDateTime.of(2026, 7, 1, 21, 0));
+
+        when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token")).thenReturn(Optional.of(refreshToken));
+
+        service.logout(new LogoutRequest("refresh-token"));
+
+        assertThat(refreshToken.getRevokedAt()).isEqualTo(LocalDateTime.of(2026, 6, 20, 21, 0));
+    }
+
+    @Test
+    void logoutShouldStayIdempotentWhenRefreshTokenIsUnknown() {
+        when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("missing-token")).thenReturn(Optional.empty());
+
+        service.logout(new LogoutRequest("missing-token"));
+
+        verify(refreshTokenRepository).findByTokenAndRevokedAtIsNull("missing-token");
+        verifyNoMoreInteractions(refreshTokenRepository);
     }
 
     private RegisterRequest buildRequest() {

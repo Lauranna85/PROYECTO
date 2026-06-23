@@ -2,6 +2,7 @@ package com.club.archery.auth.api;
 
 import com.club.archery.auth.api.dto.AuthResponse;
 import com.club.archery.auth.api.dto.LoginRequest;
+import com.club.archery.auth.api.dto.LogoutRequest;
 import com.club.archery.auth.api.dto.RefreshTokenRequest;
 import com.club.archery.auth.api.dto.RegisterRequest;
 import com.club.archery.auth.api.dto.RegistrationResponse;
@@ -38,5 +39,11 @@ public class AuthController {
     @PostMapping("/refresh")
     public AuthResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
         return authService.refresh(request);
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody LogoutRequest request) {
+        authService.logout(request);
     }
 }

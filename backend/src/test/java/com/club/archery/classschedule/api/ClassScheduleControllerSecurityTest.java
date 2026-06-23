@@ -1,11 +1,18 @@
 package com.club.archery.classschedule.api;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.club.archery.classschedule.api.dto.ClassEnrollmentReviewResponse;
+import com.club.archery.classschedule.api.dto.ClassSessionSummaryResponse;
 import com.club.archery.classschedule.application.ClassScheduleService;
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.reservation.api.ReservationAuthorizationService;
@@ -15,6 +22,8 @@ import com.club.archery.security.JwtTokenService;
 import com.club.archery.security.MemberAuthenticationService;
 import com.club.archery.security.RestAuthenticationEntryPoint;
 import com.club.archery.security.SecurityConfig;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,11 +64,13 @@ class ClassScheduleControllerSecurityTest {
     @Test
     void listSessionsShouldAllowAuthenticatedMembers() throws Exception {
         authenticate("member-token", principalWithRoles("ROLE_STUDENT"));
-        when(classScheduleService.listSessions()).thenReturn(List.of());
+        when(classScheduleService.listSessions(eq(7L), any())).thenReturn(List.of());
 
         mockMvc.perform(get("/api/v1/classes")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
                 .andExpect(status().isOk());
+
+        verify(classScheduleService).listSessions(eq(7L), any());
     }
 
     @Test
@@ -74,10 +85,73 @@ class ClassScheduleControllerSecurityTest {
     @Test
     void createSessionShouldAllowMonitors() throws Exception {
         authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
+        when(classScheduleService.createSession(eq(7L), any(), any())).thenReturn(new ClassSessionSummaryResponse(
+                15L,
+                LocalDate.of(2026, 6, 24),
+                "MORNING",
+                "RECURVE",
+                "OLYMPIC",
+                "PUBLISHED",
+                7L,
+                "Monitor Member",
+                "Intro class",
+                0,
+                0,
+                0,
+                null,
+                null
+        ));
 
         mockMvc.perform(post("/api/v1/classes")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer monitor-token")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "classDate": "2026-06-24",
+                                  "timeSlot": "MORNING",
+                                  "bowType": "RECURVE",
+                                  "bowCategory": "OLYMPIC",
+                                  "notes": "Intro class"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(15));
+
+        verify(classScheduleService).createSession(eq(7L), any(), any());
+    }
+
+    @Test
+    void pendingEnrollmentsShouldRejectStudents() throws Exception {
+        authenticate("student-token", principalWithRoles("ROLE_STUDENT"));
+
+        mockMvc.perform(get("/api/v1/classes/pending-enrollments")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer student-token"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void pendingEnrollmentsShouldAllowMonitors() throws Exception {
+        authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
+        when(classScheduleService.listPendingEnrollments(eq(7L), any())).thenReturn(List.of(new ClassEnrollmentReviewResponse(
+                9L,
+                5L,
+                LocalDate.of(2026, 6, 24),
+                "MORNING",
+                "RECURVE",
+                "OLYMPIC",
+                11L,
+                "Student Member",
+                "REQUESTED",
+                LocalDateTime.of(2026, 6, 21, 9, 30),
+                "Needs form review"
+        )));
+
+        mockMvc.perform(get("/api/v1/classes/pending-enrollments")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer monitor-token"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].enrollmentId").value(9));
+
+        verify(classScheduleService).listPendingEnrollments(eq(7L), any());
     }
 
     @Test

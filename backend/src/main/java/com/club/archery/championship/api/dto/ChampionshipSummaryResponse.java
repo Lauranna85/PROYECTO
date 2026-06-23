@@ -9,6 +9,7 @@ public record ChampionshipSummaryResponse(
         String environmentType,
         String location,
         LocalDate startDate,
-        LocalDate endDate
+        LocalDate endDate,
+        boolean active
 ) {
 }

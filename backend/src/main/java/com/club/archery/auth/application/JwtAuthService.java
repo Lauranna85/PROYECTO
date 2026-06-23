@@ -2,6 +2,7 @@ package com.club.archery.auth.application;
 
 import com.club.archery.auth.api.dto.AuthResponse;
 import com.club.archery.auth.api.dto.LoginRequest;
+import com.club.archery.auth.api.dto.LogoutRequest;
 import com.club.archery.auth.api.dto.RefreshTokenRequest;
 import com.club.archery.auth.api.dto.RegisterRequest;
 import com.club.archery.auth.api.dto.RegistrationResponse;
@@ -126,17 +127,11 @@ public class JwtAuthService implements AuthService {
         ensureActive(member);
 
         AuthenticatedMemberPrincipal principal = AuthenticatedMemberPrincipal.from(member);
-        String refreshTokenValue = jwtTokenService.generateRefreshTokenValue();
-
-        RefreshToken refreshToken = new RefreshToken();
-        refreshToken.setMember(member);
-        refreshToken.setToken(refreshTokenValue);
-        refreshToken.setExpiresAt(refreshExpiryAt());
-        refreshTokenRepository.save(refreshToken);
+        RefreshToken refreshToken = issueRefreshToken(member);
 
         return new AuthResponse(
                 jwtTokenService.generateAccessToken(principal),
-                refreshTokenValue,
+                refreshToken.getToken(),
                 TOKEN_TYPE,
                 jwtTokenService.getAccessTokenExpiresInSeconds(),
                 member.getAccountStatus().name(),
@@ -145,12 +140,13 @@ public class JwtAuthService implements AuthService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse refresh(RefreshTokenRequest request) {
         RefreshToken refreshToken = refreshTokenRepository.findByTokenAndRevokedAtIsNull(request.refreshToken().trim())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_REFRESH_TOKEN_MESSAGE));
 
         if (refreshToken.getExpiresAt().isBefore(LocalDateTime.ofInstant(Instant.now(clock), ZoneOffset.UTC))) {
+            refreshToken.setRevokedAt(nowUtc());
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_REFRESH_TOKEN_MESSAGE);
         }
 
@@ -158,15 +154,42 @@ public class JwtAuthService implements AuthService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_REFRESH_TOKEN_MESSAGE));
 
         ensureActive(member);
+        refreshToken.setRevokedAt(nowUtc());
+        RefreshToken rotatedRefreshToken = issueRefreshToken(member);
 
         return new AuthResponse(
                 jwtTokenService.generateAccessToken(AuthenticatedMemberPrincipal.from(member)),
-                refreshToken.getToken(),
+                rotatedRefreshToken.getToken(),
                 TOKEN_TYPE,
                 jwtTokenService.getAccessTokenExpiresInSeconds(),
                 member.getAccountStatus().name(),
                 REFRESH_SUCCESS_MESSAGE
         );
+    }
+
+    @Override
+    @Transactional
+    public void logout(LogoutRequest request) {
+        refreshTokenRepository.findByTokenAndRevokedAtIsNull(request.refreshToken().trim())
+                .ifPresent(refreshToken -> refreshToken.setRevokedAt(nowUtc()));
+    }
+
+    private RefreshToken issueRefreshToken(Member member) {
+        revokeActiveRefreshTokens(member.getId());
+
+        String refreshTokenValue = jwtTokenService.generateRefreshTokenValue();
+
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setMember(member);
+        refreshToken.setToken(refreshTokenValue);
+        refreshToken.setExpiresAt(refreshExpiryAt());
+        return refreshTokenRepository.save(refreshToken);
+    }
+
+    private void revokeActiveRefreshTokens(Long memberId) {
+        LocalDateTime revokedAt = nowUtc();
+        refreshTokenRepository.findAllByMember_IdAndRevokedAtIsNull(memberId)
+                .forEach(refreshToken -> refreshToken.setRevokedAt(revokedAt));
     }
 
     private Role resolveFunctionalRole(MemberType memberType) {
@@ -192,6 +215,10 @@ public class JwtAuthService implements AuthService {
                 Instant.now(clock).plus(jwtTokenService.getRefreshTokenLifetime()),
                 ZoneOffset.UTC
         );
+    }
+
+    private LocalDateTime nowUtc() {
+        return LocalDateTime.ofInstant(Instant.now(clock), ZoneOffset.UTC);
     }
 
     private ResponseStatusException invalidCredentials() {

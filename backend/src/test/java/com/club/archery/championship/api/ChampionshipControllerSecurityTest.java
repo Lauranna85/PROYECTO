@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.club.archery.championship.api.dto.ChampionshipParticipationNoticeResponse;
 import com.club.archery.championship.application.ChampionshipService;
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.reservation.api.ReservationAuthorizationService;
@@ -55,7 +56,7 @@ class ChampionshipControllerSecurityTest {
     @Test
     void listChampionshipsShouldAllowAuthenticatedMembers() throws Exception {
         authenticate("member-token");
-        when(championshipService.listChampionships()).thenReturn(List.of());
+        when(championshipService.listChampionships(null, null)).thenReturn(List.of());
 
         mockMvc.perform(get("/api/v1/championships")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
@@ -71,8 +72,16 @@ class ChampionshipControllerSecurityTest {
     @Test
     void participationNoticeShouldAllowAuthenticatedMembers() throws Exception {
         authenticate("member-token");
+        when(championshipService.createParticipationNotice(org.mockito.ArgumentMatchers.eq(5L), org.mockito.ArgumentMatchers.eq(7L), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new ChampionshipParticipationNoticeResponse(1L, 5L, 7L, "Ready", java.time.LocalDateTime.now(), java.time.LocalDateTime.now()));
 
         mockMvc.perform(post("/api/v1/championships/5/participation-notices")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "notes": "Ready"
+                                }
+                                """)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
                 .andExpect(status().isOk());
     }

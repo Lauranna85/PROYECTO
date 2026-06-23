@@ -122,4 +122,18 @@ class AuthControllerSecurityTest {
 
         verify(authService).refresh(any());
     }
+
+    @Test
+    void logoutShouldRemainPublic() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/logout")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "refreshToken": "refresh-token"
+                                }
+                                """))
+                .andExpect(status().isNoContent());
+
+        verify(authService).logout(any());
+    }
 }
