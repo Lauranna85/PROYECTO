@@ -1,0 +1,52 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand-block">
+      <p class="eyebrow">Archery Club Platform</p>
+      <h1>Frontend foundation</h1>
+      <p class="summary">
+        Standalone Angular shell prepared for auth, member profile, reservations, classes, and championships.
+      </p>
+    </div>
+
+    <nav aria-label="Primary navigation" class="nav-list">
+      @for (item of navigationItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+          class="nav-item"
+        >
+          <span>{{ item.label }}</span>
+          <small>{{ item.description }}</small>
+        </a>
+      }
+    </nav>
+
+    @if (isAuthenticated()) {
+      <button type="button" class="login-link logout-button" (click)="logout()">Logout</button>
+    } @else {
+      <a class="login-link" routerLink="/login">Go to login</a>
+    }
+  </aside>
+
+  <div class="content-area">
+    <header class="topbar">
+      <div class="topbar-block">
+        <p class="eyebrow">Backend API</p>
+        <strong>{{ backendBaseUrl }}</strong>
+      </div>
+
+      <div class="topbar-block topbar-block--end">
+        <div>
+          <p class="eyebrow">Current access</p>
+          <strong>{{ memberLabel() }}</strong>
+        </div>
+        <span class="status-chip" [class.status-chip--success]="isAuthenticated()">{{ authStatusLabel() }}</span>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

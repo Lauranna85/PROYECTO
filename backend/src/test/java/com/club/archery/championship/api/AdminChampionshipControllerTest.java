@@ -5,11 +5,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.club.archery.championship.api.dto.AdminChampionshipResponse;
+import com.club.archery.championship.api.dto.ChampionshipResultResponse;
 import com.club.archery.championship.application.ChampionshipConflictException;
+import com.club.archery.championship.application.ChampionshipNotFoundException;
 import com.club.archery.championship.application.ChampionshipService;
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.reservation.api.ReservationAuthorizationService;
@@ -119,6 +122,77 @@ class AdminChampionshipControllerTest {
                 .andExpect(jsonPath("$.path").value("/api/v1/admin/championships"));
     }
 
+    @Test
+    void upsertResultShouldRequireAuthentication() throws Exception {
+        mockMvc.perform(put("/api/v1/admin/championships/9/results/7")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validUpsertResultRequest()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+
+        verifyNoInteractions(championshipService);
+    }
+
+    @Test
+    void upsertResultShouldRejectNonAdminMembers() throws Exception {
+        authenticate("student-token", 7L, "ROLE_STUDENT");
+
+        mockMvc.perform(put("/api/v1/admin/championships/9/results/7")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer student-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validUpsertResultRequest()))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(championshipService);
+    }
+
+    @Test
+    void upsertResultShouldAllowAdmins() throws Exception {
+        authenticate("admin-token", 1L, "ROLE_ADMIN");
+        when(championshipService.upsertResult(any(), any(), any())).thenReturn(new ChampionshipResultResponse(
+                15L,
+                9L,
+                "Spring Open",
+                7L,
+                "Ada Archer",
+                1,
+                680,
+                true,
+                "National record"
+        ));
+
+        mockMvc.perform(put("/api/v1/admin/championships/9/results/7")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validUpsertResultRequest()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resultId").value(15))
+                .andExpect(jsonPath("$.championshipId").value(9))
+                .andExpect(jsonPath("$.memberId").value(7))
+                .andExpect(jsonPath("$.rankingPosition").value(1))
+                .andExpect(jsonPath("$.score").value(680))
+                .andExpect(jsonPath("$.wonChampionship").value(true))
+                .andExpect(jsonPath("$.notes").value("National record"));
+
+        verify(championshipService).upsertResult(any(), any(), any());
+    }
+
+    @Test
+    void upsertResultShouldReturnNotFoundWhenChampionshipDoesNotExist() throws Exception {
+        authenticate("admin-token", 1L, "ROLE_ADMIN");
+        when(championshipService.upsertResult(any(), any(), any()))
+                .thenThrow(new ChampionshipNotFoundException(99L));
+
+        mockMvc.perform(put("/api/v1/admin/championships/99/results/7")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validUpsertResultRequest()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("CHAMPIONSHIP_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Championship 99 was not found."))
+                .andExpect(jsonPath("$.path").value("/api/v1/admin/championships/99/results/7"));
+    }
+
     private void authenticate(String token, Long memberId, String role) {
         AuthenticatedMemberPrincipal principal = new AuthenticatedMemberPrincipal(
                 memberId,
@@ -156,6 +230,17 @@ class AdminChampionshipControllerTest {
                   "endDate": "2026-07-10",
                   "externalUrl": "https://club.example/championships/broken-range-open",
                   "active": true
+                }
+                """;
+    }
+
+    private String validUpsertResultRequest() {
+        return """
+                {
+                  "rankingPosition": 1,
+                  "score": 680,
+                  "wonChampionship": true,
+                  "notes": "National record"
                 }
                 """;
     }

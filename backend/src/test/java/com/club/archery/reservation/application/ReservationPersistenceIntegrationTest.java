@@ -26,7 +26,7 @@ import org.springframework.context.annotation.Import;
 
 @DataJpaTest
 @ActiveProfiles("integration")
-@Import(BootstrapReservationService.class)
+@Import(ReservationServiceImpl.class)
 class ReservationPersistenceIntegrationTest {
 
     private static final Set<TargetReservationStatus> ACTIVE_STATUSES = Set.of(

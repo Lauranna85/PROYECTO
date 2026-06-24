@@ -1,0 +1,13 @@
+<section class="section-card">
+  <header>
+    <p class="eyebrow">{{ eyebrow() }}</p>
+    <h2>{{ title() }}</h2>
+    @if (description()) {
+      <p class="description">{{ description() }}</p>
+    }
+  </header>
+
+  <div class="content">
+    <ng-content />
+  </div>
+</section>

@@ -1,6 +1,6 @@
-# Archery Backend Bootstrap
+# Archery Backend v1
 
-Initial Spring Boot backend skeleton for the archery club platform.
+Spring Boot backend for the archery club platform, complete for the agreed v1 scope.
 
 ## Stack
 
@@ -28,16 +28,17 @@ src/main/java/com/club/archery
 └─ security
 ```
 
-This bootstrap includes:
+This backend includes:
 
-- modular package skeleton
-- JPA-backed member registration and approval flow
-- bootstrap controllers and services for the remaining modules
-- JPA repositories
-- Flyway initial schema
-- lightweight Dockerfile
+- JWT-based authentication with access-token and refresh-token flows
+- member registration, approval, login, refresh, logout, and profile endpoints
+- class scheduling and enrollment workflows
+- target reservation availability, request, review, and cancellation workflows
+- championship administration, participation notices, and results workflows
+- JPA repositories and Flyway-managed schema/seeds
+- local Docker Compose support and a lightweight Dockerfile
 
-Business logic is intentionally partial: the member registration/authentication slice is real, while several non-member modules still contain bootstrap-only endpoints.
+Backend v1 is complete for the currently agreed product scope. Anything not listed here should be treated as future work, not as partially implemented v1 behavior.
 
 ## Local Setup
 
@@ -159,8 +160,8 @@ Expected generated files:
 - Any route not explicitly listed in `SecurityConfig` is now denied by default (`anyRequest().denyAll()`), so new endpoints must be intentionally opened or protected.
 - The backend can now resolve datasource settings either from a full `DB_URL` or from split `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_OPTIONS` variables, which keeps Docker Compose and host-based startup aligned.
 - Sensitive local configuration no longer ships with runtime fallback credentials in `application.yml` or `compose.yaml`; copy `.env.example`, keep those values local-only, and do not reuse them outside dev.
-- Route protection now covers the scaffolded classes, reservations, and championships endpoints so bootstrap writes are no longer publicly reachable.
-- Flyway seeds the initial security roles, the four reservable targets, and one bootstrap application admin account.
+- Route protection now covers classes, reservations, and championships endpoints so privileged writes are no longer publicly reachable.
+- Flyway seeds the initial security roles, the four reservable targets, and one initial application admin account.
 - Target reservations now use the real backend workflow: exactly four seeded targets, reservation by date plus `MORNING`/`AFTERNOON`, student requests requiring monitor/admin approval, and direct booking for monitors/admins.
 
 ## Member Registration and Approval API
@@ -220,7 +221,7 @@ Expected generated files:
 
 ## Current Backend Scope Notes
 
-- Bootstrap business logic is still partial only where explicitly documented as deferred, but the current route-level authorization is now narrowed as follows:
+- Backend v1 is complete for the following delivered scope:
   - classes listing requires authentication
   - class publish/manage actions require `ROLE_MONITOR` or `ROLE_ADMIN`
   - pending class enrollment review requires `ROLE_MONITOR` or `ROLE_ADMIN`
@@ -231,12 +232,20 @@ Expected generated files:
   - reservation cancel requires the reservation owner, `ROLE_MONITOR`, or `ROLE_ADMIN`
 - championship listing, detail, results, and participation notices require authentication
 
+### Explicitly deferred beyond v1
+
+- class capacity limits, waitlists, and attendance tracking
+- reservation pricing, payments, and multi-target booking flows
+- championship ingestion/sync from external providers
+- broader member self-service editing for admin-controlled identity/security fields
+- committed Maven Wrapper files
+
 ### Admin championship setup flow for clean deployments
 
 - Log in with the seeded application admin account created by Flyway.
 - Create each championship through `POST /api/v1/admin/championships`.
 - Publish or correct member results through `PUT /api/v1/admin/championships/{championshipId}/results/{memberId}`.
-- Once a championship exists, members can use the existing authenticated list/detail/results/participation-notice endpoints without any bootstrap-only shortcuts.
+- Once a championship exists, members can use the existing authenticated list/detail/results/participation-notice endpoints directly.
 
 ## Class Schedule API
 
@@ -442,5 +451,5 @@ Expected generated files:
 - `PUT /api/v1/members/me`
 - Requires `Authorization: Bearer <accessToken>`.
 - Editable fields are currently limited to `firstName`, `lastName`, `phone`, `bowType`, `bowCategory`, and `competitionCategory`.
-- Sensitive/admin-controlled fields such as `email`, `dni`, `accountStatus`, `roles`, password data, and approval metadata remain non-editable in this bootstrap slice.
+- Sensitive/admin-controlled fields such as `email`, `dni`, `accountStatus`, `roles`, password data, and approval metadata remain non-editable in v1.
 - If the access token is missing or invalid, `/api/v1/members/me` returns `401 Unauthorized`.

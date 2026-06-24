@@ -1,0 +1,19 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+ul {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}
+
+.note-box {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-weight: 600;
+}

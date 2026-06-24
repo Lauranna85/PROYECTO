@@ -1,0 +1,45 @@
+<div class="login-layout">
+  <app-section-card
+    eyebrow="Authentication"
+    title="Member login"
+    description="Authenticate against the existing backend and bootstrap the current member profile for protected frontend routes."
+  >
+    <div class="callout">
+      <strong>Backend endpoint</strong>
+      <span>{{ apiBaseUrl }}/auth/login</span>
+    </div>
+
+    <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
+      <label>
+        Email
+        <input type="email" formControlName="email" placeholder="member@example.com" autocomplete="email" />
+      </label>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <p class="field-error">Enter a valid email address.</p>
+      }
+
+      <label>
+        Password
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+      </label>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <p class="field-error">Password is required.</p>
+      }
+
+      @if (errorMessage(); as message) {
+        <div class="error-banner" role="alert">{{ message }}</div>
+      }
+
+      <button type="submit" [disabled]="form.invalid || isSubmitting()">
+        {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
+      </button>
+    </form>
+
+    <a routerLink="/" class="back-link">Back to dashboard</a>
+  </app-section-card>
+</div>

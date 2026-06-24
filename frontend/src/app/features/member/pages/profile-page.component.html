@@ -1,0 +1,165 @@
+<app-section-card
+  eyebrow="Member"
+  [title]="fullName()"
+  description="Authenticated member profile synced with `/members/me`, with editable self-service fields aligned to the current backend contract."
+>
+  <div class="status-stack">
+    @if (isLoading()) {
+      <div class="status-box status-box--info" aria-live="polite">Loading profile...</div>
+    }
+
+    @if (loadErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (saveErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (successMessage(); as message) {
+      <div class="status-box status-box--success" aria-live="polite">{{ message }}</div>
+    }
+  </div>
+
+  @if (member(); as currentMember) {
+    <div class="profile-layout">
+      <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
+        <div class="section-heading">
+          <h2>Editable profile details</h2>
+          <p>Only fields currently accepted by `PUT /members/me` are editable.</p>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            First name
+            <input type="text" formControlName="firstName" autocomplete="given-name" />
+          </label>
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+            <p class="field-error">First name is required.</p>
+          }
+
+          <label>
+            Last name
+            <input type="text" formControlName="lastName" autocomplete="family-name" />
+          </label>
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+            <p class="field-error">Last name is required.</p>
+          }
+
+          <label>
+            Phone
+            <input type="tel" formControlName="phone" autocomplete="tel" />
+          </label>
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <p class="field-error">Phone is required.</p>
+          }
+
+          <label>
+            Bow type
+            <select formControlName="bowType">
+              <option value="">Not provided</option>
+              @for (option of bowTypeOptions; track option) {
+                <option [value]="option">{{ formatEnum(option) }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Bow category
+            <select formControlName="bowCategory">
+              <option value="">Not provided</option>
+              @for (option of bowCategoryOptions; track option) {
+                <option [value]="option">{{ formatEnum(option) }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Competition category
+            <select formControlName="competitionCategory">
+              <option value="">Not provided</option>
+              @for (option of competitionCategoryOptions; track option) {
+                <option [value]="option">{{ formatEnum(option) }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="loadProfile()" [disabled]="isLoading() || isSaving()">
+            {{ isLoading() ? 'Refreshing...' : 'Refresh' }}
+          </button>
+          <button type="submit" [disabled]="form.invalid || isLoading() || isSaving()">
+            {{ isSaving() ? 'Saving...' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="read-only-panel">
+        <div class="section-heading">
+          <h2>Read-only account details</h2>
+          <p>These fields come from the backend profile response and are not editable here.</p>
+        </div>
+
+        <div class="profile-grid">
+          <div class="detail-card">
+            <span class="detail-label">Email</span>
+            <strong>{{ currentMember.email }}</strong>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">DNI</span>
+            <strong>{{ currentMember.dni }}</strong>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Account status</span>
+            <strong>{{ formatEnum(currentMember.accountStatus) }}</strong>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Member type</span>
+            <strong>{{ formatEnum(currentMember.memberType) }}</strong>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Birth date</span>
+            <strong>{{ formatDate(currentMember.birthDate) }}</strong>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">License number</span>
+            <strong>{{ formatValue(currentMember.licenseNumber) }}</strong>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">License expiry</span>
+            <strong>{{ formatDate(currentMember.licenseExpiryDate) }}</strong>
+          </div>
+
+          <div class="detail-card">
+            <span class="detail-label">Member ID</span>
+            <strong>{{ currentMember.id }}</strong>
+          </div>
+        </div>
+
+        <div class="roles-block">
+          <span class="detail-label">Roles</span>
+          <div class="role-list">
+            @for (role of roles(); track role) {
+              <span class="role-chip">{{ formatEnum(role.replace('ROLE_', '')) }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="empty-state">
+      <p>No authenticated member profile is loaded yet.</p>
+
+      <button type="button" class="refresh-button" (click)="loadProfile()" [disabled]="isLoading() || isSaving()">
+        {{ isLoading() ? 'Loading profile...' : 'Load profile' }}
+      </button>
+    </div>
+  }
+</app-section-card>

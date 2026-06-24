@@ -209,6 +209,7 @@ class JwtAuthServiceTest {
 
         when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token")).thenReturn(Optional.of(refreshToken));
         when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+        when(refreshTokenRepository.revokeIfActive("refresh-token", LocalDateTime.of(2026, 6, 20, 21, 0))).thenReturn(1);
         when(jwtTokenService.generateAccessToken(any())).thenReturn("new-access-token");
         when(jwtTokenService.getAccessTokenExpiresInSeconds()).thenReturn(900L);
         when(jwtTokenService.generateRefreshTokenValue()).thenReturn("rotated-refresh-token");
@@ -220,7 +221,6 @@ class JwtAuthServiceTest {
         assertThat(response.accessToken()).isEqualTo("new-access-token");
         assertThat(response.refreshToken()).isEqualTo("rotated-refresh-token");
         assertThat(response.message()).isEqualTo("Access token refreshed successfully.");
-        assertThat(refreshToken.getRevokedAt()).isEqualTo(LocalDateTime.of(2026, 6, 20, 21, 0));
         verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
 
@@ -235,6 +235,7 @@ class JwtAuthServiceTest {
         when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token"))
                 .thenReturn(Optional.of(refreshToken), Optional.empty());
         when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+        when(refreshTokenRepository.revokeIfActive("refresh-token", LocalDateTime.of(2026, 6, 20, 21, 0))).thenReturn(1);
         when(jwtTokenService.generateAccessToken(any())).thenReturn("new-access-token");
         when(jwtTokenService.getAccessTokenExpiresInSeconds()).thenReturn(900L);
         when(jwtTokenService.generateRefreshTokenValue()).thenReturn("rotated-refresh-token");
@@ -244,7 +245,6 @@ class JwtAuthServiceTest {
         AuthResponse response = service.refresh(new RefreshTokenRequest("refresh-token"));
 
         assertThat(response.refreshToken()).isEqualTo("rotated-refresh-token");
-        assertThat(refreshToken.getRevokedAt()).isEqualTo(LocalDateTime.of(2026, 6, 20, 21, 0));
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
@@ -259,12 +259,30 @@ class JwtAuthServiceTest {
         refreshToken.setExpiresAt(LocalDateTime.of(2026, 6, 19, 21, 0));
 
         when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token")).thenReturn(Optional.of(refreshToken));
+        when(refreshTokenRepository.revokeIfActive("refresh-token", LocalDateTime.of(2026, 6, 20, 21, 0))).thenReturn(1);
+
+        assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
+    }
+
+    @Test
+    void refreshShouldRejectReplayWhenAtomicConsumeFails() {
+        Member member = activeMember();
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setToken("refresh-token");
+        refreshToken.setMember(member);
+        refreshToken.setExpiresAt(LocalDateTime.of(2026, 7, 1, 21, 0));
+
+        when(refreshTokenRepository.findByTokenAndRevokedAtIsNull("refresh-token")).thenReturn(Optional.of(refreshToken));
+        when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+        when(refreshTokenRepository.revokeIfActive("refresh-token", LocalDateTime.of(2026, 6, 20, 21, 0))).thenReturn(0);
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
 
-        assertThat(refreshToken.getRevokedAt()).isEqualTo(LocalDateTime.of(2026, 6, 20, 21, 0));
+        verify(refreshTokenRepository).revokeIfActive("refresh-token", LocalDateTime.of(2026, 6, 20, 21, 0));
     }
 
     @Test

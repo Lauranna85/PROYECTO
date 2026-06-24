@@ -142,11 +142,13 @@ public class JwtAuthService implements AuthService {
     @Override
     @Transactional
     public AuthResponse refresh(RefreshTokenRequest request) {
-        RefreshToken refreshToken = refreshTokenRepository.findByTokenAndRevokedAtIsNull(request.refreshToken().trim())
+        String refreshTokenValue = request.refreshToken().trim();
+        RefreshToken refreshToken = refreshTokenRepository.findByTokenAndRevokedAtIsNull(refreshTokenValue)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_REFRESH_TOKEN_MESSAGE));
+        LocalDateTime revokedAt = nowUtc();
 
         if (refreshToken.getExpiresAt().isBefore(LocalDateTime.ofInstant(Instant.now(clock), ZoneOffset.UTC))) {
-            refreshToken.setRevokedAt(nowUtc());
+            refreshTokenRepository.revokeIfActive(refreshTokenValue, revokedAt);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_REFRESH_TOKEN_MESSAGE);
         }
 
@@ -154,7 +156,11 @@ public class JwtAuthService implements AuthService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_REFRESH_TOKEN_MESSAGE));
 
         ensureActive(member);
-        refreshToken.setRevokedAt(nowUtc());
+
+        if (refreshTokenRepository.revokeIfActive(refreshTokenValue, revokedAt) == 0) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_REFRESH_TOKEN_MESSAGE);
+        }
+
         RefreshToken rotatedRefreshToken = issueRefreshToken(member);
 
         return new AuthResponse(

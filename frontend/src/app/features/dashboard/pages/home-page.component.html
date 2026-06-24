@@ -1,0 +1,21 @@
+<div class="dashboard-grid">
+  <app-section-card
+    eyebrow="Dashboard"
+    title="Angular frontend foundation ready"
+    description="This initial shell mirrors the delivered backend v1 modules and gives each scope a routed placeholder page before business logic is added."
+  >
+    <ul class="bullet-list">
+      <li>Standalone Angular app with router and HttpClient providers.</li>
+      <li>Feature folders aligned with backend domains.</li>
+      <li>Environment-based backend URL configuration.</li>
+    </ul>
+  </app-section-card>
+
+  <section class="scope-grid">
+    @for (card of scopeCards; track card.route) {
+      <app-section-card [title]="card.title" eyebrow="Backend-aligned feature" [description]="card.description">
+        <a [routerLink]="card.route" class="inline-link">Open placeholder</a>
+      </app-section-card>
+    }
+  </section>
+</div>

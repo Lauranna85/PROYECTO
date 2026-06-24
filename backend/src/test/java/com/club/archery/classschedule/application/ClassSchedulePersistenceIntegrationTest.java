@@ -25,7 +25,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 @DataJpaTest
 @ActiveProfiles("integration")
-@Import(BootstrapClassScheduleService.class)
+@Import(ClassScheduleServiceImpl.class)
 class ClassSchedulePersistenceIntegrationTest {
 
     @Autowired
