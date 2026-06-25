@@ -1,11 +1,16 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { ApiErrorResponse, MemberProfile } from '../../../core/auth/auth.models';
+import { MemberProfile } from '../../../core/auth/auth.models';
 import { AuthStateService } from '../../../core/auth/auth-state.service';
 import { UpdateMemberProfileRequest } from '../../../core/member/member-profile.models';
 import { MemberProfileService } from '../../../core/member/member-profile.service';
+import {
+  BOW_CATEGORY_OPTIONS,
+  BOW_TYPE_OPTIONS,
+  COMPETITION_CATEGORY_OPTIONS
+} from '../../../shared/constants/member-options';
+import { formatDate, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
 interface ProfileForm {
@@ -39,9 +44,11 @@ export class ProfilePageComponent {
     return `${currentMember.firstName} ${currentMember.lastName}`.trim();
   });
 
-  protected readonly bowTypeOptions = ['RECURVE', 'TRADITIONAL', 'COMPOUND'];
-  protected readonly bowCategoryOptions = ['OLYMPIC', 'BAREBOW', 'TRADITIONAL', 'COMPOUND'];
-  protected readonly competitionCategoryOptions = ['CADET', 'U15', 'U18', 'U21', 'VETERAN_OVER_50', 'NOVICE', 'DISABLED'];
+  protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
+  protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
+  protected readonly competitionCategoryOptions = COMPETITION_CATEGORY_OPTIONS;
+  protected readonly formatDate = formatDate;
+  protected readonly formatEnum = formatEnum;
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly loadErrorMessage = signal<string | null>(null);
@@ -89,7 +96,12 @@ export class ProfilePageComponent {
       const member = await this.memberProfileService.loadProfile();
       this.syncForm(member);
     } catch (error) {
-      this.loadErrorMessage.set(this.resolveLoadErrorMessage(error));
+      this.loadErrorMessage.set(
+        resolveErrorMessage(error, {
+          fallback: 'Unable to load the authenticated member profile right now.',
+          offlineMessage: 'Unable to reach the backend while loading the profile.'
+        })
+      );
     } finally {
       this.isLoading.set(false);
     }
@@ -110,7 +122,12 @@ export class ProfilePageComponent {
       this.syncForm(member);
       this.successMessage.set('Profile updated successfully.');
     } catch (error) {
-      this.saveErrorMessage.set(this.resolveSaveErrorMessage(error));
+      this.saveErrorMessage.set(
+        resolveErrorMessage(error, {
+          fallback: 'Unable to save profile changes right now.',
+          offlineMessage: 'Unable to reach the backend while saving the profile.'
+        })
+      );
     } finally {
       this.isSaving.set(false);
     }
@@ -118,30 +135,6 @@ export class ProfilePageComponent {
 
   protected formatValue(value: string | null): string {
     return value?.trim() ? value : 'Not provided';
-  }
-
-  protected formatDate(value: string | null): string {
-    if (!value) {
-      return 'Not provided';
-    }
-
-    return new Intl.DateTimeFormat('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    }).format(new Date(`${value}T00:00:00`));
-  }
-
-  protected formatEnum(value: string | null): string {
-    if (!value) {
-      return 'Not provided';
-    }
-
-    return value
-      .toLowerCase()
-      .split('_')
-      .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
-      .join(' ');
   }
 
   private buildRequest(): UpdateMemberProfileRequest {
@@ -171,35 +164,4 @@ export class ProfilePageComponent {
     );
   }
 
-  private resolveLoadErrorMessage(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const apiError = error.error as ApiErrorResponse | null;
-
-      if (apiError?.message) {
-        return apiError.message;
-      }
-
-      if (error.status === 0) {
-        return 'Unable to reach the backend while loading the profile.';
-      }
-    }
-
-    return 'Unable to load the authenticated member profile right now.';
-  }
-
-  private resolveSaveErrorMessage(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const apiError = error.error as ApiErrorResponse | null;
-
-      if (apiError?.message) {
-        return apiError.message;
-      }
-
-      if (error.status === 0) {
-        return 'Unable to reach the backend while saving the profile.';
-      }
-    }
-
-    return 'Unable to save profile changes right now.';
-  }
 }

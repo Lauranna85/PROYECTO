@@ -4,7 +4,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { AuthStateService } from '../auth/auth-state.service';
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
-import { NavigationItem } from './navigation.model';
+import { primaryNavigationItems } from './app-route-metadata';
+import { filterAdminOnlyItems } from '../../shared/utils/role-policies';
 
 @Component({
   selector: 'app-shell',
@@ -31,33 +32,7 @@ export class AppShellComponent {
     return `${member.firstName} ${member.lastName}`.trim() || member.email;
   });
 
-  protected readonly navigationItems: NavigationItem[] = [
-    {
-      label: 'Dashboard',
-      route: '/',
-      description: 'Overview placeholder'
-    },
-    {
-      label: 'Profile',
-      route: '/member/profile',
-      description: 'Member profile placeholder'
-    },
-    {
-      label: 'Reservations',
-      route: '/reservations',
-      description: 'Target booking placeholder'
-    },
-    {
-      label: 'Classes',
-      route: '/classes',
-      description: 'Training sessions placeholder'
-    },
-    {
-      label: 'Championships',
-      route: '/championships',
-      description: 'Competition area placeholder'
-    }
-  ];
+  protected readonly navigationItems = computed(() => filterAdminOnlyItems(primaryNavigationItems, this.currentMember()?.roles));
 
   protected async logout(): Promise<void> {
     await this.authService.logout();

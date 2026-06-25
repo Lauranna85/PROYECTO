@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { vi } from 'vitest';
 
-import { authGuard, guestOnlyGuard } from './auth.guard';
+import { adminGuard, authGuard, guestOnlyGuard } from './auth.guard';
 import { AuthStateService } from './auth-state.service';
 
 describe('authGuard', () => {
@@ -17,7 +17,8 @@ describe('authGuard', () => {
         {
           provide: AuthStateService,
           useValue: {
-            isAuthenticated: vi.fn()
+            isAuthenticated: vi.fn(),
+            member: vi.fn()
           }
         },
         {
@@ -72,6 +73,29 @@ describe('authGuard', () => {
 
     expect(result).toEqual({
       commands: ['/member/profile'],
+      queryParams: {}
+    });
+  });
+
+  it('allows admin users into admin-only routes', () => {
+    const authState = TestBed.inject(AuthStateService);
+    vi.mocked(authState.isAuthenticated).mockReturnValue(true);
+    vi.mocked(authState.member).mockReturnValue({ roles: ['ROLE_ADMIN'] } as never);
+
+    const result = TestBed.runInInjectionContext(() => adminGuard({} as ActivatedRouteSnapshot, { url: '/admin' } as RouterStateSnapshot));
+
+    expect(result).toBe(true);
+  });
+
+  it('redirects non-admin users away from admin-only routes', () => {
+    const authState = TestBed.inject(AuthStateService);
+    vi.mocked(authState.isAuthenticated).mockReturnValue(true);
+    vi.mocked(authState.member).mockReturnValue({ roles: ['ROLE_STUDENT'] } as never);
+
+    const result = TestBed.runInInjectionContext(() => adminGuard({} as ActivatedRouteSnapshot, { url: '/admin' } as RouterStateSnapshot));
+
+    expect(result).toEqual({
+      commands: ['/'],
       queryParams: {}
     });
   });

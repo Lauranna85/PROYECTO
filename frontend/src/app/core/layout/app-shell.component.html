@@ -9,11 +9,11 @@
     </div>
 
     <nav aria-label="Primary navigation" class="nav-list">
-      @for (item of navigationItems; track item.route) {
+      @for (item of navigationItems(); track item.route) {
         <a
           [routerLink]="item.route"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
           class="nav-item"
         >
           <span>{{ item.label }}</span>

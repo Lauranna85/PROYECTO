@@ -1,19 +1,284 @@
 <app-section-card
   eyebrow="Reservations"
-  title="Target reservations placeholder"
-  description="Prepared for availability lookup, reservation requests, and approval decisions aligned with backend v1."
+  title="Target reservations"
+  description="Real availability, reservation creation, reviewer actions, and cancellation aligned with the current backend contract."
 >
-  <div class="columns">
-    <div>
-      <strong>Expected flows</strong>
-      <ul>
-        <li>Check availability by date and turn</li>
-        <li>Create a reservation request</li>
-        <li>Review pending approvals for monitor/admin roles</li>
-        <li>Cancel an existing reservation</li>
-      </ul>
-    </div>
+  <div class="status-stack">
+    @if (availabilityErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
 
-    <div class="note-box">Four target lanes and morning/afternoon turns are already reflected in backend rules.</div>
+    @if (reservationErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (pendingErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (successMessage(); as message) {
+      <div class="status-box status-box--success" aria-live="polite">{{ message }}</div>
+    }
   </div>
+
+  <div class="page-layout">
+    <form class="reservation-panel" [formGroup]="form" (ngSubmit)="loadAvailability()">
+      <div class="section-heading">
+        <h2>Find availability</h2>
+        <p>Pick a date and slot, then choose one of the four reservable targets returned by the backend.</p>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Reservation date
+          <input type="date" [min]="today" formControlName="reservationDate" />
+        </label>
+
+        <label>
+          Time slot
+          <select formControlName="timeSlot">
+            @for (slot of timeSlotOptions; track slot) {
+              <option [value]="slot">{{ formatEnum(slot) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="notes-field">
+          Notes
+          <textarea rows="4" formControlName="notes" placeholder="Optional context for the reservation"></textarea>
+        </label>
+      </div>
+
+      <div class="info-box">
+        <strong>Reservation mode</strong>
+        <p>{{ reservationIntentLabel() }}</p>
+        <p class="info-note">The backend currently exposes availability, creation, pending review, and action endpoints — not a personal reservation history list.</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="secondary-button" [disabled]="isAvailabilityLoading() || isReservationSubmitting()">
+          {{ isAvailabilityLoading() ? 'Refreshing availability...' : 'Check availability' }}
+        </button>
+        <button type="button" [disabled]="!selectedTarget() || isReservationSubmitting() || isAvailabilityLoading()" (click)="createReservation()">
+          {{ isReservationSubmitting() ? 'Creating reservation...' : 'Create reservation' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="reservation-panel">
+      <div class="section-heading">
+        <h2>Availability result</h2>
+        <p>Current snapshot for the selected date and slot.</p>
+      </div>
+
+      @if (isAvailabilityLoading()) {
+        <div class="status-box status-box--info" aria-live="polite">Loading availability...</div>
+      } @else if (availability(); as availabilitySnapshot) {
+        <div class="summary-strip">
+          <div class="summary-card">
+            <span class="summary-label">Date</span>
+            <strong>{{ formatDate(availabilitySnapshot.reservationDate) }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Slot</span>
+            <strong>{{ formatEnum(availabilitySnapshot.timeSlot) }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Available</span>
+            <strong>{{ availabilitySnapshot.availableCount }} available</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Reserved</span>
+            <strong>{{ availabilitySnapshot.reservedCount }} reserved</strong>
+          </div>
+        </div>
+
+        <div class="target-grid">
+          @for (target of availabilitySnapshot.targets; track target.targetId) {
+            <article class="target-card" [class.target-card--selected]="selectedTargetId() === target.targetId" [class.target-card--reserved]="!target.available">
+              <div class="target-card__header">
+                <div>
+                  <span class="summary-label">{{ target.targetCode }}</span>
+                  <h3>{{ target.targetName }}</h3>
+                </div>
+
+                <span class="status-pill" [class.status-pill--success]="target.available" [class.status-pill--muted]="!target.available">
+                  {{ target.available ? 'Available' : formatEnum(target.reservationStatus ?? 'RESERVED') }}
+                </span>
+              </div>
+
+              @if (!target.available && target.reservationId) {
+                <p class="target-meta">Reservation #{{ target.reservationId }} currently occupies this slot.</p>
+              }
+
+              <div class="target-actions">
+                @if (target.available) {
+                  <button type="button" class="secondary-button" [disabled]="isReservationSubmitting()" (click)="selectTarget(target)">
+                    {{ selectedTargetId() === target.targetId ? 'Selected target' : 'Select target' }}
+                  </button>
+                }
+
+                @if (canReviewerCancelAvailability(target) && target.reservationId) {
+                  <button
+                    type="button"
+                    class="danger-button"
+                    [disabled]="isBusy('cancel', target.reservationId)"
+                    (click)="cancelReservation(target.reservationId)"
+                  >
+                    {{ isBusy('cancel', target.reservationId) ? 'Cancelling...' : 'Cancel reservation' }}
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <p>No availability has been loaded yet.</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (latestReservation(); as reservation) {
+    <div class="reservation-panel reservation-panel--full-width">
+      <div class="section-heading">
+        <h2>Latest reservation state</h2>
+        <p>This reflects the most recent create, review, or cancellation action performed in this session.</p>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-card">
+          <span class="summary-label">Reservation</span>
+          <strong>#{{ reservation.reservationId }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Target</span>
+          <strong>{{ reservation.targetCode }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">State</span>
+          <strong>{{ formatEnum(reservation.status) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Request type</span>
+          <strong>{{ formatEnum(reservation.requestType) }}</strong>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <span class="summary-label">Date</span>
+          <strong>{{ formatDate(reservation.reservationDate) }}</strong>
+        </div>
+        <div class="detail-card">
+          <span class="summary-label">Slot</span>
+          <strong>{{ formatEnum(reservation.timeSlot) }}</strong>
+        </div>
+        <div class="detail-card">
+          <span class="summary-label">Created at</span>
+          <strong>{{ formatDateTime(reservation.createdAt) }}</strong>
+        </div>
+        <div class="detail-card">
+          <span class="summary-label">Approved at</span>
+          <strong>{{ reservation.approvedAt ? formatDateTime(reservation.approvedAt) : 'Not approved' }}</strong>
+        </div>
+        <div class="detail-card detail-card--full-width">
+          <span class="summary-label">Notes</span>
+          <strong>{{ reservation.notes?.trim() || 'No notes provided.' }}</strong>
+        </div>
+      </div>
+
+      @if (canCancelReservation(reservation)) {
+        <div class="panel-actions">
+          <button
+            type="button"
+            class="danger-button"
+            [disabled]="isBusy('cancel', reservation.reservationId)"
+            (click)="cancelReservation(reservation.reservationId)"
+          >
+            {{ isBusy('cancel', reservation.reservationId) ? 'Cancelling...' : 'Cancel reservation' }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (isReviewer()) {
+    <div class="reservation-panel reservation-panel--full-width">
+      <div class="section-heading">
+        <h2>Pending review</h2>
+        <p>Monitor/admin area backed by <code>GET /api/v1/reservations/pending</code> and the approve/reject actions.</p>
+      </div>
+
+      <div class="panel-actions panel-actions--top">
+        <button type="button" class="secondary-button" [disabled]="isPendingLoading()" (click)="loadPendingReservations()">
+          {{ isPendingLoading() ? 'Refreshing pending list...' : 'Refresh pending list' }}
+        </button>
+      </div>
+
+      @if (isPendingLoading()) {
+        <div class="status-box status-box--info" aria-live="polite">Loading pending reservations...</div>
+      } @else if (pendingReservations().length === 0) {
+        <div class="empty-state">
+          <p>No pending reservations need review right now.</p>
+        </div>
+      } @else {
+        <div class="pending-list">
+          @for (pendingReservation of pendingReservations(); track pendingReservation.reservationId) {
+            <article class="pending-card">
+              <div class="pending-card__header">
+                <div>
+                  <span class="summary-label">Reservation #{{ pendingReservation.reservationId }}</span>
+                  <h3>{{ pendingReservation.targetCode }} · Member #{{ pendingReservation.memberId }}</h3>
+                </div>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-card">
+                  <span class="summary-label">Date</span>
+                  <strong>{{ formatDate(pendingReservation.reservationDate) }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Slot</span>
+                  <strong>{{ formatEnum(pendingReservation.timeSlot) }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Request type</span>
+                  <strong>{{ formatEnum(pendingReservation.requestType) }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Created at</span>
+                  <strong>{{ formatDateTime(pendingReservation.createdAt) }}</strong>
+                </div>
+                <div class="detail-card detail-card--full-width">
+                  <span class="summary-label">Notes</span>
+                  <strong>{{ pendingReservation.notes?.trim() || 'No notes provided.' }}</strong>
+                </div>
+              </div>
+
+              <div class="panel-actions">
+                <button
+                  type="button"
+                  class="secondary-button"
+                  [disabled]="isBusy('approve', pendingReservation.reservationId) || isBusy('reject', pendingReservation.reservationId)"
+                  (click)="approveReservation(pendingReservation.reservationId)"
+                >
+                  {{ isBusy('approve', pendingReservation.reservationId) ? 'Approving...' : 'Approve' }}
+                </button>
+                <button
+                  type="button"
+                  class="danger-button"
+                  [disabled]="isBusy('approve', pendingReservation.reservationId) || isBusy('reject', pendingReservation.reservationId)"
+                  (click)="rejectReservation(pendingReservation.reservationId)"
+                >
+                  {{ isBusy('reject', pendingReservation.reservationId) ? 'Rejecting...' : 'Reject' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  }
 </app-section-card>

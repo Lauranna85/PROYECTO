@@ -1,23 +1,308 @@
 <app-section-card
   eyebrow="Classes"
-  title="Classes placeholder"
-  description="Prepared for authenticated class listing, enrollment, and monitor/admin review workflows."
+  title="Class schedule"
+  description="Real class listing, privileged publishing, student enrollment, and monitor/admin review aligned with the current backend APIs."
 >
-  <div class="class-grid">
-    <article>
-      <strong>Student-facing</strong>
-      <ul>
-        <li>Browse published classes</li>
-        <li>Request enrollment</li>
-      </ul>
-    </article>
+  <div class="status-stack">
+    @if (classesErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
 
-    <article>
-      <strong>Monitor/Admin-facing</strong>
-      <ul>
-        <li>Publish class sessions</li>
-        <li>Review pending enrollments</li>
-      </ul>
-    </article>
+    @if (createErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (pendingErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (successMessage(); as message) {
+      <div class="status-box status-box--success" aria-live="polite">{{ message }}</div>
+    }
   </div>
+
+  <div class="page-layout">
+    @if (isPrivileged()) {
+      <form class="classes-panel" [formGroup]="createForm" (ngSubmit)="createClassSession()">
+        <div class="section-heading">
+          <h2>Publish class session</h2>
+          <p>Monitor/admin area backed by <code>POST /api/v1/classes</code>.</p>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Class date
+            <input type="date" [min]="today" formControlName="classDate" />
+          </label>
+
+          <label>
+            Time slot
+            <select formControlName="timeSlot">
+              @for (slot of timeSlotOptions; track slot) {
+                <option [value]="slot">{{ formatEnum(slot) }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Bow type
+            <select formControlName="bowType">
+              @for (bowType of bowTypeOptions; track bowType) {
+                <option [value]="bowType">{{ formatEnum(bowType) }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Bow category
+            <select formControlName="bowCategory">
+              @for (bowCategory of bowCategoryOptions; track bowCategory) {
+                <option [value]="bowCategory">{{ formatEnum(bowCategory) }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="notes-field">
+            Notes
+            <textarea rows="4" maxlength="1000" formControlName="notes" placeholder="Optional class notes"></textarea>
+          </label>
+        </div>
+
+        <div class="info-box">
+          <strong>Scope guard</strong>
+          <p>The backend supports publishing, listing, student enrollment, pending review, and confirm/reject actions. No extra planner or attendance views exist yet.</p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="isCreateSubmitting()">
+            {{ isCreateSubmitting() ? 'Publishing class...' : 'Publish class' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="classes-panel">
+      <div class="section-heading">
+        <h2>Available classes</h2>
+        <p>Authenticated list backed by <code>GET /api/v1/classes</code>.</p>
+      </div>
+
+      <div class="panel-actions panel-actions--top">
+        <button type="button" class="secondary-button" [disabled]="isClassesLoading()" (click)="loadClasses()">
+          {{ isClassesLoading() ? 'Refreshing classes...' : 'Refresh classes' }}
+        </button>
+      </div>
+
+      @if (isClassesLoading()) {
+        <div class="status-box status-box--info" aria-live="polite">Loading classes...</div>
+      } @else if (classes().length === 0) {
+        <div class="empty-state">
+          <p>No class sessions are available right now.</p>
+        </div>
+      } @else {
+        <div class="class-list">
+          @for (classSession of classes(); track classSession.id) {
+            <article class="class-card">
+              <div class="class-card__header">
+                <div>
+                  <span class="summary-label">Class #{{ classSession.id }}</span>
+                  <h3>{{ formatDate(classSession.classDate) }} · {{ formatEnum(classSession.timeSlot) }}</h3>
+                </div>
+
+                <span class="status-pill" [class.status-pill--success]="classSession.status === 'PUBLISHED'" [class.status-pill--muted]="classSession.status !== 'PUBLISHED'">
+                  {{ formatEnum(classSession.status) }}
+                </span>
+              </div>
+
+              <div class="summary-strip">
+                <div class="summary-card">
+                  <span class="summary-label">Bow type</span>
+                  <strong>{{ formatEnum(classSession.bowType) }}</strong>
+                </div>
+                <div class="summary-card">
+                  <span class="summary-label">Bow category</span>
+                  <strong>{{ formatEnum(classSession.bowCategory) }}</strong>
+                </div>
+                <div class="summary-card">
+                  <span class="summary-label">Requested</span>
+                  <strong>{{ classSession.requestedEnrollments }}</strong>
+                </div>
+                <div class="summary-card">
+                  <span class="summary-label">Confirmed</span>
+                  <strong>{{ classSession.confirmedEnrollments }}</strong>
+                </div>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-card">
+                  <span class="summary-label">Created by</span>
+                  <strong>{{ classSession.createdByMonitorName }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Rejected</span>
+                  <strong>{{ classSession.rejectedEnrollments }}</strong>
+                </div>
+                <div class="detail-card" [class.detail-card--full-width]="true">
+                  <span class="summary-label">Notes</span>
+                  <strong>{{ classSession.notes?.trim() || 'No notes provided.' }}</strong>
+                </div>
+              </div>
+
+              @if (isStudent()) {
+                <div class="enrollment-box">
+                  <span class="summary-label">My enrollment</span>
+                  <strong>{{ enrollmentLabel(classSession.currentUserEnrollmentStatus) }}</strong>
+                </div>
+
+                <div class="panel-actions">
+                  <button
+                    type="button"
+                    [disabled]="!canEnroll(classSession) || isBusy('enroll', classSession.id)"
+                    (click)="enrollInClass(classSession.id)"
+                  >
+                    {{ isBusy('enroll', classSession.id) ? 'Submitting enrollment...' : 'Enroll in class' }}
+                  </button>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (latestCreatedClass(); as createdClass) {
+    <div class="classes-panel classes-panel--full-width">
+      <div class="section-heading">
+        <h2>Latest published class</h2>
+        <p>Snapshot of the most recent successful publish action in this session.</p>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-card">
+          <span class="summary-label">Date</span>
+          <strong>{{ formatDate(createdClass.classDate) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Slot</span>
+          <strong>{{ formatEnum(createdClass.timeSlot) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Bow type</span>
+          <strong>{{ formatEnum(createdClass.bowType) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Status</span>
+          <strong>{{ formatEnum(createdClass.status) }}</strong>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (latestEnrollmentAction(); as enrollment) {
+    <div class="classes-panel classes-panel--full-width">
+      <div class="section-heading">
+        <h2>Latest enrollment action</h2>
+        <p>This reflects the most recent enrollment create or review action performed in this session.</p>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-card">
+          <span class="summary-label">Enrollment</span>
+          <strong>#{{ enrollment.enrollmentId }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Student</span>
+          <strong>{{ enrollment.studentName }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Status</span>
+          <strong>{{ formatEnum(enrollment.status) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Reviewed at</span>
+          <strong>{{ formatDateTime(enrollment.reviewedAt) }}</strong>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (isPrivileged()) {
+    <div class="classes-panel classes-panel--full-width">
+      <div class="section-heading">
+        <h2>Pending enrollments</h2>
+        <p>Monitor/admin area backed by <code>GET /api/v1/classes/pending-enrollments</code> and the confirm/reject actions.</p>
+      </div>
+
+      <div class="panel-actions panel-actions--top">
+        <button type="button" class="secondary-button" [disabled]="isPendingLoading()" (click)="loadPendingEnrollments()">
+          {{ isPendingLoading() ? 'Refreshing pending list...' : 'Refresh pending list' }}
+        </button>
+      </div>
+
+      @if (isPendingLoading()) {
+        <div class="status-box status-box--info" aria-live="polite">Loading pending enrollments...</div>
+      } @else if (pendingEnrollments().length === 0) {
+        <div class="empty-state">
+          <p>No pending enrollments need review right now.</p>
+        </div>
+      } @else {
+        <div class="pending-list">
+          @for (pendingEnrollment of pendingEnrollments(); track pendingEnrollment.enrollmentId) {
+            <article class="pending-card">
+              <div class="pending-card__header">
+                <div>
+                  <span class="summary-label">Enrollment #{{ pendingEnrollment.enrollmentId }}</span>
+                  <h3>{{ pendingEnrollment.studentName }} · Class #{{ pendingEnrollment.classSessionId }}</h3>
+                </div>
+                <span class="status-pill status-pill--muted">{{ formatEnum(pendingEnrollment.status) }}</span>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-card">
+                  <span class="summary-label">Date</span>
+                  <strong>{{ formatDate(pendingEnrollment.classDate) }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Slot</span>
+                  <strong>{{ formatEnum(pendingEnrollment.timeSlot) }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Bow setup</span>
+                  <strong>{{ formatEnum(pendingEnrollment.bowType) }} · {{ formatEnum(pendingEnrollment.bowCategory) }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Requested at</span>
+                  <strong>{{ formatDateTime(pendingEnrollment.requestedAt) }}</strong>
+                </div>
+                <div class="detail-card detail-card--full-width">
+                  <span class="summary-label">Class notes</span>
+                  <strong>{{ pendingEnrollment.notes?.trim() || 'No notes provided.' }}</strong>
+                </div>
+              </div>
+
+              <div class="panel-actions">
+                <button
+                  type="button"
+                  class="secondary-button"
+                  [disabled]="isBusy('confirm', pendingEnrollment.enrollmentId) || isBusy('reject', pendingEnrollment.enrollmentId)"
+                  (click)="confirmEnrollment(pendingEnrollment.classSessionId, pendingEnrollment.enrollmentId)"
+                >
+                  {{ isBusy('confirm', pendingEnrollment.enrollmentId) ? 'Confirming...' : 'Confirm' }}
+                </button>
+                <button
+                  type="button"
+                  class="danger-button"
+                  [disabled]="isBusy('confirm', pendingEnrollment.enrollmentId) || isBusy('reject', pendingEnrollment.enrollmentId)"
+                  (click)="rejectEnrollment(pendingEnrollment.classSessionId, pendingEnrollment.enrollmentId)"
+                >
+                  {{ isBusy('reject', pendingEnrollment.enrollmentId) ? 'Rejecting...' : 'Reject' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  }
 </app-section-card>

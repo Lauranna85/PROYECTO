@@ -1,18 +1,261 @@
-.class-grid {
+.status-stack {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.page-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.classes-panel {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
+}
+
+.classes-panel--full-width {
+  margin-top: 1.5rem;
+}
+
+.section-heading {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.section-heading h2,
+.section-heading h3,
+.section-heading p,
+.info-box p,
+.info-box strong {
+  margin: 0;
+}
+
+.section-heading p,
+.summary-label,
+code {
+  color: #64748b;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
-article {
+.notes-field {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea,
+button {
+  border-radius: 0.9rem;
+  border: 1px solid #cbd5e1;
+  padding: 0.85rem 1rem;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.info-box,
+.status-box,
+.summary-card,
+.detail-card,
+.class-card,
+.pending-card,
+.enrollment-box {
   padding: 1rem;
   border-radius: 1rem;
   background: #f8fafc;
   border: 1px solid #dbe4f0;
 }
 
-ul {
-  margin: 0.75rem 0 0;
-  padding-left: 1.2rem;
-  line-height: 1.6;
+.info-box {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+
+.form-actions,
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.form-actions {
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.panel-actions {
+  margin-top: 1rem;
+}
+
+.panel-actions--top {
+  margin: 0 0 1rem;
+}
+
+button {
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.secondary-button {
+  background: #ffffff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.danger-button {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.status-box {
+  text-align: center;
+  font-weight: 600;
+}
+
+.status-box--info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.status-box--error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.status-box--success {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #166534;
+}
+
+.class-list,
+.summary-strip,
+.detail-grid,
+.pending-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.summary-strip,
+.detail-grid {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.class-list,
+.pending-list {
+  margin-top: 1rem;
+}
+
+.class-card,
+.pending-card,
+.detail-card,
+.enrollment-box {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.class-card__header,
+.pending-card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+}
+
+.class-card__header h3,
+.pending-card__header h3 {
+  margin: 0;
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.status-pill--success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-pill--muted {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.detail-card--full-width {
+  grid-column: 1 / -1;
+}
+
+.empty-state {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+@media (max-width: 640px) {
+  .form-grid,
+  .summary-strip,
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions,
+  .panel-actions,
+  .class-card__header,
+  .pending-card__header {
+    flex-direction: column;
+  }
 }
