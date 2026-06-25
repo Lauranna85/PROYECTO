@@ -1,0 +1,44 @@
+name: Frontend auth verification
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-auth-verification.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-auth-verification.yml'
+
+jobs:
+  frontend-auth-verification:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Guard focused frontend tests
+        run: npm run test:guard-focused
+
+      - name: Run frontend unit tests
+        run: npx ng test --watch=false
+
+      - name: Build frontend
+        run: npm run build
