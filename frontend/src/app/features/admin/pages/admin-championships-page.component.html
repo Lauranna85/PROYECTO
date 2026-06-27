@@ -1,0 +1,233 @@
+<app-section-card
+  eyebrow="Admin"
+  title="Championship administration"
+  description="Dedicated admin path for the existing manual championship management endpoints."
+>
+  <div class="status-stack">
+    @if (errorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (successMessage(); as message) {
+      <div class="status-box status-box--success" aria-live="polite">{{ message }}</div>
+    }
+  </div>
+
+  <div class="info-box">
+    <strong>Scope guard</strong>
+    <p>This admin area only exposes the backend-supported manual actions: championship creation and result upsert. For public detail and published results, use the <a routerLink="/championships">general championships page</a>.</p>
+  </div>
+
+  <div class="page-layout">
+    <div class="admin-panel">
+      <div class="section-heading">
+        <h2>Known championships</h2>
+        <p>Context list backed by <code>GET /api/v1/championships</code> so result entry can target the correct championship id.</p>
+      </div>
+
+      <div class="panel-actions panel-actions--top">
+        <button type="button" class="secondary-button" [disabled]="isListLoading()" (click)="loadChampionships()">
+          {{ isListLoading() ? 'Refreshing championships...' : 'Refresh championships' }}
+        </button>
+      </div>
+
+      @if (isListLoading()) {
+        <div class="status-box status-box--info" aria-live="polite">Loading championships...</div>
+      } @else if (championships().length === 0) {
+        <div class="empty-state">
+          <p>No championships are available right now.</p>
+        </div>
+      } @else {
+        <div class="championship-list">
+          @for (championship of championships(); track championship.id) {
+            <article class="championship-card">
+              <div class="championship-card__header">
+                <div>
+                  <span class="summary-label">Championship #{{ championship.id }}</span>
+                  <h3>{{ championship.name }}</h3>
+                </div>
+
+                <span class="status-pill" [class.status-pill--success]="championship.active" [class.status-pill--muted]="!championship.active">
+                  {{ championship.active ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+
+              <div class="detail-grid">
+                <div class="detail-card">
+                  <span class="summary-label">Location</span>
+                  <strong>{{ championship.location }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Dates</span>
+                  <strong>{{ formatDate(championship.startDate) }} - {{ formatDate(championship.endDate) }}</strong>
+                </div>
+                <div class="detail-card">
+                  <span class="summary-label">Type</span>
+                  <strong>{{ formatEnum(championship.modality) }} · {{ formatEnum(championship.environmentType) }}</strong>
+                </div>
+              </div>
+
+              <div class="panel-actions">
+                <button type="button" class="secondary-button" (click)="prefillChampionship(championship.id)">Use for result entry</button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+
+    <form class="admin-panel" [formGroup]="createChampionshipForm" (ngSubmit)="createChampionship()">
+      <div class="section-heading">
+        <h2>Create championship</h2>
+        <p>Admin-only creation backed by <code>POST /api/v1/admin/championships</code>.</p>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Name
+          <input type="text" maxlength="150" formControlName="name" />
+        </label>
+
+        <label>
+          Location
+          <input type="text" maxlength="150" formControlName="location" />
+        </label>
+
+        <label>
+          Modality
+          <select formControlName="modality">
+            @for (modality of modalityOptions; track modality) {
+              <option [value]="modality">{{ formatEnum(modality) }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Environment
+          <select formControlName="environmentType">
+            @for (environment of environmentOptions; track environment) {
+              <option [value]="environment">{{ formatEnum(environment) }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Start date
+          <input type="date" formControlName="startDate" />
+        </label>
+
+        <label>
+          End date
+          <input type="date" formControlName="endDate" />
+        </label>
+
+        <label class="full-width-field">
+          External URL
+          <input type="url" maxlength="512" formControlName="externalUrl" placeholder="Optional organizer URL" />
+        </label>
+
+        <label class="checkbox-field full-width-field">
+          <input type="checkbox" formControlName="active" />
+          Championship is active
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="isCreateSubmitting()">
+          {{ isCreateSubmitting() ? 'Creating championship...' : 'Create championship' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <form class="admin-panel admin-panel--full-width" [formGroup]="upsertResultForm" (ngSubmit)="upsertResult()">
+    <div class="section-heading">
+      <h2>Upsert championship result</h2>
+      <p>Manual result entry backed by <code>PUT /api/v1/admin/championships/&#123;championshipId&#125;/results/&#123;memberId&#125;</code>.</p>
+    </div>
+
+    <div class="form-grid">
+      <label>
+        Championship id
+        <input type="number" min="1" formControlName="championshipId" />
+      </label>
+
+      <label>
+        Member id
+        <input type="number" min="1" formControlName="memberId" />
+      </label>
+
+      <label>
+        Ranking position
+        <input type="number" min="1" formControlName="rankingPosition" />
+      </label>
+
+      <label>
+        Score
+        <input type="number" min="0" formControlName="score" />
+      </label>
+
+      <label class="full-width-field">
+        Notes
+        <textarea rows="4" maxlength="1000" formControlName="notes" placeholder="Optional result notes"></textarea>
+      </label>
+
+      <label class="checkbox-field full-width-field">
+        <input type="checkbox" formControlName="wonChampionship" />
+        Member won the championship
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="isResultSubmitting()">
+        {{ isResultSubmitting() ? 'Saving result...' : 'Save championship result' }}
+      </button>
+    </div>
+  </form>
+
+  @if (latestCreatedChampionship(); as championship) {
+    <div class="admin-panel admin-panel--full-width">
+      <div class="section-heading">
+        <h2>Latest created championship</h2>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <span class="summary-label">Championship</span>
+          <strong>#{{ championship.id }} · {{ championship.name }}</strong>
+        </div>
+        <div class="detail-card">
+          <span class="summary-label">Dates</span>
+          <strong>{{ formatDate(championship.startDate) }} - {{ formatDate(championship.endDate) }}</strong>
+        </div>
+        <div class="detail-card">
+          <span class="summary-label">Source</span>
+          <strong>{{ formatEnum(championship.sourceType) }}</strong>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (latestUpsertedResult(); as result) {
+    <div class="admin-panel admin-panel--full-width">
+      <div class="section-heading">
+        <h2>Latest saved result</h2>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <span class="summary-label">Member</span>
+          <strong>{{ result.memberFullName }}</strong>
+        </div>
+        <div class="detail-card">
+          <span class="summary-label">Ranking</span>
+          <strong>#{{ result.rankingPosition }}</strong>
+        </div>
+        <div class="detail-card">
+          <span class="summary-label">Score</span>
+          <strong>{{ result.score }}</strong>
+        </div>
+      </div>
+    </div>
+  }
+</app-section-card>

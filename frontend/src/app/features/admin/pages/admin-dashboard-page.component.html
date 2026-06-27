@@ -1,0 +1,18 @@
+<app-section-card
+  eyebrow="Admin"
+  title="Admin operations overview"
+  description="Small, honest admin entry point that links only to backend-supported review and management flows."
+>
+  <div class="info-box">
+    <strong>Scope guard</strong>
+    <p>This page does not invent aggregate backend APIs. It only groups existing reviewer and admin workflows into one coherent area.</p>
+  </div>
+
+  <section class="card-grid">
+    @for (card of cards; track card.route) {
+      <app-section-card eyebrow="Admin flow" [title]="card.title" [description]="card.description">
+        <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
+      </app-section-card>
+    }
+  </section>
+</app-section-card>

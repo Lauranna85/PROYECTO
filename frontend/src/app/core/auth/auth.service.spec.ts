@@ -120,6 +120,44 @@ describe('AuthService', () => {
     expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) ?? 'null')?.tokens?.accessToken).toBe('access-token');
   });
 
+  it('submits public registration without authenticating the session', async () => {
+    const registerPromise = authService.register({
+      firstName: 'Alice',
+      lastName: 'Archer',
+      email: 'alice@example.com',
+      password: 'PlainPassword1!',
+      phone: '600123123',
+      birthDate: '2000-01-01',
+      dni: '12345678A',
+      licenseNumber: 'LIC-9',
+      licenseExpiryDate: '2030-06-01',
+      memberType: 'STUDENT',
+      bowType: null,
+      bowCategory: null,
+      competitionCategory: null
+    });
+
+    const registerRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/register');
+    expect(registerRequest.request.method).toBe('POST');
+    expect(registerRequest.request.headers.has('Authorization')).toBe(false);
+    registerRequest.flush({
+      memberId: 42,
+      email: 'alice@example.com',
+      accountStatus: 'PENDING_APPROVAL',
+      memberType: 'STUDENT',
+      roles: ['ROLE_STUDENT'],
+      message: 'Registration request submitted successfully.'
+    });
+
+    await expect(registerPromise).resolves.toMatchObject({
+      memberId: 42,
+      accountStatus: 'PENDING_APPROVAL'
+    });
+    expect(authState.isAuthenticated()).toBe(false);
+    expect(authState.member()).toBeNull();
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+
   it('clears an invalid persisted session during initialization', async () => {
     writePersistedSession();
 

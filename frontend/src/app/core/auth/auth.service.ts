@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { MemberProfileService } from '../member/member-profile.service';
 import { AuthApiService } from './auth-api.service';
-import { AuthResponse, AuthTokens, LoginCredentials, MemberProfile } from './auth.models';
+import { AuthResponse, AuthTokens, LoginCredentials, MemberProfile, RegisterMemberRequest, RegistrationResponse } from './auth.models';
 import { AuthStateService } from './auth-state.service';
 
 @Injectable({ providedIn: 'root' })
@@ -41,6 +41,10 @@ export class AuthService {
       this.clearSessionIfInvalid(error);
       throw error;
     }
+  }
+
+  async register(request: RegisterMemberRequest): Promise<RegistrationResponse> {
+    return firstValueFrom(this.authApi.register(request));
   }
 
   async loadCurrentMember(): Promise<MemberProfile> {

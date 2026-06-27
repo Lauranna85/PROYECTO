@@ -1,0 +1,162 @@
+<div class="register-layout">
+  <app-section-card
+    eyebrow="Authentication"
+    title="Member registration"
+    description="Submit a public registration request aligned with the backend contract. Accounts start in pending approval and cannot log in until an administrator activates them."
+  >
+    <div class="callout">
+      <strong>Backend endpoint</strong>
+      <span>{{ apiBaseUrl }}/auth/register</span>
+    </div>
+
+    @if (registrationResult(); as result) {
+      <div class="status-box status-box--success" aria-live="polite">
+        <h2>Registration submitted</h2>
+        <p>{{ result.message }}</p>
+        <ul>
+          <li><strong>Email:</strong> {{ result.email }}</li>
+          <li><strong>Account status:</strong> {{ formatEnum(result.accountStatus) }}</li>
+          <li><strong>Member type:</strong> {{ formatEnum(result.memberType) }}</li>
+        </ul>
+        <p>Your account must be approved by an administrator before login becomes available.</p>
+      </div>
+    } @else {
+      <form class="register-form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <label>
+            First name
+            <input type="text" formControlName="firstName" autocomplete="given-name" />
+          </label>
+          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+            <p class="field-error">First name is required.</p>
+          }
+
+          <label>
+            Last name
+            <input type="text" formControlName="lastName" autocomplete="family-name" />
+          </label>
+          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+            <p class="field-error">Last name is required.</p>
+          }
+
+          <label>
+            Email
+            <input type="email" formControlName="email" autocomplete="email" placeholder="member@example.com" />
+          </label>
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+
+          <label>
+            Password
+            <input type="password" formControlName="password" autocomplete="new-password" placeholder="••••••••" />
+          </label>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="field-error">Password is required.</p>
+          }
+
+          <label>
+            Phone
+            <input type="tel" formControlName="phone" autocomplete="tel" />
+          </label>
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <p class="field-error">Phone is required.</p>
+          }
+
+          <label>
+            Birth date
+            <input type="date" formControlName="birthDate" [max]="today" autocomplete="bday" />
+          </label>
+          @if (form.controls.birthDate.touched && form.controls.birthDate.hasError('required')) {
+            <p class="field-error">Birth date is required.</p>
+          }
+          @if (form.controls.birthDate.touched && form.controls.birthDate.hasError('pastDate')) {
+            <p class="field-error">Birth date must be in the past.</p>
+          }
+
+          <label>
+            DNI
+            <input type="text" formControlName="dni" autocomplete="off" />
+          </label>
+          @if (form.controls.dni.touched && form.controls.dni.invalid) {
+            <p class="field-error">DNI is required.</p>
+          }
+
+          <label>
+            License number
+            <input type="text" formControlName="licenseNumber" autocomplete="off" />
+          </label>
+          @if (form.controls.licenseNumber.touched && form.controls.licenseNumber.invalid) {
+            <p class="field-error">License number is required.</p>
+          }
+
+          <label>
+            License expiry date
+            <input type="date" formControlName="licenseExpiryDate" autocomplete="off" />
+          </label>
+          @if (form.controls.licenseExpiryDate.touched && form.controls.licenseExpiryDate.invalid) {
+            <p class="field-error">License expiry date is required.</p>
+          }
+
+          <label>
+            Member type
+            <select formControlName="memberType">
+              <option value="">Select a member type</option>
+              @for (option of memberTypeOptions; track option) {
+                <option [value]="option">{{ formatEnum(option) }}</option>
+              }
+            </select>
+          </label>
+          @if (form.controls.memberType.touched && form.controls.memberType.invalid) {
+            <p class="field-error">Member type is required.</p>
+          }
+
+          <label>
+            Bow type
+            <select formControlName="bowType">
+              <option value="">Not provided</option>
+              @for (option of bowTypeOptions; track option) {
+                <option [value]="option">{{ formatEnum(option) }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Bow category
+            <select formControlName="bowCategory">
+              <option value="">Not provided</option>
+              @for (option of bowCategoryOptions; track option) {
+                <option [value]="option">{{ formatEnum(option) }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Competition category
+            <select formControlName="competitionCategory">
+              <option value="">Not provided</option>
+              @for (option of competitionCategoryOptions; track option) {
+                <option [value]="option">{{ formatEnum(option) }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        @if (errorMessage(); as message) {
+          <div class="error-banner" role="alert">{{ message }}</div>
+        }
+
+        <button type="submit" [disabled]="form.invalid || isSubmitting()">
+          {{ isSubmitting() ? 'Submitting registration...' : 'Submit registration' }}
+        </button>
+      </form>
+    }
+
+    <p class="secondary-copy">
+      Already have an approved account?
+      <a routerLink="/login">Go to login</a>
+    </p>
+
+    <a routerLink="/" class="back-link">Back to dashboard</a>
+  </app-section-card>
+</div>

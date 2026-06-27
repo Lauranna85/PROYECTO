@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
-import { AuthResponse, LoginCredentials } from './auth.models';
+import { AuthResponse, LoginCredentials, RegisterMemberRequest, RegistrationResponse } from './auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApiService {
@@ -12,5 +12,9 @@ export class AuthApiService {
 
   login(credentials: LoginCredentials): Observable<AuthResponse> {
     return this.httpClient.post<AuthResponse>(`${this.environment.apiBaseUrl}/auth/login`, credentials);
+  }
+
+  register(request: RegisterMemberRequest): Observable<RegistrationResponse> {
+    return this.httpClient.post<RegistrationResponse>(`${this.environment.apiBaseUrl}/auth/register`, request);
   }
 }

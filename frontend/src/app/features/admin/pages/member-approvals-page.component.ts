@@ -1,0 +1,73 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+
+import { AdminService } from '../../../core/admin/admin.service';
+import { MemberRequestDecisionResponse, PendingMemberRequest } from '../../../core/admin/admin.models';
+import { formatDate, formatDateTime, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
+import { SectionCardComponent } from '../../../shared/ui/section-card.component';
+
+@Component({
+  selector: 'app-member-approvals-page',
+  imports: [SectionCardComponent],
+  templateUrl: './member-approvals-page.component.html',
+  styleUrl: './member-approvals-page.component.scss'
+})
+export class MemberApprovalsPageComponent implements OnInit {
+  private readonly adminService = inject(AdminService);
+
+  protected readonly requests = signal<PendingMemberRequest[]>([]);
+  protected readonly latestDecision = signal<MemberRequestDecisionResponse | null>(null);
+  protected readonly isLoading = signal(false);
+  protected readonly busyMemberId = signal<number | null>(null);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly successMessage = signal<string | null>(null);
+  protected readonly formatDate = formatDate;
+  protected readonly formatDateTime = formatDateTime;
+  protected readonly formatEnum = formatEnum;
+
+  ngOnInit(): void {
+    void this.loadRequests();
+  }
+
+  protected async loadRequests(): Promise<void> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    try {
+      this.requests.set(await this.adminService.listPendingMemberRequests());
+    } catch (error) {
+      this.requests.set([]);
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load pending member requests right now.' }));
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  protected async approve(memberId: number): Promise<void> {
+    await this.runDecision(memberId, () => this.adminService.approveMemberRequest(memberId));
+  }
+
+  protected async reject(memberId: number): Promise<void> {
+    await this.runDecision(memberId, () => this.adminService.rejectMemberRequest(memberId));
+  }
+
+  protected isBusy(memberId: number): boolean {
+    return this.busyMemberId() === memberId;
+  }
+
+  private async runDecision(memberId: number, action: () => Promise<MemberRequestDecisionResponse>): Promise<void> {
+    this.busyMemberId.set(memberId);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+
+    try {
+      const response = await action();
+      this.latestDecision.set(response);
+      this.successMessage.set(response.message);
+      this.requests.update((requests) => requests.filter((request) => request.id !== memberId));
+    } catch (error) {
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to update the member request right now.' }));
+    } finally {
+      this.busyMemberId.set(null);
+    }
+  }
+}

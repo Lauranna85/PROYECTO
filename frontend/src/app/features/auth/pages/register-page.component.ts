@@ -1,0 +1,173 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
+import { AuthService } from '../../../core/auth/auth.service';
+import { RegisterMemberRequest, RegistrationResponse } from '../../../core/auth/auth.models';
+import { APP_ENVIRONMENT } from '../../../core/config/app-environment.token';
+import {
+  BOW_CATEGORY_OPTIONS,
+  BOW_TYPE_OPTIONS,
+  COMPETITION_CATEGORY_OPTIONS,
+  MEMBER_TYPE_OPTIONS
+} from '../../../shared/constants/member-options';
+import { formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
+import { SectionCardComponent } from '../../../shared/ui/section-card.component';
+
+interface RegisterForm {
+  firstName: FormControl<string>;
+  lastName: FormControl<string>;
+  email: FormControl<string>;
+  password: FormControl<string>;
+  phone: FormControl<string>;
+  birthDate: FormControl<string>;
+  dni: FormControl<string>;
+  licenseNumber: FormControl<string>;
+  licenseExpiryDate: FormControl<string>;
+  memberType: FormControl<string>;
+  bowType: FormControl<string>;
+  bowCategory: FormControl<string>;
+  competitionCategory: FormControl<string>;
+}
+
+@Component({
+  selector: 'app-register-page',
+  imports: [ReactiveFormsModule, RouterLink, SectionCardComponent],
+  templateUrl: './register-page.component.html',
+  styleUrl: './register-page.component.scss'
+})
+export class RegisterPageComponent {
+  private readonly authService = inject(AuthService);
+
+  protected readonly apiBaseUrl = inject(APP_ENVIRONMENT).apiBaseUrl;
+  protected readonly memberTypeOptions = MEMBER_TYPE_OPTIONS;
+  protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
+  protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
+  protected readonly competitionCategoryOptions = COMPETITION_CATEGORY_OPTIONS;
+  protected readonly formatEnum = formatEnum;
+  protected readonly isSubmitting = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly registrationResult = signal<RegistrationResponse | null>(null);
+  protected readonly today = toIsoDate(new Date());
+  protected readonly form = new FormGroup<RegisterForm>({
+    firstName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    lastName: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email]
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    phone: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    birthDate: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, pastDateValidator()]
+    }),
+    dni: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    licenseNumber: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    licenseExpiryDate: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    memberType: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    bowType: new FormControl('', {
+      nonNullable: true
+    }),
+    bowCategory: new FormControl('', {
+      nonNullable: true
+    }),
+    competitionCategory: new FormControl('', {
+      nonNullable: true
+    })
+  });
+
+  protected async submit(): Promise<void> {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.errorMessage.set(null);
+
+    try {
+      const result = await this.authService.register(this.buildRequest());
+      this.registrationResult.set(result);
+    } catch (error) {
+      this.errorMessage.set(this.resolveRegistrationErrorMessage(error));
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  private buildRequest(): RegisterMemberRequest {
+    const rawValue = this.form.getRawValue();
+
+    return {
+      firstName: rawValue.firstName.trim(),
+      lastName: rawValue.lastName.trim(),
+      email: rawValue.email.trim(),
+      password: rawValue.password,
+      phone: rawValue.phone.trim(),
+      birthDate: rawValue.birthDate,
+      dni: rawValue.dni.trim(),
+      licenseNumber: rawValue.licenseNumber.trim(),
+      licenseExpiryDate: rawValue.licenseExpiryDate,
+      memberType: rawValue.memberType,
+      bowType: rawValue.bowType || null,
+      bowCategory: rawValue.bowCategory || null,
+      competitionCategory: rawValue.competitionCategory || null
+    };
+  }
+
+  private resolveRegistrationErrorMessage(error: unknown): string {
+    const fallback =
+      error instanceof HttpErrorResponse && error.status >= 500
+        ? 'Registration could not be submitted right now. Please try again later.'
+        : 'Registration failed. Review the submitted data and try again.';
+
+    return resolveErrorMessage(error, {
+      fallback,
+      offlineMessage: 'Unable to reach the backend. Confirm the API is running and reachable from the frontend.'
+    });
+  }
+}
+
+function pastDateValidator(): ValidatorFn {
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    const today = toIsoDate(new Date());
+    return value < today ? null : { pastDate: true };
+  };
+}
+
+function toIsoDate(date: Date): string {
+  const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return offsetDate.toISOString().slice(0, 10);
+}
