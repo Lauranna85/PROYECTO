@@ -56,9 +56,7 @@ class ReservationPersistenceIntegrationTest {
     void activeReservationShouldBlockSecondReservationForSameTargetDateAndSlot() {
         Member firstMonitor = saveMember("monitor-a@example.com", "1001", MemberType.MONITOR);
         Member secondMonitor = saveMember("monitor-b@example.com", "1002", MemberType.MONITOR);
-        Long targetId = activeTarget("TARGET-1").getId();
         CreateReservationRequest request = new CreateReservationRequest(
-                targetId,
                 LocalDate.of(2026, 6, 24),
                 TimeSlot.MORNING,
                 "Direct monitor reservation"
@@ -72,23 +70,21 @@ class ReservationPersistenceIntegrationTest {
 
         assertThat(created.status()).isEqualTo("APPROVED");
 
-        assertThatThrownBy(() -> reservationService.createReservation(
+        ReservationResponse secondReservation = reservationService.createReservation(
                 secondMonitor.getId(),
                 List.of("ROLE_MONITOR"),
                 request
-        )).isInstanceOf(TargetReservationConflictException.class)
-                .hasMessageContaining("turno mañana");
+        );
 
-        assertThat(targetReservationRepository.findAll()).hasSize(1);
+        assertThat(secondReservation.targetId()).isNotEqualTo(created.targetId());
+        assertThat(targetReservationRepository.findAll()).hasSize(2);
     }
 
     @Test
     void rejectedReservationShouldReleaseSameSlotForRecreation() {
         Member student = saveMember("student-reject@example.com", "2001", MemberType.STUDENT);
         Member monitor = saveMember("reviewer-reject@example.com", "2002", MemberType.MONITOR);
-        Long targetId = activeTarget("TARGET-1").getId();
         CreateReservationRequest request = new CreateReservationRequest(
-                targetId,
                 LocalDate.of(2026, 6, 24),
                 TimeSlot.MORNING,
                 "Student attempt"
@@ -116,9 +112,7 @@ class ReservationPersistenceIntegrationTest {
     @Test
     void cancelledReservationShouldReleaseSameSlotForRecreation() {
         Member student = saveMember("student-cancel@example.com", "3001", MemberType.STUDENT);
-        Long targetId = activeTarget("TARGET-1").getId();
         CreateReservationRequest request = new CreateReservationRequest(
-                targetId,
                 LocalDate.of(2026, 6, 24),
                 TimeSlot.AFTERNOON,
                 "Student attempt"
@@ -154,7 +148,7 @@ class ReservationPersistenceIntegrationTest {
         ReservationResponse rejectedReservation = reservationService.createReservation(
                 student.getId(),
                 List.of("ROLE_STUDENT"),
-                new CreateReservationRequest(target1.getId(), monday, TimeSlot.MORNING, "First weekly attempt")
+                new CreateReservationRequest(monday, TimeSlot.MORNING, "First weekly attempt")
         );
         assertThat(activeWeeklyReservations(student.getId(), monday)).isEqualTo(1L);
 
@@ -164,7 +158,7 @@ class ReservationPersistenceIntegrationTest {
         ReservationResponse cancelledReservation = reservationService.createReservation(
                 student.getId(),
                 List.of("ROLE_STUDENT"),
-                new CreateReservationRequest(target2.getId(), monday.plusDays(1), TimeSlot.MORNING, "Second weekly attempt")
+                new CreateReservationRequest(monday.plusDays(1), TimeSlot.MORNING, "Second weekly attempt")
         );
         assertThat(activeWeeklyReservations(student.getId(), monday)).isEqualTo(1L);
 
@@ -174,14 +168,14 @@ class ReservationPersistenceIntegrationTest {
         reservationService.createReservation(
                 student.getId(),
                 List.of("ROLE_STUDENT"),
-                new CreateReservationRequest(target1.getId(), monday.plusDays(2), TimeSlot.AFTERNOON, "Third weekly attempt")
+                new CreateReservationRequest(monday.plusDays(2), TimeSlot.AFTERNOON, "Third weekly attempt")
         );
         assertThat(activeWeeklyReservations(student.getId(), monday)).isEqualTo(1L);
 
         assertThatThrownBy(() -> reservationService.createReservation(
                 student.getId(),
                 List.of("ROLE_STUDENT"),
-                new CreateReservationRequest(target2.getId(), monday.plusDays(4), TimeSlot.AFTERNOON, "Should exceed quota")
+                new CreateReservationRequest(monday.plusDays(4), TimeSlot.AFTERNOON, "Should exceed quota")
         )).isInstanceOf(WeeklyReservationLimitExceededException.class);
     }
 

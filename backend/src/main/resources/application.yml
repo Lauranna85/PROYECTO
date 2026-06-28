@@ -26,6 +26,8 @@ logging:
 
 app:
   security:
+    cors:
+      allowed-origins: ${APP_SECURITY_CORS_ALLOWED_ORIGINS:http://localhost:4200}
     jwt:
       secret: ${APP_SECURITY_JWT_SECRET}
       access-token-minutes: ${APP_SECURITY_JWT_ACCESS_MINUTES:15}

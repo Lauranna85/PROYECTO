@@ -70,7 +70,7 @@ describe('ReservationService', () => {
         totalTargets: 4,
         reservedCount: 1,
         availableCount: 3,
-        targets: []
+        hasCapacity: true
       }
     ]);
 
@@ -81,14 +81,13 @@ describe('ReservationService', () => {
         totalTargets: 4,
         reservedCount: 1,
         availableCount: 3,
-        targets: []
+        hasCapacity: true
       }
     ]);
   });
 
   it('creates a reservation request', async () => {
     const createPromise = reservationService.createReservation({
-      targetId: 2,
       reservationDate: '2026-06-26',
       timeSlot: 'AFTERNOON',
       notes: 'Need tuning practice'
@@ -98,7 +97,6 @@ describe('ReservationService', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     expect(request.request.body).toEqual({
-      targetId: 2,
       reservationDate: '2026-06-26',
       timeSlot: 'AFTERNOON',
       notes: 'Need tuning practice'

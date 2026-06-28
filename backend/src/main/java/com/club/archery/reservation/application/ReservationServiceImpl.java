@@ -6,7 +6,6 @@ import com.club.archery.reservation.api.dto.CreateReservationRequest;
 import com.club.archery.reservation.api.dto.PendingReservationResponse;
 import com.club.archery.reservation.api.dto.ReservationAvailabilityResponse;
 import com.club.archery.reservation.api.dto.ReservationResponse;
-import com.club.archery.reservation.api.dto.TargetAvailabilityResponse;
 import com.club.archery.reservation.domain.ReservationRequestType;
 import com.club.archery.reservation.domain.Target;
 import com.club.archery.reservation.domain.TargetReservation;
@@ -81,36 +80,51 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     @Transactional
     public ReservationResponse createReservation(Long memberId, List<String> authorities, CreateReservationRequest request) {
-        Target target = targetRepository.findByIdAndActiveTrue(request.targetId())
-                .orElseThrow(() -> new TargetNotFoundException(request.targetId()));
-
         ReservationMode reservationMode = resolveReservationMode(authorities);
         if (reservationMode == ReservationMode.STUDENT_REQUEST) {
             ensureStudentWeeklyLimit(memberId, request.reservationDate());
         }
 
-        ensureTargetAvailable(target.getId(), request.reservationDate(), request.timeSlot());
+        List<Target> activeTargets = targetRepository.findAllByActiveTrueOrderByIdAsc();
+        for (int attempt = 0; attempt < activeTargets.size(); attempt++) {
+            Target target = findAvailableTarget(activeTargets, request.reservationDate(), request.timeSlot())
+                    .orElseThrow(() -> new TargetReservationConflictException(
+                            request.reservationDate(),
+                            UserVisibleEnumFormatter.formatTimeSlot(request.timeSlot())
+                    ));
 
-        TargetReservation reservation = new TargetReservation();
-        reservation.setTargetId(target.getId());
-        reservation.setMemberId(memberId);
-        reservation.setReservationDate(request.reservationDate());
-        reservation.setTimeSlot(request.timeSlot());
-        reservation.setNotes(request.notes());
+            TargetReservation reservation = new TargetReservation();
+            reservation.setTargetId(target.getId());
+            reservation.setMemberId(memberId);
+            reservation.setReservationDate(request.reservationDate());
+            reservation.setTimeSlot(request.timeSlot());
+            reservation.setNotes(request.notes());
 
-        if (reservationMode == ReservationMode.STUDENT_REQUEST) {
-            reservation.setStatus(TargetReservationStatus.PENDING);
-            reservation.setRequestType(ReservationRequestType.STUDENT_REQUEST);
-        } else {
-            reservation.setStatus(TargetReservationStatus.APPROVED);
-            reservation.setRequestType(reservationMode == ReservationMode.ADMIN_DIRECT
-                    ? ReservationRequestType.ADMIN_DIRECT
-                    : ReservationRequestType.MONITOR_DIRECT);
-            reservation.setApprovedByMonitorId(memberId);
-            reservation.setApprovedAt(LocalDateTime.now());
+            if (reservationMode == ReservationMode.STUDENT_REQUEST) {
+                reservation.setStatus(TargetReservationStatus.PENDING);
+                reservation.setRequestType(ReservationRequestType.STUDENT_REQUEST);
+            } else {
+                reservation.setStatus(TargetReservationStatus.APPROVED);
+                reservation.setRequestType(reservationMode == ReservationMode.ADMIN_DIRECT
+                        ? ReservationRequestType.ADMIN_DIRECT
+                        : ReservationRequestType.MONITOR_DIRECT);
+                reservation.setApprovedByMonitorId(memberId);
+                reservation.setApprovedAt(LocalDateTime.now());
+            }
+
+            try {
+                return toResponse(targetReservationRepository.saveAndFlush(reservation), target);
+            } catch (DataIntegrityViolationException exception) {
+                if (!existsActiveReservation(target.getId(), request.reservationDate(), request.timeSlot())) {
+                    throw exception;
+                }
+            }
         }
 
-        return toResponse(saveReservationHandlingActiveSlotConflict(reservation), target);
+        throw new TargetReservationConflictException(
+                request.reservationDate(),
+                UserVisibleEnumFormatter.formatTimeSlot(request.timeSlot())
+        );
     }
 
     @Override
@@ -170,20 +184,6 @@ public class ReservationServiceImpl implements ReservationService {
                 .filter(reservation -> ACTIVE_RESERVATION_STATUSES.contains(reservation.getStatus()))
                 .collect(Collectors.toMap(TargetReservation::getTargetId, Function.identity()));
 
-        List<TargetAvailabilityResponse> targets = activeTargets.stream()
-                .map(target -> {
-                    TargetReservation reservation = reservationsByTargetId.get(target.getId());
-                    return new TargetAvailabilityResponse(
-                            target.getId(),
-                            target.getCode(),
-                            target.getName(),
-                            reservation == null,
-                            reservation != null ? reservation.getId() : null,
-                            reservation != null ? reservation.getStatus().name() : null
-                    );
-                })
-                .toList();
-
         int reservedCount = reservationsByTargetId.size();
         return new ReservationAvailabilityResponse(
                 reservationDate,
@@ -191,8 +191,21 @@ public class ReservationServiceImpl implements ReservationService {
                 activeTargets.size(),
                 reservedCount,
                 activeTargets.size() - reservedCount,
-                targets
+                reservedCount < activeTargets.size()
         );
+    }
+
+    private java.util.Optional<Target> findAvailableTarget(List<Target> activeTargets, LocalDate reservationDate, TimeSlot timeSlot) {
+        Set<Long> reservedTargetIds = targetReservationRepository
+                .findAllByReservationDateAndTimeSlotOrderByTargetIdAsc(reservationDate, timeSlot)
+                .stream()
+                .filter(reservation -> ACTIVE_RESERVATION_STATUSES.contains(reservation.getStatus()))
+                .map(TargetReservation::getTargetId)
+                .collect(Collectors.toSet());
+
+        return activeTargets.stream()
+                .filter(target -> !reservedTargetIds.contains(target.getId()))
+                .findFirst();
     }
 
     private void ensureStudentWeeklyLimit(Long memberId, LocalDate reservationDate) {
@@ -210,15 +223,19 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     private void ensureTargetAvailable(Long targetId, LocalDate reservationDate, TimeSlot timeSlot) {
-        boolean alreadyReserved = targetReservationRepository.existsByTargetIdAndReservationDateAndTimeSlotAndStatusIn(
+        boolean alreadyReserved = existsActiveReservation(targetId, reservationDate, timeSlot);
+        if (alreadyReserved) {
+            throw new TargetReservationConflictException(targetId, reservationDate, UserVisibleEnumFormatter.formatTimeSlot(timeSlot));
+        }
+    }
+
+    private boolean existsActiveReservation(Long targetId, LocalDate reservationDate, TimeSlot timeSlot) {
+        return targetReservationRepository.existsByTargetIdAndReservationDateAndTimeSlotAndStatusIn(
                 targetId,
                 reservationDate,
                 timeSlot,
                 ACTIVE_RESERVATION_STATUSES
         );
-        if (alreadyReserved) {
-            throw new TargetReservationConflictException(targetId, reservationDate, UserVisibleEnumFormatter.formatTimeSlot(timeSlot));
-        }
     }
 
     private void ensurePrivileged(List<String> authorities) {

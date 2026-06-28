@@ -6,8 +6,7 @@ import {
   PendingReservationResponse,
   ReservationAvailability,
   ReservationResponse,
-  ReservationTimeSlot,
-  TargetAvailability
+  ReservationTimeSlot
 } from '../../../core/reservations/reservation.models';
 import { ReservationService } from '../../../core/reservations/reservation.service';
 import { TIME_SLOT_OPTIONS } from '../../../shared/constants/schedule-options';
@@ -44,7 +43,6 @@ export class ReservationsPageComponent {
   protected readonly availability = signal<ReservationAvailability | null>(null);
   protected readonly pendingReservations = signal<PendingReservationResponse[]>([]);
   protected readonly latestReservation = signal<ReservationResponse | null>(null);
-  protected readonly selectedTargetId = signal<number | null>(null);
   protected readonly isAvailabilityLoading = signal(false);
   protected readonly isReservationSubmitting = signal(false);
   protected readonly isPendingLoading = signal(false);
@@ -53,9 +51,7 @@ export class ReservationsPageComponent {
   protected readonly reservationErrorMessage = signal<string | null>(null);
   protected readonly pendingErrorMessage = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
-  protected readonly selectedTarget = computed(() =>
-    this.availability()?.targets.find((target) => target.targetId === this.selectedTargetId()) ?? null
-  );
+  protected readonly hasCapacity = computed(() => this.availability()?.hasCapacity ?? false);
   protected readonly form = new FormGroup<ReservationSearchForm>({
     reservationDate: new FormControl(this.today, {
       nonNullable: true,
@@ -71,6 +67,9 @@ export class ReservationsPageComponent {
   });
 
   constructor() {
+    this.form.controls.reservationDate.valueChanges.subscribe(() => this.invalidateAvailabilitySnapshot());
+    this.form.controls.timeSlot.valueChanges.subscribe(() => this.invalidateAvailabilitySnapshot());
+
     void this.loadAvailability();
 
     if (this.isReviewer()) {
@@ -90,26 +89,18 @@ export class ReservationsPageComponent {
     try {
       const { reservationDate, timeSlot } = this.form.getRawValue();
       const availability = await this.reservationService.loadAvailability(reservationDate, timeSlot);
+      if (!this.matchesCurrentSelection(reservationDate, timeSlot)) {
+        return;
+      }
+
       const selectedSnapshot = availability.find((entry) => entry.timeSlot === timeSlot) ?? availability[0] ?? null;
       this.availability.set(selectedSnapshot);
-      this.selectedTargetId.set(null);
     } catch (error) {
       this.availability.set(null);
-      this.selectedTargetId.set(null);
       this.availabilityErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar la disponibilidad de reservas en este momento.' }));
     } finally {
       this.isAvailabilityLoading.set(false);
     }
-  }
-
-  protected selectTarget(target: TargetAvailability): void {
-    if (!target.available || this.isReservationSubmitting()) {
-      return;
-    }
-
-    this.selectedTargetId.set(target.targetId);
-    this.reservationErrorMessage.set(null);
-    this.successMessage.set(null);
   }
 
   protected async createReservation(): Promise<void> {
@@ -118,9 +109,8 @@ export class ReservationsPageComponent {
       return;
     }
 
-    const selectedTarget = this.selectedTarget();
-    if (!selectedTarget) {
-      this.reservationErrorMessage.set('Selecciona una diana disponible antes de crear la reserva.');
+    if (!this.hasCapacity()) {
+      this.reservationErrorMessage.set('No hay cupo disponible para la fecha y franja seleccionadas.');
       return;
     }
 
@@ -131,7 +121,6 @@ export class ReservationsPageComponent {
     try {
       const { reservationDate, timeSlot, notes } = this.form.getRawValue();
       const reservation = await this.reservationService.createReservation({
-        targetId: selectedTarget.targetId,
         reservationDate,
         timeSlot,
         notes: notes.trim() || null
@@ -193,10 +182,6 @@ export class ReservationsPageComponent {
     return reservation?.status === 'PENDING' || reservation?.status === 'APPROVED';
   }
 
-  protected canReviewerCancelAvailability(target: TargetAvailability): boolean {
-    return this.isReviewer() && !target.available && target.reservationId !== null;
-  }
-
   private async runReservationAction(
     actionKey: string,
     action: () => Promise<ReservationResponse>,
@@ -220,5 +205,16 @@ export class ReservationsPageComponent {
     } finally {
       this.busyActionKey.set(null);
     }
+  }
+
+  private invalidateAvailabilitySnapshot(): void {
+    this.availability.set(null);
+    this.availabilityErrorMessage.set(null);
+    this.reservationErrorMessage.set(null);
+  }
+
+  private matchesCurrentSelection(reservationDate: string, timeSlot: ReservationTimeSlot): boolean {
+    const currentSelection = this.form.getRawValue();
+    return currentSelection.reservationDate === reservationDate && currentSelection.timeSlot === timeSlot;
   }
 }

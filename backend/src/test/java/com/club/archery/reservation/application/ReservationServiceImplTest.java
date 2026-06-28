@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -28,6 +29,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceImplTest {
@@ -53,16 +55,15 @@ class ReservationServiceImplTest {
     @Test
     void studentReservationShouldCreatePendingReservationAndEnforceWeeklyLimit() {
         CreateReservationRequest request = new CreateReservationRequest(
-                1L,
                 LocalDate.of(2026, 6, 24),
                 TimeSlot.MORNING,
                 "Need lane practice"
         );
-        when(targetRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(target1));
+        when(targetRepository.findAllByActiveTrueOrderByIdAsc()).thenReturn(List.of(target1, target2));
         when(targetReservationRepository.countByMemberIdAndReservationDateBetweenAndStatusIn(any(), any(), any(), any()))
                 .thenReturn(0L);
-        when(targetReservationRepository.existsByTargetIdAndReservationDateAndTimeSlotAndStatusIn(any(), any(), any(), any()))
-                .thenReturn(false);
+        when(targetReservationRepository.findAllByReservationDateAndTimeSlotOrderByTargetIdAsc(any(), any()))
+                .thenReturn(List.of());
         when(targetReservationRepository.saveAndFlush(any(TargetReservation.class))).thenAnswer(invocation -> {
             TargetReservation saved = invocation.getArgument(0);
             saved.setId(44L);
@@ -87,12 +88,10 @@ class ReservationServiceImplTest {
     @Test
     void studentReservationShouldRejectSecondActiveReservationInSameIsoWeek() {
         CreateReservationRequest request = new CreateReservationRequest(
-                1L,
                 LocalDate.of(2026, 6, 24),
                 TimeSlot.MORNING,
                 null
         );
-        when(targetRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(target1));
         when(targetReservationRepository.countByMemberIdAndReservationDateBetweenAndStatusIn(any(), any(), any(), any()))
                 .thenReturn(1L);
 
@@ -106,14 +105,13 @@ class ReservationServiceImplTest {
     @Test
     void monitorReservationShouldBeApprovedDirectly() {
         CreateReservationRequest request = new CreateReservationRequest(
-                1L,
                 LocalDate.of(2026, 6, 24),
                 TimeSlot.AFTERNOON,
                 null
         );
-        when(targetRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(target1));
-        when(targetReservationRepository.existsByTargetIdAndReservationDateAndTimeSlotAndStatusIn(any(), any(), any(), any()))
-                .thenReturn(false);
+        when(targetRepository.findAllByActiveTrueOrderByIdAsc()).thenReturn(List.of(target1, target2));
+        when(targetReservationRepository.findAllByReservationDateAndTimeSlotOrderByTargetIdAsc(any(), any()))
+                .thenReturn(List.of());
         when(targetReservationRepository.saveAndFlush(any(TargetReservation.class))).thenAnswer(invocation -> {
             TargetReservation saved = invocation.getArgument(0);
             saved.setId(45L);
@@ -132,22 +130,60 @@ class ReservationServiceImplTest {
     }
 
     @Test
-    void createReservationShouldRejectAlreadyReservedTarget() {
+    void createReservationShouldRejectWhenSlotCapacityIsExhausted() {
         CreateReservationRequest request = new CreateReservationRequest(
-                1L,
                 LocalDate.of(2026, 6, 24),
                 TimeSlot.MORNING,
                 null
         );
-        when(targetRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(target1));
+        TargetReservation occupied1 = reservation(70L, 9L, 1L, TargetReservationStatus.APPROVED, ReservationRequestType.MONITOR_DIRECT);
+        TargetReservation occupied2 = reservation(71L, 10L, 2L, TargetReservationStatus.PENDING, ReservationRequestType.STUDENT_REQUEST);
+        when(targetRepository.findAllByActiveTrueOrderByIdAsc()).thenReturn(List.of(target1, target2));
         when(targetReservationRepository.countByMemberIdAndReservationDateBetweenAndStatusIn(any(), any(), any(), any()))
                 .thenReturn(0L);
-        when(targetReservationRepository.existsByTargetIdAndReservationDateAndTimeSlotAndStatusIn(any(), any(), any(), any()))
-                .thenReturn(true);
+        when(targetReservationRepository.findAllByReservationDateAndTimeSlotOrderByTargetIdAsc(any(), any()))
+                .thenReturn(List.of(occupied1, occupied2));
 
         assertThatThrownBy(() -> reservationService.createReservation(7L, List.of("ROLE_STUDENT"), request))
                 .isInstanceOf(TargetReservationConflictException.class)
+                .hasMessageContaining("No hay cupo disponible")
                 .hasMessageContaining("turno mañana");
+    }
+
+    @Test
+    void createReservationShouldRetryWithNextAvailableTargetAfterIntegrityConflict() {
+        CreateReservationRequest request = new CreateReservationRequest(
+                LocalDate.of(2026, 6, 24),
+                TimeSlot.MORNING,
+                null
+        );
+        TargetReservation target1NowOccupied = reservation(72L, 10L, 1L, TargetReservationStatus.APPROVED, ReservationRequestType.MONITOR_DIRECT);
+        when(targetRepository.findAllByActiveTrueOrderByIdAsc()).thenReturn(List.of(target1, target2));
+        when(targetReservationRepository.countByMemberIdAndReservationDateBetweenAndStatusIn(any(), any(), any(), any()))
+                .thenReturn(0L);
+        when(targetReservationRepository.findAllByReservationDateAndTimeSlotOrderByTargetIdAsc(any(), any()))
+                .thenReturn(List.of(), List.of(target1NowOccupied));
+        when(targetReservationRepository.existsByTargetIdAndReservationDateAndTimeSlotAndStatusIn(any(), any(), any(), any()))
+                .thenReturn(true);
+        when(targetReservationRepository.saveAndFlush(any(TargetReservation.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate active slot"))
+                .thenAnswer(invocation -> {
+                    TargetReservation saved = invocation.getArgument(0);
+                    saved.setId(46L);
+                    return saved;
+                });
+
+        ReservationResponse response = reservationService.createReservation(
+                7L,
+                List.of("ROLE_STUDENT"),
+                request
+        );
+
+        ArgumentCaptor<TargetReservation> captor = ArgumentCaptor.forClass(TargetReservation.class);
+        verify(targetReservationRepository, times(2)).saveAndFlush(captor.capture());
+        assertThat(captor.getAllValues()).extracting(TargetReservation::getTargetId).containsExactly(1L, 2L);
+        assertThat(response.targetId()).isEqualTo(2L);
+        assertThat(response.targetCode()).isEqualTo("TARGET-2");
     }
 
     @Test
@@ -192,7 +228,7 @@ class ReservationServiceImplTest {
         assertThat(availability).hasSize(1);
         assertThat(availability.get(0).reservedCount()).isEqualTo(1);
         assertThat(availability.get(0).availableCount()).isEqualTo(1);
-        assertThat(availability.get(0).targets()).extracting("available").containsExactly(false, true);
+        assertThat(availability.get(0).hasCapacity()).isTrue();
     }
 
     @Test

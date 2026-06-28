@@ -1,25 +1,15 @@
 export type ReservationTimeSlot = 'MORNING' | 'AFTERNOON';
 
-export interface TargetAvailability {
-  targetId: number;
-  targetCode: string;
-  targetName: string;
-  available: boolean;
-  reservationId: number | null;
-  reservationStatus: string | null;
-}
-
 export interface ReservationAvailability {
   reservationDate: string;
   timeSlot: ReservationTimeSlot;
   totalTargets: number;
   reservedCount: number;
   availableCount: number;
-  targets: TargetAvailability[];
+  hasCapacity: boolean;
 }
 
 export interface CreateReservationRequest {
-  targetId: number;
   reservationDate: string;
   timeSlot: ReservationTimeSlot;
   notes: string | null;

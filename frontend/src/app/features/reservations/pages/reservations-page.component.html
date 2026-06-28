@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Reservas"
   title="Reservas de dianas"
-  description="Disponibilidad real, creación de reservas, acciones de revisión y cancelación alineadas con el contrato actual del backend."
+  description="Disponibilidad por cupo, creación de reservas por fecha y franja, y flujos de revisión/cancelación alineados con el backend actual."
 >
   <div class="status-stack">
     @if (availabilityErrorMessage(); as message) {
@@ -25,7 +25,7 @@
     <form class="reservation-panel" [formGroup]="form" (ngSubmit)="loadAvailability()">
         <div class="section-heading">
         <h2>Buscar disponibilidad</h2>
-        <p>Elige una fecha y franja horaria, y luego selecciona una de las cuatro dianas reservables devueltas por el backend.</p>
+        <p>Elegí una fecha y una franja. Si hay cupo, el backend asigna automáticamente una diana disponible.</p>
       </div>
 
       <div class="form-grid">
@@ -52,15 +52,15 @@
       <div class="info-box">
         <strong>Modo de reserva</strong>
         <p>{{ reservationIntentLabel() }}</p>
-        <p class="info-note">El backend expone actualmente disponibilidad, creación, revisión pendiente y acciones; no existe todavía un historial personal de reservas.</p>
+        <p class="info-note">La disponibilidad se expresa como cupo total del turno, no como selección manual de dianas físicas.</p>
       </div>
 
       <div class="form-actions">
         <button type="submit" class="secondary-button" [disabled]="isAvailabilityLoading() || isReservationSubmitting()">
           {{ isAvailabilityLoading() ? 'Actualizando disponibilidad...' : 'Consultar disponibilidad' }}
         </button>
-        <button type="button" [disabled]="!selectedTarget() || isReservationSubmitting() || isAvailabilityLoading()" (click)="createReservation()">
-          {{ isReservationSubmitting() ? 'Creando reserva...' : 'Crear reserva' }}
+        <button type="button" [disabled]="!hasCapacity() || isReservationSubmitting() || isAvailabilityLoading()" (click)="createReservation()">
+          {{ isReservationSubmitting() ? 'Enviando reserva...' : 'Solicitar reserva' }}
         </button>
       </div>
     </form>
@@ -84,57 +84,28 @@
             <strong>{{ formatEnum(availabilitySnapshot.timeSlot) }}</strong>
           </div>
           <div class="summary-card">
-            <span class="summary-label">Disponibles</span>
-            <strong>{{ availabilitySnapshot.availableCount }} disponibles</strong>
+            <span class="summary-label">Cupo disponible</span>
+            <strong>{{ availabilitySnapshot.availableCount }} libres</strong>
           </div>
           <div class="summary-card">
-            <span class="summary-label">Reservadas</span>
-            <strong>{{ availabilitySnapshot.reservedCount }} reservadas</strong>
+            <span class="summary-label">Cupo ocupado</span>
+            <strong>{{ availabilitySnapshot.reservedCount }} ocupadas</strong>
           </div>
         </div>
 
-        <div class="target-grid">
-          @for (target of availabilitySnapshot.targets; track target.targetId) {
-            <article class="target-card" [class.target-card--selected]="selectedTargetId() === target.targetId" [class.target-card--reserved]="!target.available">
-              <div class="target-card__header">
-                <div>
-                  <span class="summary-label">{{ target.targetCode }}</span>
-                  <h3>{{ target.targetName }}</h3>
-                </div>
-
-                <span class="status-pill" [class.status-pill--success]="target.available" [class.status-pill--muted]="!target.available">
-                  {{ target.available ? 'Disponible' : formatEnum(target.reservationStatus ?? 'RESERVED') }}
-                </span>
-              </div>
-
-              @if (!target.available && target.reservationId) {
-                <p class="target-meta">La reserva #{{ target.reservationId }} ocupa actualmente esta franja.</p>
-              }
-
-              <div class="target-actions">
-                @if (target.available) {
-                  <button type="button" class="secondary-button" [disabled]="isReservationSubmitting()" (click)="selectTarget(target)">
-                    {{ selectedTargetId() === target.targetId ? 'Diana seleccionada' : 'Seleccionar diana' }}
-                  </button>
-                }
-
-                @if (canReviewerCancelAvailability(target) && target.reservationId) {
-                  <button
-                    type="button"
-                    class="danger-button"
-                    [disabled]="isBusy('cancel', target.reservationId)"
-                    (click)="cancelReservation(target.reservationId)"
-                  >
-                    {{ isBusy('cancel', target.reservationId) ? 'Cancelando...' : 'Cancelar reserva' }}
-                  </button>
-                }
-              </div>
-            </article>
-          }
+        <div class="info-box" [class.info-box--warning]="!availabilitySnapshot.hasCapacity">
+          <strong>{{ availabilitySnapshot.hasCapacity ? 'Hay cupo disponible' : 'Turno completo' }}</strong>
+          <p>
+            @if (availabilitySnapshot.hasCapacity) {
+              Quedan {{ availabilitySnapshot.availableCount }} de {{ availabilitySnapshot.totalTargets }} plazas para esta fecha y franja.
+            } @else {
+              Ya se ocuparon las {{ availabilitySnapshot.totalTargets }} plazas de esta fecha y franja. No podés enviar una nueva reserva.
+            }
+          </p>
         </div>
       } @else {
         <div class="empty-state">
-          <p>Todavía no se cargó ninguna disponibilidad.</p>
+          <p>Consultá disponibilidad para la fecha y franja seleccionadas.</p>
         </div>
       }
     </div>
@@ -230,7 +201,7 @@
               <div class="pending-card__header">
                 <div>
                   <span class="summary-label">Reserva #{{ pendingReservation.reservationId }}</span>
-                  <h3>{{ pendingReservation.targetCode }} · Miembro #{{ pendingReservation.memberId }}</h3>
+                  <h3>{{ pendingReservation.targetCode }} asignada · Miembro #{{ pendingReservation.memberId }}</h3>
                 </div>
               </div>
 

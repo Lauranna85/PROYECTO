@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.reservation.api.dto.ReservationAvailabilityResponse;
 import com.club.archery.reservation.api.dto.ReservationResponse;
-import com.club.archery.reservation.api.dto.TargetAvailabilityResponse;
 import com.club.archery.reservation.application.ReservationService;
 import com.club.archery.reservation.domain.TargetReservation;
 import com.club.archery.reservation.infrastructure.TargetReservationRepository;
@@ -76,7 +75,7 @@ class ReservationControllerSecurityTest {
                 4,
                 0,
                 4,
-                List.of(new TargetAvailabilityResponse(1L, "TARGET-1", "Target 1", true, null, null))
+                true
         )));
 
         mockMvc.perform(get("/api/v1/reservations/availability")

@@ -17,7 +17,6 @@ import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.reservation.api.dto.CreateReservationRequest;
 import com.club.archery.reservation.api.dto.ReservationAvailabilityResponse;
 import com.club.archery.reservation.api.dto.ReservationResponse;
-import com.club.archery.reservation.api.dto.TargetAvailabilityResponse;
 import com.club.archery.reservation.application.ReservationService;
 import com.club.archery.reservation.application.WeeklyReservationLimitExceededException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -87,7 +86,6 @@ class ReservationControllerTest {
                             .contentType(APPLICATION_JSON)
                             .content("""
                                     {
-                                      "targetId": 1,
                                       "reservationDate": "%s",
                                       "timeSlot": "MORNING",
                                       "notes": "Need lane practice"
@@ -115,7 +113,7 @@ class ReservationControllerTest {
                         4,
                         1,
                         3,
-                        List.of(new TargetAvailabilityResponse(1L, "TARGET-1", "Target 1", false, 10L, "APPROVED"))
+                        true
                 )));
 
         mockMvc.perform(get("/api/v1/reservations/availability")
@@ -139,7 +137,6 @@ class ReservationControllerTest {
                             .contentType(APPLICATION_JSON)
                             .content("""
                                     {
-                                      "targetId": 1,
                                       "reservationDate": "%s",
                                       "timeSlot": "MORNING"
                                     }
@@ -164,7 +161,6 @@ class ReservationControllerTest {
                                     """))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.message").value(allOf(
-                            containsString("El identificador de la diana es obligatorio."),
                             containsString("La fecha de la reserva es obligatoria."),
                             containsString("El turno es obligatorio.")
                     )));

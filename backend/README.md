@@ -379,16 +379,18 @@ Expected generated files:
 
 - The backend seeds exactly four active reservable targets via Flyway.
 - Reservations are always scoped by `reservationDate` plus `timeSlot` (`MORNING` or `AFTERNOON`).
-- Target selection is explicit: the caller must send `targetId`, and the backend validates that the target exists and is active.
+- Members request a reservation by date and slot only; the backend automatically assigns one available active target.
 - Students can keep at most one active reservation per ISO week, interpreted as Monday-Sunday. Only `PENDING` and `APPROVED` reservations consume that quota; `REJECTED` and `CANCELLED` do not.
 - Students create `PENDING` requests that must later be approved or rejected by a monitor/admin.
 - Monitors and admins create reservations directly as `APPROVED`.
+- Availability is capacity-based: if all four active targets are already occupied for a date and slot, the backend rejects new reservations for that slot.
 - A target cannot have two active reservations for the same date and slot, and the database uniqueness rule is scoped to those active statuses only.
 
 ### Check availability
 
 - `GET /api/v1/reservations/availability?date=2026-06-24`
 - Optional `timeSlot` query parameter narrows the response to one slot; without it, the backend returns both `MORNING` and `AFTERNOON` availability snapshots for that date.
+- Each availability snapshot reports total capacity, reserved count, available count, and whether the slot still has capacity.
 - Requires authentication.
 
 ### Create a reservation
@@ -399,7 +401,6 @@ Expected generated files:
 
 ```json
 {
-  "targetId": 1,
   "reservationDate": "2026-06-24",
   "timeSlot": "MORNING",
   "notes": "Need lane practice"
@@ -408,7 +409,8 @@ Expected generated files:
 
 - Students receive a `PENDING` reservation.
 - Monitors/admins receive an `APPROVED` reservation immediately.
-- Returns `409 Conflict` if the weekly student quota is exceeded, the target is already booked for that slot, or the reservation state transition is invalid.
+- The response still includes the assigned `targetId` / `targetCode`, but callers do not choose them.
+- Returns `409 Conflict` if the weekly student quota is exceeded, slot capacity is exhausted, or the reservation state transition is invalid.
 
 ### Review pending reservations
 
