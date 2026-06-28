@@ -1,6 +1,7 @@
 package com.club.archery.member.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -98,6 +99,17 @@ class MemberServiceImplTest {
         );
 
         verify(memberRepository, never()).saveAndFlush(any(Member.class));
+    }
+
+    @Test
+    void approveMemberRequestShouldTranslateAccountStatusInStateErrors() {
+        Member member = sampleMember();
+        member.setAccountStatus(AccountStatus.ACTIVE);
+        when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+
+        assertThatThrownBy(() -> memberService.approveMemberRequest(7L))
+                .isInstanceOf(MemberApprovalStateException.class)
+                .hasMessageContaining("desde 'activo'");
     }
 
     private Member sampleMember() {

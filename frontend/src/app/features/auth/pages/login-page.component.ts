@@ -54,8 +54,8 @@ export class LoginPageComponent {
     } catch (error) {
       this.errorMessage.set(
         resolveErrorMessage(error, {
-          fallback: 'Login failed. Please review your credentials and try again.',
-          offlineMessage: 'Unable to reach the backend. Confirm the API is running and reachable from the frontend.'
+          fallback: 'No se pudo iniciar sesión. Revisa tus credenciales e inténtalo nuevamente.',
+          offlineMessage: 'No se puede conectar con el backend. Confirma que la API esté en ejecución y accesible desde el frontend.'
         })
       );
     } finally {

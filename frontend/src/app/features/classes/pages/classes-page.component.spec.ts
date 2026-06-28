@@ -53,8 +53,8 @@ describe('ClassesPageComponent', () => {
     fixture.detectChanges();
 
     expect(loadPendingEnrollments).toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('Publish class session');
-    expect(fixture.nativeElement.textContent).toContain('Pending enrollments');
+    expect(fixture.nativeElement.textContent).toContain('Publicar clase');
+    expect(fixture.nativeElement.textContent).toContain('Inscripciones pendientes');
   });
 
   it('shows the student enrollment action for student roles', async () => {
@@ -66,8 +66,8 @@ describe('ClassesPageComponent', () => {
     fixture.detectChanges();
 
     expect(loadPendingEnrollments).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('Enroll in class');
-    expect(fixture.nativeElement.textContent).toContain('My enrollment');
+    expect(fixture.nativeElement.textContent).toContain('Inscribirme a la clase');
+    expect(fixture.nativeElement.textContent).toContain('Mi inscripción');
   });
 
   it('renders classes returned by the backend', async () => {
@@ -80,7 +80,7 @@ describe('ClassesPageComponent', () => {
 
     expect(listClasses).toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Morgan Coach');
-    expect(fixture.nativeElement.textContent).toContain('Olympic');
+    expect(fixture.nativeElement.textContent).toContain('Olímpico');
   });
 
   async function configureTestingModule(roles: string[]): Promise<void> {

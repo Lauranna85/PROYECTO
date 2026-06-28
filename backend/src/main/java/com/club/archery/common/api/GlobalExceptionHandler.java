@@ -172,7 +172,7 @@ public class GlobalExceptionHandler {
                 Instant.now(),
                 status.value(),
                 status.name(),
-                exception.getReason() != null ? exception.getReason() : status.getReasonPhrase(),
+                exception.getReason() != null ? exception.getReason() : defaultMessageFor(status),
                 request.getRequestURI()
         ));
     }
@@ -182,9 +182,21 @@ public class GlobalExceptionHandler {
         return buildResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_ERROR",
-                exception.getMessage(),
+                defaultMessageFor(HttpStatus.INTERNAL_SERVER_ERROR),
                 request
         );
+    }
+
+    private String defaultMessageFor(HttpStatus status) {
+        return switch (status) {
+            case BAD_REQUEST -> "La solicitud no es valida.";
+            case UNAUTHORIZED -> "No esta autorizado para realizar esta accion.";
+            case FORBIDDEN -> "No tiene permiso para acceder a este recurso.";
+            case NOT_FOUND -> "No se encontro el recurso solicitado.";
+            case CONFLICT -> "La solicitud entro en conflicto con el estado actual del recurso.";
+            case INTERNAL_SERVER_ERROR -> "Se produjo un error interno del servidor.";
+            default -> status.getReasonPhrase();
+        };
     }
 
     private ResponseEntity<ApiErrorResponse> buildResponse(

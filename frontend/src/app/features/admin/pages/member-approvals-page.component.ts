@@ -36,25 +36,29 @@ export class MemberApprovalsPageComponent implements OnInit {
       this.requests.set(await this.adminService.listPendingMemberRequests());
     } catch (error) {
       this.requests.set([]);
-      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load pending member requests right now.' }));
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar las solicitudes pendientes de miembros en este momento.' }));
     } finally {
       this.isLoading.set(false);
     }
   }
 
   protected async approve(memberId: number): Promise<void> {
-    await this.runDecision(memberId, () => this.adminService.approveMemberRequest(memberId));
+    await this.runDecision(memberId, () => this.adminService.approveMemberRequest(memberId), 'La solicitud del miembro se aprobó correctamente.');
   }
 
   protected async reject(memberId: number): Promise<void> {
-    await this.runDecision(memberId, () => this.adminService.rejectMemberRequest(memberId));
+    await this.runDecision(memberId, () => this.adminService.rejectMemberRequest(memberId), 'La solicitud del miembro se rechazó correctamente.');
   }
 
   protected isBusy(memberId: number): boolean {
     return this.busyMemberId() === memberId;
   }
 
-  private async runDecision(memberId: number, action: () => Promise<MemberRequestDecisionResponse>): Promise<void> {
+  private async runDecision(
+    memberId: number,
+    action: () => Promise<MemberRequestDecisionResponse>,
+    successMessage: string
+  ): Promise<void> {
     this.busyMemberId.set(memberId);
     this.errorMessage.set(null);
     this.successMessage.set(null);
@@ -62,10 +66,10 @@ export class MemberApprovalsPageComponent implements OnInit {
     try {
       const response = await action();
       this.latestDecision.set(response);
-      this.successMessage.set(response.message);
+      this.successMessage.set(successMessage);
       this.requests.update((requests) => requests.filter((request) => request.id !== memberId));
     } catch (error) {
-      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to update the member request right now.' }));
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede actualizar la solicitud del miembro en este momento.' }));
     } finally {
       this.busyMemberId.set(null);
     }

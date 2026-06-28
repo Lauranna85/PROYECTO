@@ -38,7 +38,7 @@ export class ProfilePageComponent {
     const currentMember = this.member();
 
     if (!currentMember) {
-      return 'Authenticated member';
+      return 'Miembro autenticado';
     }
 
     return `${currentMember.firstName} ${currentMember.lastName}`.trim();
@@ -98,8 +98,8 @@ export class ProfilePageComponent {
     } catch (error) {
       this.loadErrorMessage.set(
         resolveErrorMessage(error, {
-          fallback: 'Unable to load the authenticated member profile right now.',
-          offlineMessage: 'Unable to reach the backend while loading the profile.'
+          fallback: 'No se puede cargar el perfil del miembro autenticado en este momento.',
+          offlineMessage: 'No se puede conectar con el backend mientras se carga el perfil.'
         })
       );
     } finally {
@@ -120,12 +120,12 @@ export class ProfilePageComponent {
     try {
       const member = await this.memberProfileService.updateProfile(this.buildRequest());
       this.syncForm(member);
-      this.successMessage.set('Profile updated successfully.');
+      this.successMessage.set('El perfil se actualizó correctamente.');
     } catch (error) {
       this.saveErrorMessage.set(
         resolveErrorMessage(error, {
-          fallback: 'Unable to save profile changes right now.',
-          offlineMessage: 'Unable to reach the backend while saving the profile.'
+          fallback: 'No se pueden guardar los cambios del perfil en este momento.',
+          offlineMessage: 'No se puede conectar con el backend mientras se guarda el perfil.'
         })
       );
     } finally {
@@ -134,7 +134,7 @@ export class ProfilePageComponent {
   }
 
   protected formatValue(value: string | null): string {
-    return value?.trim() ? value : 'Not provided';
+    return value?.trim() ? value : 'No informado';
   }
 
   private buildRequest(): UpdateMemberProfileRequest {

@@ -1,16 +1,16 @@
 <app-section-card
-  eyebrow="Admin"
-  title="Admin operations overview"
-  description="Small, honest admin entry point that links only to backend-supported review and management flows."
+  eyebrow="Administración"
+  title="Resumen de operaciones administrativas"
+  description="Punto de entrada administrativo simple y fiel al backend, enlazado solo a flujos de revisión y gestión realmente soportados."
 >
   <div class="info-box">
-    <strong>Scope guard</strong>
-    <p>This page does not invent aggregate backend APIs. It only groups existing reviewer and admin workflows into one coherent area.</p>
+    <strong>Alcance actual</strong>
+    <p>Esta página no inventa APIs agregadas del backend. Solo reúne en un área coherente los flujos existentes de revisión y administración.</p>
   </div>
 
   <section class="card-grid">
     @for (card of cards; track card.route) {
-      <app-section-card eyebrow="Admin flow" [title]="card.title" [description]="card.description">
+      <app-section-card eyebrow="Flujo administrativo" [title]="card.title" [description]="card.description">
         <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
       </app-section-card>
     }

@@ -54,7 +54,7 @@ class AdminMemberRequestControllerTest {
     void listPendingMemberRequestsShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/admin/member-requests/pending"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
 
         verifyNoInteractions(memberService);
     }
@@ -121,7 +121,7 @@ class AdminMemberRequestControllerTest {
                 "STUDENT",
                 Set.of("ROLE_STUDENT"),
                 LocalDateTime.of(2026, 6, 20, 11, 0),
-                "Member request approved successfully."
+                "Solicitud de registro aprobada correctamente."
         ));
         when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
         when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
@@ -131,7 +131,7 @@ class AdminMemberRequestControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.memberId").value(7))
                 .andExpect(jsonPath("$.accountStatus").value("ACTIVE"))
-                .andExpect(jsonPath("$.message").value("Member request approved successfully."));
+                .andExpect(jsonPath("$.message").value("Solicitud de registro aprobada correctamente."));
 
         verify(memberService).approveMemberRequest(7L);
     }
@@ -144,7 +144,7 @@ class AdminMemberRequestControllerTest {
                 "STUDENT",
                 Set.of("ROLE_STUDENT"),
                 null,
-                "Member request rejected successfully."
+                "Solicitud de registro rechazada correctamente."
         ));
         when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
         when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
@@ -154,7 +154,7 @@ class AdminMemberRequestControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.memberId").value(7))
                 .andExpect(jsonPath("$.accountStatus").value("REJECTED"))
-                .andExpect(jsonPath("$.message").value("Member request rejected successfully."));
+                .andExpect(jsonPath("$.message").value("Solicitud de registro rechazada correctamente."));
 
         verify(memberService).rejectMemberRequest(7L);
     }

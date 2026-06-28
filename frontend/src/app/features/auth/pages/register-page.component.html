@@ -1,77 +1,77 @@
 <div class="register-layout">
   <app-section-card
-    eyebrow="Authentication"
-    title="Member registration"
-    description="Submit a public registration request aligned with the backend contract. Accounts start in pending approval and cannot log in until an administrator activates them."
+    eyebrow="Autenticación"
+    title="Registro de miembros"
+    description="Envía una solicitud pública de registro alineada con el contrato del backend. Las cuentas comienzan pendientes de aprobación y no pueden iniciar sesión hasta que administración las active."
   >
     <div class="callout">
-      <strong>Backend endpoint</strong>
+      <strong>Endpoint del backend</strong>
       <span>{{ apiBaseUrl }}/auth/register</span>
     </div>
 
     @if (registrationResult(); as result) {
       <div class="status-box status-box--success" aria-live="polite">
-        <h2>Registration submitted</h2>
+        <h2>Registro enviado</h2>
         <p>{{ result.message }}</p>
         <ul>
-          <li><strong>Email:</strong> {{ result.email }}</li>
-          <li><strong>Account status:</strong> {{ formatEnum(result.accountStatus) }}</li>
-          <li><strong>Member type:</strong> {{ formatEnum(result.memberType) }}</li>
+          <li><strong>Correo electrónico:</strong> {{ result.email }}</li>
+          <li><strong>Estado de la cuenta:</strong> {{ formatEnum(result.accountStatus) }}</li>
+          <li><strong>Tipo de miembro:</strong> {{ formatEnum(result.memberType) }}</li>
         </ul>
-        <p>Your account must be approved by an administrator before login becomes available.</p>
+        <p>Tu cuenta debe ser aprobada por administración antes de que el acceso quede habilitado.</p>
       </div>
     } @else {
       <form class="register-form" [formGroup]="form" (ngSubmit)="submit()">
         <div class="form-grid">
           <label>
-            First name
+            Nombre
             <input type="text" formControlName="firstName" autocomplete="given-name" />
           </label>
           @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-            <p class="field-error">First name is required.</p>
+            <p class="field-error">El nombre es obligatorio.</p>
           }
 
           <label>
-            Last name
+            Apellidos
             <input type="text" formControlName="lastName" autocomplete="family-name" />
           </label>
           @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
-            <p class="field-error">Last name is required.</p>
+            <p class="field-error">Los apellidos son obligatorios.</p>
           }
 
           <label>
-            Email
+            Correo electrónico
             <input type="email" formControlName="email" autocomplete="email" placeholder="member@example.com" />
           </label>
           @if (form.controls.email.touched && form.controls.email.invalid) {
-            <p class="field-error">Enter a valid email address.</p>
+            <p class="field-error">Ingresa un correo electrónico válido.</p>
           }
 
           <label>
-            Password
+            Contraseña
             <input type="password" formControlName="password" autocomplete="new-password" placeholder="••••••••" />
           </label>
           @if (form.controls.password.touched && form.controls.password.invalid) {
-            <p class="field-error">Password is required.</p>
+            <p class="field-error">La contraseña es obligatoria.</p>
           }
 
           <label>
-            Phone
+            Teléfono
             <input type="tel" formControlName="phone" autocomplete="tel" />
           </label>
           @if (form.controls.phone.touched && form.controls.phone.invalid) {
-            <p class="field-error">Phone is required.</p>
+            <p class="field-error">El teléfono es obligatorio.</p>
           }
 
           <label>
-            Birth date
+            Fecha de nacimiento
             <input type="date" formControlName="birthDate" [max]="today" autocomplete="bday" />
           </label>
           @if (form.controls.birthDate.touched && form.controls.birthDate.hasError('required')) {
-            <p class="field-error">Birth date is required.</p>
+            <p class="field-error">La fecha de nacimiento es obligatoria.</p>
           }
           @if (form.controls.birthDate.touched && form.controls.birthDate.hasError('pastDate')) {
-            <p class="field-error">Birth date must be in the past.</p>
+            <p class="field-error">La fecha de nacimiento debe ser anterior a hoy.</p>
           }
 
           <label>
@@ -79,42 +79,42 @@
             <input type="text" formControlName="dni" autocomplete="off" />
           </label>
           @if (form.controls.dni.touched && form.controls.dni.invalid) {
-            <p class="field-error">DNI is required.</p>
+            <p class="field-error">El DNI es obligatorio.</p>
           }
 
           <label>
-            License number
+            Número de licencia
             <input type="text" formControlName="licenseNumber" autocomplete="off" />
           </label>
           @if (form.controls.licenseNumber.touched && form.controls.licenseNumber.invalid) {
-            <p class="field-error">License number is required.</p>
+            <p class="field-error">El número de licencia es obligatorio.</p>
           }
 
           <label>
-            License expiry date
+            Fecha de vencimiento de la licencia
             <input type="date" formControlName="licenseExpiryDate" autocomplete="off" />
           </label>
           @if (form.controls.licenseExpiryDate.touched && form.controls.licenseExpiryDate.invalid) {
-            <p class="field-error">License expiry date is required.</p>
+            <p class="field-error">La fecha de vencimiento de la licencia es obligatoria.</p>
           }
 
           <label>
-            Member type
+            Tipo de miembro
             <select formControlName="memberType">
-              <option value="">Select a member type</option>
+              <option value="">Selecciona un tipo de miembro</option>
               @for (option of memberTypeOptions; track option) {
                 <option [value]="option">{{ formatEnum(option) }}</option>
               }
             </select>
           </label>
           @if (form.controls.memberType.touched && form.controls.memberType.invalid) {
-            <p class="field-error">Member type is required.</p>
+            <p class="field-error">El tipo de miembro es obligatorio.</p>
           }
 
           <label>
-            Bow type
+            Tipo de arco
             <select formControlName="bowType">
-              <option value="">Not provided</option>
+              <option value="">No informado</option>
               @for (option of bowTypeOptions; track option) {
                 <option [value]="option">{{ formatEnum(option) }}</option>
               }
@@ -122,9 +122,9 @@
           </label>
 
           <label>
-            Bow category
+            Categoría de arco
             <select formControlName="bowCategory">
-              <option value="">Not provided</option>
+              <option value="">No informada</option>
               @for (option of bowCategoryOptions; track option) {
                 <option [value]="option">{{ formatEnum(option) }}</option>
               }
@@ -132,9 +132,9 @@
           </label>
 
           <label>
-            Competition category
+            Categoría de competición
             <select formControlName="competitionCategory">
-              <option value="">Not provided</option>
+              <option value="">No informada</option>
               @for (option of competitionCategoryOptions; track option) {
                 <option [value]="option">{{ formatEnum(option) }}</option>
               }
@@ -147,16 +147,16 @@
         }
 
         <button type="submit" [disabled]="form.invalid || isSubmitting()">
-          {{ isSubmitting() ? 'Submitting registration...' : 'Submit registration' }}
+          {{ isSubmitting() ? 'Enviando registro...' : 'Enviar registro' }}
         </button>
       </form>
     }
 
     <p class="secondary-copy">
-      Already have an approved account?
-      <a routerLink="/login">Go to login</a>
+      ¿Ya tienes una cuenta aprobada?
+      <a routerLink="/login">Ir al acceso</a>
     </p>
 
-    <a routerLink="/" class="back-link">Back to dashboard</a>
+    <a routerLink="/" class="back-link">Volver al inicio</a>
   </app-section-card>
 </div>

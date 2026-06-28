@@ -1,14 +1,14 @@
 <div class="shell">
   <aside class="sidebar">
     <div class="brand-block">
-      <p class="eyebrow">Archery Club Platform</p>
-      <h1>Frontend foundation</h1>
+      <p class="eyebrow">Plataforma del Club de Tiro con Arco</p>
+      <h1>Interfaz web</h1>
       <p class="summary">
-        Standalone Angular shell prepared for auth, member profile, reservations, classes, and championships.
+        Aplicación Angular preparada para autenticación, perfil, reservas, clases y campeonatos.
       </p>
     </div>
 
-    <nav aria-label="Primary navigation" class="nav-list">
+    <nav aria-label="Navegación principal" class="nav-list">
       @for (item of navigationItems(); track item.route) {
         <a
           [routerLink]="item.route"
@@ -23,22 +23,22 @@
     </nav>
 
     @if (isAuthenticated()) {
-      <button type="button" class="login-link logout-button" (click)="logout()">Logout</button>
+      <button type="button" class="login-link logout-button" (click)="logout()">Cerrar sesión</button>
     } @else {
-      <a class="login-link" routerLink="/login">Go to login</a>
+      <a class="login-link" routerLink="/login">Ir al acceso</a>
     }
   </aside>
 
   <div class="content-area">
     <header class="topbar">
       <div class="topbar-block">
-        <p class="eyebrow">Backend API</p>
+        <p class="eyebrow">API del backend</p>
         <strong>{{ backendBaseUrl }}</strong>
       </div>
 
       <div class="topbar-block topbar-block--end">
         <div>
-          <p class="eyebrow">Current access</p>
+          <p class="eyebrow">Acceso actual</p>
           <strong>{{ memberLabel() }}</strong>
         </div>
         <span class="status-chip" [class.status-chip--success]="isAuthenticated()">{{ authStatusLabel() }}</span>

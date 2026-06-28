@@ -43,7 +43,7 @@ export class ClassesPageComponent {
   protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
   protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
   protected readonly formatDate = formatDate;
-  protected readonly formatDateTime = (value: string | null) => formatDateTime(value, 'Not reviewed');
+  protected readonly formatDateTime = (value: string | null) => formatDateTime(value, 'Sin revisar');
   protected readonly formatEnum = formatEnum;
   protected readonly classes = signal<ClassSessionSummary[]>([]);
   protected readonly pendingEnrollments = signal<PendingClassEnrollment[]>([]);
@@ -96,7 +96,7 @@ export class ClassesPageComponent {
       this.classes.set(await this.classService.listClasses());
     } catch (error) {
       this.classes.set([]);
-      this.classesErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load classes right now.' }));
+      this.classesErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar las clases en este momento.' }));
     } finally {
       this.isClassesLoading.set(false);
     }
@@ -128,11 +128,11 @@ export class ClassesPageComponent {
 
       this.latestCreatedClass.set(createdClass);
       this.latestEnrollmentAction.set(null);
-      this.successMessage.set('Class session published successfully.');
+      this.successMessage.set('La clase se publicó correctamente.');
       await this.loadClasses();
       await this.loadPendingEnrollments();
     } catch (error) {
-      this.createErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to publish the class right now.' }));
+      this.createErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede publicar la clase en este momento.' }));
     } finally {
       this.isCreateSubmitting.set(false);
     }
@@ -142,7 +142,7 @@ export class ClassesPageComponent {
     await this.runEnrollmentAction(
       `enroll-${classSessionId}`,
       () => this.classService.enrollInClass(classSessionId),
-      'Enrollment request submitted successfully.'
+      'La solicitud de inscripción se envió correctamente.'
     );
   }
 
@@ -158,7 +158,7 @@ export class ClassesPageComponent {
       this.pendingEnrollments.set(await this.classService.loadPendingEnrollments());
     } catch (error) {
       this.pendingEnrollments.set([]);
-      this.pendingErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load pending enrollments right now.' }));
+      this.pendingErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar las inscripciones pendientes en este momento.' }));
     } finally {
       this.isPendingLoading.set(false);
     }
@@ -168,7 +168,7 @@ export class ClassesPageComponent {
     await this.runEnrollmentAction(
       `confirm-${enrollmentId}`,
       () => this.classService.confirmEnrollment(classSessionId, enrollmentId),
-      'Enrollment confirmed successfully.'
+      'La inscripción se confirmó correctamente.'
     );
   }
 
@@ -176,7 +176,7 @@ export class ClassesPageComponent {
     await this.runEnrollmentAction(
       `reject-${enrollmentId}`,
       () => this.classService.rejectEnrollment(classSessionId, enrollmentId),
-      'Enrollment rejected successfully.'
+      'La inscripción se rechazó correctamente.'
     );
   }
 
@@ -190,7 +190,7 @@ export class ClassesPageComponent {
 
   protected enrollmentLabel(status: ClassEnrollmentStatus | null): string {
     if (!status) {
-      return 'Not enrolled';
+      return 'Sin inscripción';
     }
 
     return this.formatEnum(status);
@@ -217,7 +217,7 @@ export class ClassesPageComponent {
         await this.loadPendingEnrollments();
       }
     } catch (error) {
-      this.createErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to update the class enrollment right now.' }));
+      this.createErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede actualizar la inscripción a la clase en este momento.' }));
     } finally {
       this.busyActionKey.set(null);
     }

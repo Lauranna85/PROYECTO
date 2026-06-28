@@ -9,16 +9,16 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record CreateClassSessionRequest(
-        @NotNull(message = "Class date is required.")
-        @FutureOrPresent(message = "Class date must be today or later.")
+        @NotNull(message = "La fecha de la clase es obligatoria.")
+        @FutureOrPresent(message = "La fecha de la clase debe ser hoy o posterior.")
         LocalDate classDate,
-        @NotNull(message = "Time slot is required.")
+        @NotNull(message = "El turno es obligatorio.")
         TimeSlot timeSlot,
-        @NotNull(message = "Bow type is required.")
+        @NotNull(message = "El tipo de arco es obligatorio.")
         BowType bowType,
-        @NotNull(message = "Bow category is required.")
+        @NotNull(message = "La categoria del arco es obligatoria.")
         BowCategory bowCategory,
-        @Size(max = 1000, message = "Notes must be at most 1000 characters.")
+        @Size(max = 1000, message = "Las notas deben tener como maximo 1000 caracteres.")
         String notes
 ) {
 }

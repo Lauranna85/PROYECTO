@@ -60,7 +60,7 @@ describe('MemberApprovalsPageComponent', () => {
 
     expect(listPendingMemberRequests).toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Jordan Applicant');
-    expect(fixture.nativeElement.textContent).toContain('Approve');
+    expect(fixture.nativeElement.textContent).toContain('Aprobar');
   });
 
   it('removes a request from the list after approval', async () => {
@@ -74,7 +74,7 @@ describe('MemberApprovalsPageComponent', () => {
     fixture.detectChanges();
 
     expect(approveMemberRequest).toHaveBeenCalledWith(21);
-    expect(fixture.nativeElement.textContent).toContain('Member request approved successfully.');
+    expect(fixture.nativeElement.textContent).toContain('La solicitud del miembro se aprobó correctamente.');
     expect(fixture.componentInstance['requests']()).toHaveLength(0);
   });
 

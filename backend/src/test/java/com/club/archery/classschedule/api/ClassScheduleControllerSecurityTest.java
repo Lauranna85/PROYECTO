@@ -84,10 +84,12 @@ class ClassScheduleControllerSecurityTest {
 
     @Test
     void createSessionShouldAllowMonitors() throws Exception {
+        LocalDate futureDate = LocalDate.now().plusDays(1);
+
         authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
         when(classScheduleService.createSession(eq(7L), any(), any())).thenReturn(new ClassSessionSummaryResponse(
                 15L,
-                LocalDate.of(2026, 6, 24),
+                futureDate,
                 "MORNING",
                 "RECURVE",
                 "OLYMPIC",
@@ -107,13 +109,13 @@ class ClassScheduleControllerSecurityTest {
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
-                                  "classDate": "2026-06-24",
+                                  "classDate": "%s",
                                   "timeSlot": "MORNING",
                                   "bowType": "RECURVE",
                                   "bowCategory": "OLYMPIC",
                                   "notes": "Intro class"
                                 }
-                                """))
+                                """.formatted(futureDate)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(15));
 

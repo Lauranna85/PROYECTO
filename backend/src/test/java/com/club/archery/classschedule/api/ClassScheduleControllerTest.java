@@ -20,6 +20,7 @@ import com.club.archery.security.AuthenticatedMemberPrincipal;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -76,7 +77,7 @@ class ClassScheduleControllerTest {
     @Test
     void enrollShouldMapDuplicateEnrollmentToConflict() throws Exception {
         when(classScheduleService.enroll(eq(55L), eq(7L), any()))
-                .thenThrow(new ClassScheduleConflictException("Student 7 is already enrolled in class session 55."));
+                .thenThrow(new ClassScheduleConflictException("El alumno 7 ya esta inscrito en la clase 55."));
 
         SecurityContextHolder.getContext().setAuthentication(authenticatedStudentPrincipal());
 
@@ -88,7 +89,7 @@ class ClassScheduleControllerTest {
     @Test
     void confirmEnrollmentShouldMapInvalidStateToConflict() throws Exception {
         when(classScheduleService.confirmEnrollment(eq(55L), eq(12L), eq(3L), any()))
-                .thenThrow(new ClassEnrollmentStateException("Only requested enrollments can be confirmed."));
+                .thenThrow(new ClassEnrollmentStateException("Solo se pueden confirmar las inscripciones solicitadas."));
 
         SecurityContextHolder.getContext().setAuthentication(authenticatedMonitorPrincipal());
 
@@ -99,10 +100,12 @@ class ClassScheduleControllerTest {
 
     @Test
     void createSessionShouldDelegateValidRequest() throws Exception {
+        LocalDate futureDate = LocalDate.now().plusDays(1);
+
         when(classScheduleService.createSession(eq(3L), any(), any(CreateClassSessionRequest.class)))
                 .thenReturn(new com.club.archery.classschedule.api.dto.ClassSessionSummaryResponse(
                         15L,
-                        java.time.LocalDate.of(2026, 6, 24),
+                        futureDate,
                         "MORNING",
                         "RECURVE",
                         "OLYMPIC",
@@ -123,13 +126,13 @@ class ClassScheduleControllerTest {
                         .contentType(APPLICATION_JSON)
                         .content("""
                                 {
-                                  "classDate": "2026-06-24",
+                                  "classDate": "%s",
                                   "timeSlot": "MORNING",
                                   "bowType": "RECURVE",
                                   "bowCategory": "OLYMPIC",
                                   "notes": "Intro class"
                                 }
-                                """))
+                                """.formatted(futureDate)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(15));
 

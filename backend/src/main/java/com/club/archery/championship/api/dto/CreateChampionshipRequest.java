@@ -8,21 +8,21 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record CreateChampionshipRequest(
-        @NotBlank(message = "Championship name is required.")
-        @Size(max = 150, message = "Championship name must be at most 150 characters.")
+        @NotBlank(message = "El nombre del campeonato es obligatorio.")
+        @Size(max = 150, message = "El nombre del campeonato debe tener como maximo 150 caracteres.")
         String name,
-        @NotNull(message = "Championship modality is required.")
+        @NotNull(message = "La modalidad del campeonato es obligatoria.")
         ChampionshipModality modality,
-        @NotNull(message = "Championship environment type is required.")
+        @NotNull(message = "El tipo de entorno del campeonato es obligatorio.")
         ChampionshipEnvironmentType environmentType,
-        @NotBlank(message = "Championship location is required.")
-        @Size(max = 150, message = "Championship location must be at most 150 characters.")
+        @NotBlank(message = "La ubicacion del campeonato es obligatoria.")
+        @Size(max = 150, message = "La ubicacion del campeonato debe tener como maximo 150 caracteres.")
         String location,
-        @NotNull(message = "Championship start date is required.")
+        @NotNull(message = "La fecha de inicio del campeonato es obligatoria.")
         LocalDate startDate,
-        @NotNull(message = "Championship end date is required.")
+        @NotNull(message = "La fecha de finalizacion del campeonato es obligatoria.")
         LocalDate endDate,
-        @Size(max = 512, message = "External URL must be at most 512 characters.")
+        @Size(max = 512, message = "La URL externa debe tener como maximo 512 caracteres.")
         String externalUrl,
         boolean active
 ) {

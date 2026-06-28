@@ -52,7 +52,7 @@ class AuthControllerSecurityTest {
                 "PENDING_APPROVAL",
                 "STUDENT",
                 Set.of("ROLE_STUDENT"),
-                "Registration request submitted successfully."
+                "La solicitud de registro se envio correctamente."
         ));
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -84,7 +84,7 @@ class AuthControllerSecurityTest {
                 "Bearer",
                 900,
                 "ACTIVE",
-                "Authentication succeeded."
+                "Autenticacion exitosa."
         ));
 
         mockMvc.perform(post("/api/v1/auth/login")
@@ -108,7 +108,7 @@ class AuthControllerSecurityTest {
                 "Bearer",
                 900,
                 "ACTIVE",
-                "Access token refreshed successfully."
+                "Token de acceso actualizado correctamente."
         ));
 
         mockMvc.perform(post("/api/v1/auth/refresh")

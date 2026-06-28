@@ -11,6 +11,7 @@ import com.club.archery.classschedule.domain.ClassSessionStatus;
 import com.club.archery.classschedule.domain.TimeSlot;
 import com.club.archery.classschedule.infrastructure.ClassEnrollmentRepository;
 import com.club.archery.classschedule.infrastructure.ClassSessionRepository;
+import com.club.archery.common.application.UserVisibleEnumFormatter;
 import com.club.archery.member.domain.Member;
 import com.club.archery.member.infrastructure.MemberRepository;
 import java.time.LocalDateTime;
@@ -145,7 +146,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
         ensureSessionPublished(session);
         ClassEnrollment enrollment = findEnrollment(classSessionId, enrollmentId);
         if (enrollment.getStatus() != ClassEnrollmentStatus.REQUESTED) {
-            throw new ClassEnrollmentStateException("Only requested enrollments can be confirmed.");
+            throw new ClassEnrollmentStateException("Solo se pueden confirmar las inscripciones solicitadas.");
         }
 
         enrollment.setStatus(ClassEnrollmentStatus.CONFIRMED);
@@ -164,7 +165,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
         ensureSessionPublished(session);
         ClassEnrollment enrollment = findEnrollment(classSessionId, enrollmentId);
         if (enrollment.getStatus() != ClassEnrollmentStatus.REQUESTED) {
-            throw new ClassEnrollmentStateException("Only requested enrollments can be rejected.");
+            throw new ClassEnrollmentStateException("Solo se pueden rechazar las inscripciones solicitadas.");
         }
 
         enrollment.setStatus(ClassEnrollmentStatus.REJECTED);
@@ -280,7 +281,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
     private String fullNameOf(Member member) {
         if (member == null) {
-            return "Unknown member";
+            return "Miembro desconocido";
         }
         return member.getFirstName() + " " + member.getLastName();
     }
@@ -311,7 +312,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
     private void ensureSessionPublished(ClassSession session) {
         if (session.getStatus() != ClassSessionStatus.PUBLISHED) {
-            throw new ClassEnrollmentStateException("Only published classes accept enrollment decisions.");
+            throw new ClassEnrollmentStateException("Solo las clases publicadas aceptan decisiones de inscripcion.");
         }
     }
 
@@ -330,7 +331,8 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
             return classSessionRepository.saveAndFlush(session);
         } catch (DataIntegrityViolationException exception) {
             throw new ClassScheduleConflictException(
-                    "A class already exists for this monitor on " + session.getClassDate() + " during " + session.getTimeSlot().name() + "."
+                    "Ya existe una clase para este monitor el " + session.getClassDate() + " durante el turno "
+                            + UserVisibleEnumFormatter.formatTimeSlot(session.getTimeSlot()) + "."
             );
         }
     }
@@ -340,7 +342,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
             return classEnrollmentRepository.saveAndFlush(enrollment);
         } catch (DataIntegrityViolationException exception) {
             throw new ClassScheduleConflictException(
-                    "Student " + studentMemberId + " is already enrolled in class session " + classSessionId + "."
+                    "El alumno " + studentMemberId + " ya esta inscrito en la clase " + classSessionId + "."
             );
         }
     }

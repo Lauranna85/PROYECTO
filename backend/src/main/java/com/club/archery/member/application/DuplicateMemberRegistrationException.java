@@ -3,6 +3,6 @@ package com.club.archery.member.application;
 public class DuplicateMemberRegistrationException extends RuntimeException {
 
     public DuplicateMemberRegistrationException() {
-        super("A member with the provided registration data already exists.");
+        super("Ya existe un miembro con los datos de registro proporcionados.");
     }
 }

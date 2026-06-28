@@ -59,7 +59,7 @@ class AdminChampionshipControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validCreateRequest()))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
 
         verifyNoInteractions(championshipService);
     }
@@ -110,7 +110,7 @@ class AdminChampionshipControllerTest {
     void createChampionshipShouldReturnConflictForInvalidDateRange() throws Exception {
         authenticate("admin-token", 1L, "ROLE_ADMIN");
         when(championshipService.createChampionship(any()))
-                .thenThrow(new ChampionshipConflictException("Championship end date must be on or after the start date."));
+                .thenThrow(new ChampionshipConflictException("La fecha de finalizacion del campeonato debe ser igual o posterior a la fecha de inicio."));
 
         mockMvc.perform(post("/api/v1/admin/championships")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
@@ -118,7 +118,7 @@ class AdminChampionshipControllerTest {
                         .content(invalidDateRangeRequest()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CHAMPIONSHIP_CONFLICT"))
-                .andExpect(jsonPath("$.message").value("Championship end date must be on or after the start date."))
+                .andExpect(jsonPath("$.message").value("La fecha de finalizacion del campeonato debe ser igual o posterior a la fecha de inicio."))
                 .andExpect(jsonPath("$.path").value("/api/v1/admin/championships"));
     }
 
@@ -128,7 +128,7 @@ class AdminChampionshipControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validUpsertResultRequest()))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
 
         verifyNoInteractions(championshipService);
     }
@@ -189,7 +189,7 @@ class AdminChampionshipControllerTest {
                         .content(validUpsertResultRequest()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("CHAMPIONSHIP_NOT_FOUND"))
-                .andExpect(jsonPath("$.message").value("Championship 99 was not found."))
+                .andExpect(jsonPath("$.message").value("No se encontro el campeonato 99."))
                 .andExpect(jsonPath("$.path").value("/api/v1/admin/championships/99/results/7"));
     }
 

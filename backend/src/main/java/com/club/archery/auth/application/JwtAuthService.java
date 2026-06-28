@@ -37,10 +37,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class JwtAuthService implements AuthService {
 
     private static final String TOKEN_TYPE = "Bearer";
-    private static final String LOGIN_SUCCESS_MESSAGE = "Authentication succeeded.";
-    private static final String REFRESH_SUCCESS_MESSAGE = "Access token refreshed successfully.";
-    private static final String INVALID_CREDENTIALS_MESSAGE = "Invalid email or password.";
-    private static final String INVALID_REFRESH_TOKEN_MESSAGE = "Invalid or expired refresh token.";
+    private static final String LOGIN_SUCCESS_MESSAGE = "Autenticacion exitosa.";
+    private static final String REFRESH_SUCCESS_MESSAGE = "Token de acceso actualizado correctamente.";
+    private static final String INVALID_CREDENTIALS_MESSAGE = "Correo electronico o contrasena invalidos.";
+    private static final String INVALID_REFRESH_TOKEN_MESSAGE = "El token de actualizacion es invalido o ha expirado.";
 
     private final MemberRepository memberRepository;
     private final RoleRepository roleRepository;
@@ -109,7 +109,7 @@ public class JwtAuthService implements AuthService {
                 savedMember.getAccountStatus().name(),
                 savedMember.getMemberType().name(),
                 savedMember.getRoles().stream().map(role -> role.getCode().name()).collect(Collectors.toCollection(java.util.LinkedHashSet::new)),
-                "Registration request submitted successfully. Login will remain unavailable until an administrator approves the account."
+                "La solicitud de registro se envio correctamente. El inicio de sesion seguira sin estar disponible hasta que un administrador apruebe la cuenta."
         );
     }
 
@@ -239,9 +239,9 @@ public class JwtAuthService implements AuthService {
         throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 switch (member.getAccountStatus()) {
-                    case PENDING_APPROVAL -> "Account is pending approval and cannot authenticate yet.";
-                    case REJECTED -> "Rejected accounts cannot authenticate.";
-                    case DISABLED -> "Disabled accounts cannot authenticate.";
+                    case PENDING_APPROVAL -> "La cuenta esta pendiente de aprobacion y todavia no puede autenticarse.";
+                    case REJECTED -> "Las cuentas rechazadas no pueden autenticarse.";
+                    case DISABLED -> "Las cuentas deshabilitadas no pueden autenticarse.";
                     case ACTIVE -> throw new IllegalStateException("Active accounts must pass authentication guard.");
                 }
         );

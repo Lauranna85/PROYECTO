@@ -54,7 +54,7 @@ class AuthControllerTest {
                 "PENDING_APPROVAL",
                 "STUDENT",
                 Set.of("ROLE_STUDENT"),
-                "Registration request submitted successfully."
+                "La solicitud de registro se envio correctamente."
         ));
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -114,7 +114,7 @@ class AuthControllerTest {
                 "Bearer",
                 900,
                 "ACTIVE",
-                "Authentication succeeded."
+                "Autenticacion exitosa."
         ));
 
         mockMvc.perform(post("/api/v1/auth/login")
@@ -141,7 +141,7 @@ class AuthControllerTest {
                 "Bearer",
                 900,
                 "ACTIVE",
-                "Access token refreshed successfully."
+                "Token de acceso actualizado correctamente."
         ));
 
         mockMvc.perform(post("/api/v1/auth/refresh")
@@ -167,5 +167,18 @@ class AuthControllerTest {
                                 }
                                 """))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void refreshShouldReturnSpanishValidationMessageForBlankRefreshToken() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "refreshToken": ""
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El token de actualizacion es obligatorio."));
     }
 }

@@ -39,7 +39,7 @@ public class ApplicationProperties {
 
         private long refreshTokenDays = 30;
 
-        @AssertTrue(message = "app.security.jwt.secret must be configured with a real secret value")
+        @AssertTrue(message = "Debe configurarse app.security.jwt.secret con un valor secreto real")
         public boolean isSecretConfigured() {
             return secret != null
                     && !secret.isBlank()

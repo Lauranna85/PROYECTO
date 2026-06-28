@@ -14,9 +14,9 @@ describe('AdminDashboardPageComponent', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Pending member approvals');
-    expect(text).toContain('Pending reservations');
-    expect(text).toContain('Pending classes');
-    expect(text).toContain('Championship admin');
+    expect(text).toContain('Aprobaciones pendientes de miembros');
+    expect(text).toContain('Reservas pendientes');
+    expect(text).toContain('Clases pendientes');
+    expect(text).toContain('Administración de campeonatos');
   });
 });

@@ -55,7 +55,8 @@ class ClassSchedulePersistenceIntegrationTest {
         classScheduleService.createSession(firstMonitor.getId(), List.of("ROLE_MONITOR"), request);
 
         assertThatThrownBy(() -> classScheduleService.createSession(firstMonitor.getId(), List.of("ROLE_MONITOR"), request))
-                .isInstanceOf(ClassScheduleConflictException.class);
+                .isInstanceOf(ClassScheduleConflictException.class)
+                .hasMessageContaining("turno mañana");
     }
 
     @Test

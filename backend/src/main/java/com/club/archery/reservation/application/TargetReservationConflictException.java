@@ -5,6 +5,6 @@ import java.time.LocalDate;
 public class TargetReservationConflictException extends RuntimeException {
 
     public TargetReservationConflictException(Long targetId, LocalDate reservationDate, String timeSlot) {
-        super("Target %d is already reserved for %s %s.".formatted(targetId, reservationDate, timeSlot));
+        super("El blanco %d ya esta reservado para %s en el turno %s.".formatted(targetId, reservationDate, timeSlot));
     }
 }

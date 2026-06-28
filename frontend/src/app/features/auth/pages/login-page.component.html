@@ -1,25 +1,25 @@
 <div class="login-layout">
   <app-section-card
-    eyebrow="Authentication"
-    title="Member login"
-    description="Authenticate against the existing backend and bootstrap the current member profile for protected frontend routes."
+    eyebrow="Autenticación"
+    title="Acceso de miembros"
+    description="Autenticación contra el backend actual y carga del perfil del miembro para las rutas protegidas del frontend."
   >
     <div class="callout">
-      <strong>Backend endpoint</strong>
+      <strong>Endpoint del backend</strong>
       <span>{{ apiBaseUrl }}/auth/login</span>
     </div>
 
     <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        Email
+        Correo electrónico
         <input type="email" formControlName="email" placeholder="member@example.com" autocomplete="email" />
       </label>
       @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="field-error">Enter a valid email address.</p>
+        <p class="field-error">Ingresa un correo electrónico válido.</p>
       }
 
       <label>
-        Password
+        Contraseña
         <input
           type="password"
           formControlName="password"
@@ -28,7 +28,7 @@
         />
       </label>
       @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="field-error">Password is required.</p>
+        <p class="field-error">La contraseña es obligatoria.</p>
       }
 
       @if (errorMessage(); as message) {
@@ -36,16 +36,16 @@
       }
 
       <button type="submit" [disabled]="form.invalid || isSubmitting()">
-        {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
+        {{ isSubmitting() ? 'Ingresando...' : 'Ingresar' }}
       </button>
     </form>
 
     <p class="secondary-copy">
-      Need a club account?
-      <a routerLink="/register">Submit a registration request</a>
-      and wait for admin approval before logging in.
+      ¿Necesitas una cuenta del club?
+      <a routerLink="/register">Envía una solicitud de registro</a>
+      y espera la aprobación de administración antes de iniciar sesión.
     </p>
 
-    <a routerLink="/" class="back-link">Back to dashboard</a>
+    <a routerLink="/" class="back-link">Volver al inicio</a>
   </app-section-card>
 </div>

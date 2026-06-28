@@ -21,12 +21,12 @@ export class AppShellComponent {
   protected readonly backendBaseUrl = this.environment.apiBaseUrl;
   protected readonly isAuthenticated = this.authState.isAuthenticated;
   protected readonly currentMember = this.authState.member;
-  protected readonly authStatusLabel = computed(() => (this.isAuthenticated() ? 'Authenticated session' : 'Guest session'));
+  protected readonly authStatusLabel = computed(() => (this.isAuthenticated() ? 'Sesión autenticada' : 'Sesión de invitado'));
   protected readonly memberLabel = computed(() => {
     const member = this.currentMember();
 
     if (!member) {
-      return 'Login required for protected modules';
+      return 'Inicia sesión para acceder a los módulos protegidos';
     }
 
     return `${member.firstName} ${member.lastName}`.trim() || member.email;

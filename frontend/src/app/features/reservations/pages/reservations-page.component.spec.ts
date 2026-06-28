@@ -54,7 +54,7 @@ describe('ReservationsPageComponent', () => {
     fixture.detectChanges();
 
     expect(loadPendingReservations).toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('Pending review');
+    expect(fixture.nativeElement.textContent).toContain('Revisión pendiente');
   });
 
   it('hides the reviewer area for student roles', async () => {
@@ -66,7 +66,7 @@ describe('ReservationsPageComponent', () => {
     fixture.detectChanges();
 
     expect(loadPendingReservations).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).not.toContain('Pending review');
+    expect(fixture.nativeElement.textContent).not.toContain('Revisión pendiente');
   });
 
   it('renders availability returned by the backend', async () => {
@@ -79,7 +79,7 @@ describe('ReservationsPageComponent', () => {
 
     expect(loadAvailability).toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Target 1');
-    expect(fixture.nativeElement.textContent).toContain('3 available');
+    expect(fixture.nativeElement.textContent).toContain('3 disponibles');
   });
 
   async function configureTestingModule(roles: string[]): Promise<void> {

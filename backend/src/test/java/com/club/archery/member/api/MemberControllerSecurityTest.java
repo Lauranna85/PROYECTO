@@ -54,7 +54,7 @@ class MemberControllerSecurityTest {
     void getCurrentMemberShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/members/me"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
 
         verifyNoInteractions(memberService);
     }
@@ -106,7 +106,7 @@ class MemberControllerSecurityTest {
     void getMemberByIdShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/members/7"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
 
         verifyNoInteractions(memberService);
     }

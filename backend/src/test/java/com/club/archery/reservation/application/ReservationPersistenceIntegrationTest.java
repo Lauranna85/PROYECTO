@@ -76,7 +76,8 @@ class ReservationPersistenceIntegrationTest {
                 secondMonitor.getId(),
                 List.of("ROLE_MONITOR"),
                 request
-        )).isInstanceOf(TargetReservationConflictException.class);
+        )).isInstanceOf(TargetReservationConflictException.class)
+                .hasMessageContaining("turno mañana");
 
         assertThat(targetReservationRepository.findAll()).hasSize(1);
     }

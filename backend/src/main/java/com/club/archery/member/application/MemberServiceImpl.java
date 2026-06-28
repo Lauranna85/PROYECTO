@@ -42,7 +42,7 @@ public class MemberServiceImpl implements MemberService {
         } catch (DataIntegrityViolationException exception) {
             throw new org.springframework.web.server.ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Current member profile update conflicted with persisted data."
+                    "La actualizacion del perfil entro en conflicto con los datos almacenados."
             );
         }
     }
@@ -86,7 +86,7 @@ public class MemberServiceImpl implements MemberService {
     private Member findPendingMember(Long memberId) {
         Member member = findMember(memberId);
         if (member.getAccountStatus() != AccountStatus.PENDING_APPROVAL) {
-            throw new MemberApprovalStateException(memberId, member.getAccountStatus().name());
+            throw new MemberApprovalStateException(memberId, member.getAccountStatus());
         }
         return member;
     }

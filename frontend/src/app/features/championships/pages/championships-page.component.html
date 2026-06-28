@@ -1,7 +1,7 @@
 <app-section-card
-  eyebrow="Championships"
-  title="Championships and results"
-  description="Real championship listing, published results, and member participation notices backed by the current backend APIs."
+  eyebrow="Campeonatos"
+  title="Campeonatos y resultados"
+  description="Listado real de campeonatos, resultados publicados y avisos de participación de miembros respaldados por las APIs actuales del backend."
 >
   <div class="status-stack">
     @if (listErrorMessage(); as message) {
@@ -31,11 +31,11 @@
 
   @if (isAdmin()) {
     <div class="info-box admin-handoff">
-      <strong>Admin handoff</strong>
+      <strong>Derivación administrativa</strong>
       <p>
-        Championship creation and result upsert live in the dedicated
-        <a routerLink="/admin/championships">admin championships area</a>.
-        This page stays focused on member-facing discovery, published results, and participation notices.
+        La creación de campeonatos y la carga o actualización de resultados se gestionan en el
+        <a routerLink="/admin/championships">área administrativa de campeonatos</a>.
+        Esta página se mantiene enfocada en la consulta para miembros, los resultados publicados y los avisos de participación.
       </p>
     </div>
   }
@@ -43,43 +43,43 @@
   <div class="page-layout">
     <div class="championship-panel">
       <div class="section-heading">
-        <h2>Championship list</h2>
-        <p>Authenticated listing backed by <code>GET /api/v1/championships</code>.</p>
+        <h2>Listado de campeonatos</h2>
+        <p>Listado autenticado respaldado por <code>GET /api/v1/championships</code>.</p>
       </div>
 
       <form class="filter-grid" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
         <label>
-          Search
-          <input type="text" formControlName="query" placeholder="Name, location, modality, environment" />
+          Buscar
+          <input type="text" formControlName="query" placeholder="Nombre, ubicación, modalidad o entorno" />
         </label>
 
         <label>
-          Active state
+          Estado
           <select formControlName="activeState">
-            <option value="ALL">All championships</option>
-            <option value="ACTIVE">Active only</option>
-            <option value="INACTIVE">Inactive only</option>
+            <option value="ALL">Todos los campeonatos</option>
+            <option value="ACTIVE">Solo activos</option>
+            <option value="INACTIVE">Solo inactivos</option>
           </select>
         </label>
 
         <div class="panel-actions panel-actions--tight filter-actions">
           <button type="submit" [disabled]="isListLoading()">
-            {{ isListLoading() ? 'Refreshing list...' : 'Apply filters' }}
+            {{ isListLoading() ? 'Actualizando lista...' : 'Aplicar filtros' }}
           </button>
-          <button type="button" class="secondary-button" [disabled]="isListLoading()" (click)="resetFilters()">Reset</button>
+          <button type="button" class="secondary-button" [disabled]="isListLoading()" (click)="resetFilters()">Restablecer</button>
         </div>
       </form>
 
       <div class="info-box">
-        <strong>Scope guard</strong>
-        <p>The backend list supports free-text search plus an optional active filter. There is no import/sync flow for external federations in the current API.</p>
+        <strong>Alcance actual</strong>
+        <p>El listado del backend admite búsqueda libre y un filtro opcional por estado activo. La API actual no incluye flujos de importación o sincronización con federaciones externas.</p>
       </div>
 
       @if (isListLoading()) {
-        <div class="status-box status-box--info" aria-live="polite">Loading championships...</div>
+        <div class="status-box status-box--info" aria-live="polite">Cargando campeonatos...</div>
       } @else if (championships().length === 0) {
         <div class="empty-state">
-          <p>No championships match the current filters.</p>
+          <p>Ningún campeonato coincide con los filtros actuales.</p>
         </div>
       } @else {
         <div class="championship-list">
@@ -92,22 +92,22 @@
             >
               <div class="championship-card__header">
                 <div>
-                  <span class="summary-label">Championship #{{ championship.id }}</span>
+                  <span class="summary-label">Campeonato #{{ championship.id }}</span>
                   <h3>{{ championship.name }}</h3>
                 </div>
 
                 <span class="status-pill" [class.status-pill--success]="championship.active" [class.status-pill--muted]="!championship.active">
-                  {{ championship.active ? 'Active' : 'Inactive' }}
+                  {{ championship.active ? 'Activo' : 'Inactivo' }}
                 </span>
               </div>
 
               <div class="summary-strip">
                 <div class="summary-card">
-                  <span class="summary-label">Dates</span>
+                    <span class="summary-label">Fechas</span>
                   <strong>{{ formatDate(championship.startDate) }} - {{ formatDate(championship.endDate) }}</strong>
                 </div>
                 <div class="summary-card">
-                  <span class="summary-label">Location</span>
+                    <span class="summary-label">Ubicación</span>
                   <strong>{{ championship.location }}</strong>
                 </div>
               </div>
@@ -121,81 +121,81 @@
 
     <div class="championship-panel">
       <div class="section-heading">
-        <h2>Selected championship</h2>
-        <p>Detail + results snapshot backed by <code>GET /api/v1/championships/&#123;id&#125;</code> and <code>GET /api/v1/championships/results</code>.</p>
+        <h2>Campeonato seleccionado</h2>
+        <p>Detalle y resumen de resultados respaldados por <code>GET /api/v1/championships/&#123;id&#125;</code> y <code>GET /api/v1/championships/results</code>.</p>
       </div>
 
       @if (isDetailLoading()) {
-        <div class="status-box status-box--info" aria-live="polite">Loading championship detail...</div>
+        <div class="status-box status-box--info" aria-live="polite">Cargando detalle del campeonato...</div>
       } @else if (selectedChampionship(); as championship) {
         <div class="summary-strip">
           <div class="summary-card">
-            <span class="summary-label">Modality</span>
+            <span class="summary-label">Modalidad</span>
             <strong>{{ formatEnum(championship.modality) }}</strong>
           </div>
           <div class="summary-card">
-            <span class="summary-label">Environment</span>
+            <span class="summary-label">Entorno</span>
             <strong>{{ formatEnum(championship.environmentType) }}</strong>
           </div>
           <div class="summary-card">
-            <span class="summary-label">Source</span>
+            <span class="summary-label">Origen</span>
             <strong>{{ formatEnum(championship.sourceType) }}</strong>
           </div>
           <div class="summary-card">
-            <span class="summary-label">Participation notices</span>
+            <span class="summary-label">Avisos de participación</span>
             <strong>{{ championship.participationNoticeCount }}</strong>
           </div>
         </div>
 
         <div class="detail-grid detail-grid--spaced">
           <div class="detail-card">
-            <span class="summary-label">Location</span>
+            <span class="summary-label">Ubicación</span>
             <strong>{{ championship.location }}</strong>
           </div>
           <div class="detail-card">
-            <span class="summary-label">Dates</span>
+            <span class="summary-label">Fechas</span>
             <strong>{{ formatDate(championship.startDate) }} - {{ formatDate(championship.endDate) }}</strong>
           </div>
           <div class="detail-card">
-            <span class="summary-label">Notice status</span>
-            <strong>{{ championship.currentMemberHasParticipationNotice ? 'Already submitted' : 'Not submitted yet' }}</strong>
+            <span class="summary-label">Estado del aviso</span>
+            <strong>{{ championship.currentMemberHasParticipationNotice ? 'Ya enviado' : 'Todavía no enviado' }}</strong>
           </div>
           <div class="detail-card detail-card--full-width">
-            <span class="summary-label">External registration link</span>
+            <span class="summary-label">Enlace externo de inscripción</span>
             @if (championship.externalUrl) {
-              <a [href]="championship.externalUrl" target="_blank" rel="noreferrer">Open external registration page</a>
+              <a [href]="championship.externalUrl" target="_blank" rel="noreferrer">Abrir página externa de inscripción</a>
             } @else {
-              <strong>No external URL provided.</strong>
+              <strong>No se informó una URL externa.</strong>
             }
           </div>
         </div>
 
         <form class="form-panel" [formGroup]="participationNoticeForm" (ngSubmit)="createParticipationNotice()">
           <div class="section-heading">
-            <h3>Participation notice</h3>
-            <p>Members register externally, then notify the club here with <code>POST /api/v1/championships/&#123;id&#125;/participation-notices</code>.</p>
+            <h3>Aviso de participación</h3>
+            <p>Los miembros se inscriben externamente y luego notifican al club aquí mediante <code>POST /api/v1/championships/&#123;id&#125;/participation-notices</code>.</p>
           </div>
 
           <label>
-            Notes
-            <textarea rows="4" maxlength="1000" formControlName="notes" placeholder="Optional notes for the club"></textarea>
+            Notas
+            <textarea rows="4" maxlength="1000" formControlName="notes" placeholder="Notas opcionales para el club"></textarea>
           </label>
 
           <div class="panel-actions panel-actions--tight">
             <button type="submit" [disabled]="isNoticeSubmitting() || championship.currentMemberHasParticipationNotice || !championship.active">
-              {{ isNoticeSubmitting() ? 'Submitting notice...' : 'Submit participation notice' }}
+              {{ isNoticeSubmitting() ? 'Enviando aviso...' : 'Enviar aviso de participación' }}
             </button>
           </div>
 
           <div class="info-box info-box--compact">
-            <strong>Backend honesty</strong>
+            <strong>Comportamiento real del backend</strong>
             <p>
               @if (championship.currentMemberHasParticipationNotice) {
-                Your participation notice already exists for this championship.
+                Ya existe tu aviso de participación para este campeonato.
               } @else if (!championship.active) {
-                Participation notices are only accepted while the championship is active.
+                Los avisos de participación solo se aceptan mientras el campeonato esté activo.
               } @else {
-                This flow does not register you externally; it only notifies the club after you register on the organizer side.
+                Este flujo no te inscribe externamente; solo avisa al club después de que completes la inscripción con la organización.
               }
             </p>
           </div>
@@ -203,15 +203,15 @@
 
         <div class="results-section">
           <div class="section-heading">
-            <h3>Published results for this championship</h3>
-            <p>Results endpoint only supports championship/member filters. No extra search or import tools exist yet.</p>
+            <h3>Resultados publicados de este campeonato</h3>
+            <p>El endpoint de resultados solo admite filtros por campeonato o miembro. Todavía no existen herramientas extra de búsqueda o importación.</p>
           </div>
 
           @if (isResultsLoading()) {
-            <div class="status-box status-box--info" aria-live="polite">Loading championship results...</div>
+            <div class="status-box status-box--info" aria-live="polite">Cargando resultados del campeonato...</div>
           } @else if (selectedChampionshipResults().length === 0) {
             <div class="empty-state">
-              <p>No results have been published for this championship yet.</p>
+              <p>Todavía no se publicaron resultados para este campeonato.</p>
             </div>
           } @else {
             <div class="results-list">
@@ -219,27 +219,27 @@
                 <article class="result-card">
                   <div class="result-card__header">
                     <div>
-                      <span class="summary-label">Member #{{ result.memberId }}</span>
+                        <span class="summary-label">Miembro #{{ result.memberId }}</span>
                       <h4>{{ result.memberFullName }}</h4>
                     </div>
 
                     <span class="status-pill" [class.status-pill--success]="result.wonChampionship" [class.status-pill--muted]="!result.wonChampionship">
-                      {{ result.wonChampionship ? 'Champion' : 'Result published' }}
+                      {{ result.wonChampionship ? 'Campeón' : 'Resultado publicado' }}
                     </span>
                   </div>
 
                   <div class="summary-strip">
                     <div class="summary-card">
-                      <span class="summary-label">Ranking</span>
+                      <span class="summary-label">Posición</span>
                       <strong>#{{ result.rankingPosition }}</strong>
                     </div>
                     <div class="summary-card">
-                      <span class="summary-label">Score</span>
+                      <span class="summary-label">Puntuación</span>
                       <strong>{{ result.score }}</strong>
                     </div>
                   </div>
 
-                  <p class="card-meta">{{ result.notes?.trim() || 'No notes provided.' }}</p>
+                  <p class="card-meta">{{ result.notes?.trim() || 'Sin notas.' }}</p>
                 </article>
               }
             </div>
@@ -247,7 +247,7 @@
         </div>
       } @else {
         <div class="empty-state">
-          <p>Select a championship to inspect detail, results, and the participation notice flow.</p>
+          <p>Selecciona un campeonato para consultar el detalle, los resultados y el flujo de avisos de participación.</p>
         </div>
       }
     </div>
@@ -255,15 +255,15 @@
 
   <div class="championship-panel championship-panel--full-width">
     <div class="section-heading">
-      <h2>My published results</h2>
-      <p>Authenticated member snapshot backed by <code>GET /api/v1/championships/results?memberId=current-member</code>.</p>
+      <h2>Mis resultados publicados</h2>
+      <p>Resumen del miembro autenticado respaldado por <code>GET /api/v1/championships/results?memberId=current-member</code>.</p>
     </div>
 
     @if (isMyResultsLoading()) {
-      <div class="status-box status-box--info" aria-live="polite">Loading your championship results...</div>
+      <div class="status-box status-box--info" aria-live="polite">Cargando tus resultados de campeonatos...</div>
     } @else if (myResults().length === 0) {
       <div class="empty-state">
-        <p>No published results are attached to your member yet.</p>
+        <p>Todavía no hay resultados publicados asociados a tu miembro.</p>
       </div>
     } @else {
       <div class="results-list results-list--wide">
@@ -271,22 +271,22 @@
           <article class="result-card">
             <div class="result-card__header">
               <div>
-                <span class="summary-label">Championship #{{ result.championshipId }}</span>
+                <span class="summary-label">Campeonato #{{ result.championshipId }}</span>
                 <h4>{{ result.championshipName }}</h4>
               </div>
 
               <span class="status-pill" [class.status-pill--success]="result.wonChampionship" [class.status-pill--muted]="!result.wonChampionship">
-                {{ result.wonChampionship ? 'Champion' : 'Published' }}
+                {{ result.wonChampionship ? 'Campeón' : 'Publicado' }}
               </span>
             </div>
 
             <div class="summary-strip">
               <div class="summary-card">
-                <span class="summary-label">Ranking</span>
+                <span class="summary-label">Posición</span>
                 <strong>#{{ result.rankingPosition }}</strong>
               </div>
               <div class="summary-card">
-                <span class="summary-label">Score</span>
+                <span class="summary-label">Puntuación</span>
                 <strong>{{ result.score }}</strong>
               </div>
             </div>
@@ -299,21 +299,21 @@
   @if (latestParticipationNotice(); as notice) {
     <div class="championship-panel championship-panel--full-width">
       <div class="section-heading">
-        <h2>Latest participation notice</h2>
-        <p>Snapshot of the most recent successful notice created in this session.</p>
+        <h2>Último aviso de participación</h2>
+        <p>Resumen del aviso creado correctamente más reciente en esta sesión.</p>
       </div>
 
       <div class="summary-strip">
         <div class="summary-card">
-          <span class="summary-label">Notice</span>
+          <span class="summary-label">Aviso</span>
           <strong>#{{ notice.noticeId }}</strong>
         </div>
         <div class="summary-card">
-          <span class="summary-label">Championship</span>
+          <span class="summary-label">Campeonato</span>
           <strong>#{{ notice.championshipId }}</strong>
         </div>
         <div class="summary-card">
-          <span class="summary-label">Updated at</span>
+          <span class="summary-label">Actualizado el</span>
           <strong>{{ formatDateTime(notice.updatedAt) }}</strong>
         </div>
       </div>

@@ -68,9 +68,9 @@ describe('RegisterPageComponent', () => {
       bowCategory: 'OLYMPIC',
       competitionCategory: 'U21'
     });
-    expect(fixture.nativeElement.textContent).toContain('Registration submitted');
-    expect(fixture.nativeElement.textContent).toContain('Pending Approval');
-    expect(fixture.nativeElement.textContent).toContain('must be approved by an administrator');
+    expect(fixture.nativeElement.textContent).toContain('Registro enviado');
+    expect(fixture.nativeElement.textContent).toContain('Pendiente de aprobación');
+    expect(fixture.nativeElement.textContent).toContain('debe ser aprobada por administración');
   });
 
   it('surfaces backend conflict errors', async () => {

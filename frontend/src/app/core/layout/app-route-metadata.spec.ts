@@ -26,9 +26,9 @@ describe('app route metadata', () => {
     const championshipsNavigation = primaryNavigationItems.find((item) => item.route === '/championships');
     const championshipsCard = dashboardCards.find((card) => card.route === '/championships');
 
-    expect(championshipsNavigation?.description).toBe('Explore competitions, published results, and participation notices.');
+    expect(championshipsNavigation?.description).toBe('Explora competiciones, resultados publicados y avisos de participación.');
     expect(championshipsCard?.description).toBe(
-      'Real championship listing, published results, and participation notices for members.'
+      'Listado real de campeonatos, resultados publicados y avisos de participación para miembros.'
     );
   });
 });

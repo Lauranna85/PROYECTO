@@ -124,7 +124,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.register(request))
                 .isInstanceOf(DuplicateMemberEmailException.class)
-                .hasMessage("A member with email 'alice@example.com' already exists.");
+                .hasMessage("Ya existe un miembro con el correo electronico 'alice@example.com'.");
     }
 
     @Test
@@ -140,7 +140,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.register(request))
                 .isInstanceOf(DuplicateMemberDniException.class)
-                .hasMessage("A member with DNI '12345678A' already exists.");
+                .hasMessage("Ya existe un miembro con el DNI '12345678A'.");
     }
 
     @Test
@@ -156,7 +156,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.register(request))
                 .isInstanceOf(DuplicateMemberRegistrationException.class)
-                .hasMessage("A member with the provided registration data already exists.");
+                .hasMessage("Ya existe un miembro con los datos de registro proporcionados.");
     }
 
     @Test
@@ -196,7 +196,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.login(new LoginRequest("alice@example.com", "PlainPassword1!")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("403 FORBIDDEN \"Account is pending approval and cannot authenticate yet.\"");
+                .hasMessageContaining("403 FORBIDDEN \"La cuenta esta pendiente de aprobacion y todavia no puede autenticarse.\"");
     }
 
     @Test
@@ -220,7 +220,7 @@ class JwtAuthServiceTest {
 
         assertThat(response.accessToken()).isEqualTo("new-access-token");
         assertThat(response.refreshToken()).isEqualTo("rotated-refresh-token");
-        assertThat(response.message()).isEqualTo("Access token refreshed successfully.");
+        assertThat(response.message()).isEqualTo("Token de acceso actualizado correctamente.");
         verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
 
@@ -247,7 +247,7 @@ class JwtAuthServiceTest {
         assertThat(response.refreshToken()).isEqualTo("rotated-refresh-token");
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
+                .hasMessageContaining("401 UNAUTHORIZED \"El token de actualizacion es invalido o ha expirado.\"");
     }
 
     @Test
@@ -263,7 +263,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
+                .hasMessageContaining("401 UNAUTHORIZED \"El token de actualizacion es invalido o ha expirado.\"");
     }
 
     @Test
@@ -280,7 +280,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("401 UNAUTHORIZED \"Invalid or expired refresh token.\"");
+                .hasMessageContaining("401 UNAUTHORIZED \"El token de actualizacion es invalido o ha expirado.\"");
 
         verify(refreshTokenRepository).revokeIfActive("refresh-token", LocalDateTime.of(2026, 6, 20, 21, 0));
     }

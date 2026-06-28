@@ -19,28 +19,28 @@ interface AdminEntryCard {
 export class AdminDashboardPageComponent {
   protected readonly cards: readonly AdminEntryCard[] = [
     {
-      title: 'Pending member approvals',
-      description: 'Review new membership requests with the existing admin approval and rejection endpoints.',
+      title: 'Aprobaciones pendientes de miembros',
+      description: 'Revisa nuevas solicitudes de membresía con los endpoints existentes de aprobación y rechazo.',
       route: '/admin/member-requests',
-      actionLabel: 'Open approvals'
+      actionLabel: 'Abrir aprobaciones'
     },
     {
-      title: 'Pending reservations',
-      description: 'Open the existing reservations reviewer flow to approve or reject pending target requests.',
+      title: 'Reservas pendientes',
+      description: 'Abre el flujo actual de revisión de reservas para aprobar o rechazar solicitudes de dianas pendientes.',
       route: '/reservations',
-      actionLabel: 'Open reservations review'
+      actionLabel: 'Abrir revisión de reservas'
     },
     {
-      title: 'Pending classes',
-      description: 'Open the existing class review flow to confirm or reject pending enrollments.',
+      title: 'Clases pendientes',
+      description: 'Abre el flujo actual de revisión de clases para confirmar o rechazar inscripciones pendientes.',
       route: '/classes',
-      actionLabel: 'Open class review'
+      actionLabel: 'Abrir revisión de clases'
     },
     {
-      title: 'Championship admin',
-      description: 'Use a dedicated admin entry point for manual championship creation and result updates.',
+      title: 'Administración de campeonatos',
+      description: 'Usa un acceso administrativo dedicado para crear campeonatos manualmente y actualizar resultados.',
       route: '/admin/championships',
-      actionLabel: 'Open championship admin'
+      actionLabel: 'Abrir administración de campeonatos'
     }
   ];
 }

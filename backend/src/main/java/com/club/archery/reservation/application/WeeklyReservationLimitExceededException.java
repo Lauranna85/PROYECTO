@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public class WeeklyReservationLimitExceededException extends RuntimeException {
 
     public WeeklyReservationLimitExceededException(LocalDate reservationDate) {
-        super("Students can only keep one active reservation request per ISO week (Monday-Sunday). Limit hit for week containing %s."
+        super("Los alumnos solo pueden mantener una reserva activa por semana ISO (lunes-domingo). Se alcanzo el limite para la semana que contiene %s."
                 .formatted(reservationDate));
     }
 }

@@ -115,7 +115,7 @@ public class ChampionshipServiceImpl implements ChampionshipService {
     ) {
         Championship championship = findChampionship(championshipId);
         if (!championship.isActive()) {
-            throw new ChampionshipConflictException("Participation notices are only allowed for active championships.");
+            throw new ChampionshipConflictException("Los avisos de participacion solo estan permitidos para campeonatos activos.");
         }
 
         ChampionshipParticipationNotice notice = new ChampionshipParticipationNotice();
@@ -135,7 +135,7 @@ public class ChampionshipServiceImpl implements ChampionshipService {
             );
         } catch (DataIntegrityViolationException exception) {
             throw new ChampionshipConflictException(
-                    "Member " + memberId + " already has a participation notice for championship " + championshipId + "."
+                    "El miembro " + memberId + " ya tiene un aviso de participacion para el campeonato " + championshipId + "."
             );
         }
     }
@@ -212,7 +212,7 @@ public class ChampionshipServiceImpl implements ChampionshipService {
 
     private void validateDateRange(java.time.LocalDate startDate, java.time.LocalDate endDate) {
         if (endDate.isBefore(startDate)) {
-            throw new ChampionshipConflictException("Championship end date must be on or after the start date.");
+            throw new ChampionshipConflictException("La fecha de finalizacion del campeonato debe ser igual o posterior a la fecha de inicio.");
         }
     }
 
@@ -295,10 +295,10 @@ public class ChampionshipServiceImpl implements ChampionshipService {
     }
 
     private String championshipNameOf(Championship championship) {
-        return championship == null ? "Unknown championship" : championship.getName();
+        return championship == null ? "Campeonato desconocido" : championship.getName();
     }
 
     private String fullNameOf(Member member) {
-        return member == null ? "Unknown member" : member.getFirstName() + " " + member.getLastName();
+        return member == null ? "Miembro desconocido" : member.getFirstName() + " " + member.getLastName();
     }
 }

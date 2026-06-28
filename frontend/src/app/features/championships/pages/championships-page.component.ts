@@ -98,7 +98,7 @@ export class ChampionshipsPageComponent implements OnInit {
       this.selectedChampionshipId.set(null);
       this.selectedChampionship.set(null);
       this.selectedChampionshipResults.set([]);
-      this.listErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load championships right now.' }));
+      this.listErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar los campeonatos en este momento.' }));
     } finally {
       this.isListLoading.set(false);
     }
@@ -142,10 +142,10 @@ export class ChampionshipsPageComponent implements OnInit {
       });
 
       this.latestParticipationNotice.set(response);
-      this.successMessage.set('Participation notice submitted successfully.');
+      this.successMessage.set('El aviso de participación se envió correctamente.');
       await this.loadChampionshipDetail(championship.id);
     } catch (error) {
-      this.actionErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to submit the participation notice right now.' }));
+      this.actionErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede enviar el aviso de participación en este momento.' }));
     } finally {
       this.isNoticeSubmitting.set(false);
     }
@@ -163,7 +163,7 @@ export class ChampionshipsPageComponent implements OnInit {
       this.selectedChampionship.set(await this.championshipService.getChampionship(championshipId));
     } catch (error) {
       this.selectedChampionship.set(null);
-      this.detailErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load championship detail right now.' }));
+      this.detailErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar el detalle del campeonato en este momento.' }));
     } finally {
       this.isDetailLoading.set(false);
     }
@@ -177,7 +177,7 @@ export class ChampionshipsPageComponent implements OnInit {
       this.selectedChampionshipResults.set(await this.championshipService.listResults({ championshipId }));
     } catch (error) {
       this.selectedChampionshipResults.set([]);
-      this.resultsErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load championship results right now.' }));
+      this.resultsErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar los resultados del campeonato en este momento.' }));
     } finally {
       this.isResultsLoading.set(false);
     }
@@ -196,7 +196,7 @@ export class ChampionshipsPageComponent implements OnInit {
       this.myResults.set(await this.championshipService.listResults({ memberId }));
     } catch (error) {
       this.myResults.set([]);
-      this.myResultsErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load your championship results right now.' }));
+      this.myResultsErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar tus resultados de campeonatos en este momento.' }));
     } finally {
       this.isMyResultsLoading.set(false);
     }

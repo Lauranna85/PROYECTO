@@ -39,7 +39,7 @@ export class ReservationsPageComponent {
   protected readonly formatEnum = formatEnum;
   protected readonly isReviewer = computed(() => isMonitorOrAdminRole(this.member()?.roles));
   protected readonly reservationIntentLabel = computed(() =>
-    this.isReviewer() ? 'Reservation will be approved immediately.' : 'Reservation will be submitted for monitor/admin review.'
+    this.isReviewer() ? 'La reserva se aprobará de inmediato.' : 'La reserva se enviará para revisión de monitoría o administración.'
   );
   protected readonly availability = signal<ReservationAvailability | null>(null);
   protected readonly pendingReservations = signal<PendingReservationResponse[]>([]);
@@ -96,7 +96,7 @@ export class ReservationsPageComponent {
     } catch (error) {
       this.availability.set(null);
       this.selectedTargetId.set(null);
-      this.availabilityErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load reservation availability right now.' }));
+      this.availabilityErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar la disponibilidad de reservas en este momento.' }));
     } finally {
       this.isAvailabilityLoading.set(false);
     }
@@ -120,7 +120,7 @@ export class ReservationsPageComponent {
 
     const selectedTarget = this.selectedTarget();
     if (!selectedTarget) {
-      this.reservationErrorMessage.set('Select an available target before creating a reservation.');
+      this.reservationErrorMessage.set('Selecciona una diana disponible antes de crear la reserva.');
       return;
     }
 
@@ -140,15 +140,15 @@ export class ReservationsPageComponent {
       this.latestReservation.set(reservation);
       this.successMessage.set(
         reservation.status === 'PENDING'
-          ? 'Reservation request submitted successfully and is pending review.'
-          : 'Reservation created successfully and is already approved.'
+          ? 'La solicitud de reserva se envió correctamente y quedó pendiente de revisión.'
+          : 'La reserva se creó correctamente y ya está aprobada.'
       );
       await this.loadAvailability();
       if (this.isReviewer()) {
         await this.loadPendingReservations();
       }
     } catch (error) {
-      this.reservationErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to create the reservation right now.' }));
+      this.reservationErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede crear la reserva en este momento.' }));
     } finally {
       this.isReservationSubmitting.set(false);
     }
@@ -167,22 +167,22 @@ export class ReservationsPageComponent {
       this.pendingReservations.set(pendingReservations);
     } catch (error) {
       this.pendingReservations.set([]);
-      this.pendingErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load pending reservations right now.' }));
+      this.pendingErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar las reservas pendientes en este momento.' }));
     } finally {
       this.isPendingLoading.set(false);
     }
   }
 
   protected async approveReservation(reservationId: number): Promise<void> {
-    await this.runReservationAction(`approve-${reservationId}`, () => this.reservationService.approveReservation(reservationId), 'Reservation approved successfully.');
+    await this.runReservationAction(`approve-${reservationId}`, () => this.reservationService.approveReservation(reservationId), 'La reserva se aprobó correctamente.');
   }
 
   protected async rejectReservation(reservationId: number): Promise<void> {
-    await this.runReservationAction(`reject-${reservationId}`, () => this.reservationService.rejectReservation(reservationId), 'Reservation rejected successfully.');
+    await this.runReservationAction(`reject-${reservationId}`, () => this.reservationService.rejectReservation(reservationId), 'La reserva se rechazó correctamente.');
   }
 
   protected async cancelReservation(reservationId: number): Promise<void> {
-    await this.runReservationAction(`cancel-${reservationId}`, () => this.reservationService.cancelReservation(reservationId), 'Reservation cancelled successfully.');
+    await this.runReservationAction(`cancel-${reservationId}`, () => this.reservationService.cancelReservation(reservationId), 'La reserva se canceló correctamente.');
   }
 
   protected isBusy(action: string, reservationId: number): boolean {
@@ -216,7 +216,7 @@ export class ReservationsPageComponent {
         await this.loadPendingReservations();
       }
     } catch (error) {
-      this.reservationErrorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to update the reservation right now.' }));
+      this.reservationErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede actualizar la reserva en este momento.' }));
     } finally {
       this.busyActionKey.set(null);
     }

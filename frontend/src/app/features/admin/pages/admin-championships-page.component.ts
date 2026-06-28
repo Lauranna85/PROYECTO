@@ -92,7 +92,7 @@ export class AdminChampionshipsPageComponent implements OnInit {
       this.upsertResultForm.controls.championshipId.setValue(selectedId ? String(selectedId) : '');
     } catch (error) {
       this.championships.set([]);
-      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to load championships right now.' }));
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar los campeonatos en este momento.' }));
     } finally {
       this.isListLoading.set(false);
     }
@@ -129,7 +129,7 @@ export class AdminChampionshipsPageComponent implements OnInit {
 
       this.latestCreatedChampionship.set(response);
       this.latestUpsertedResult.set(null);
-      this.successMessage.set('Championship created successfully.');
+      this.successMessage.set('El campeonato se creó correctamente.');
       this.createChampionshipForm.reset({
         name: '',
         modality: 'TARGET',
@@ -142,7 +142,7 @@ export class AdminChampionshipsPageComponent implements OnInit {
       });
       await this.loadChampionships(response.id);
     } catch (error) {
-      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to create the championship right now.' }));
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede crear el campeonato en este momento.' }));
     } finally {
       this.isCreateSubmitting.set(false);
     }
@@ -171,9 +171,9 @@ export class AdminChampionshipsPageComponent implements OnInit {
 
       this.latestUpsertedResult.set(response);
       this.latestCreatedChampionship.set(null);
-      this.successMessage.set('Championship result saved successfully.');
+      this.successMessage.set('El resultado del campeonato se guardó correctamente.');
     } catch (error) {
-      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'Unable to save the championship result right now.' }));
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede guardar el resultado del campeonato en este momento.' }));
     } finally {
       this.isResultSubmitting.set(false);
     }

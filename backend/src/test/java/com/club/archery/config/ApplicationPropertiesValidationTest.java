@@ -20,7 +20,7 @@ class ApplicationPropertiesValidationTest {
                 .run(context -> {
             assertThat(context).hasFailed();
             assertThat(context.getStartupFailure())
-                    .hasStackTraceContaining("app.security.jwt.secret must be configured with a real secret value");
+                    .hasStackTraceContaining("Debe configurarse app.security.jwt.secret con un valor secreto real");
                  });
     }
 
@@ -31,7 +31,7 @@ class ApplicationPropertiesValidationTest {
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context.getStartupFailure())
-                            .hasStackTraceContaining("app.security.jwt.secret must be configured with a real secret value");
+                            .hasStackTraceContaining("Debe configurarse app.security.jwt.secret con un valor secreto real");
                 });
     }
 

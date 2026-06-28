@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.club.archery.classschedule.domain.TimeSlot;
 import com.club.archery.reservation.api.dto.CreateReservationRequest;
+import com.club.archery.reservation.api.dto.PendingReservationResponse;
 import com.club.archery.reservation.api.dto.ReservationAvailabilityResponse;
 import com.club.archery.reservation.api.dto.ReservationResponse;
 import com.club.archery.reservation.domain.ReservationRequestType;
@@ -97,7 +98,7 @@ class ReservationServiceImplTest {
 
         assertThatThrownBy(() -> reservationService.createReservation(7L, List.of("ROLE_STUDENT"), request))
                 .isInstanceOf(WeeklyReservationLimitExceededException.class)
-                .hasMessageContaining("ISO week");
+                .hasMessageContaining("semana ISO");
 
         verify(targetReservationRepository, never()).save(any());
     }
@@ -145,7 +146,8 @@ class ReservationServiceImplTest {
                 .thenReturn(true);
 
         assertThatThrownBy(() -> reservationService.createReservation(7L, List.of("ROLE_STUDENT"), request))
-                .isInstanceOf(TargetReservationConflictException.class);
+                .isInstanceOf(TargetReservationConflictException.class)
+                .hasMessageContaining("turno mañana");
     }
 
     @Test
@@ -191,6 +193,18 @@ class ReservationServiceImplTest {
         assertThat(availability.get(0).reservedCount()).isEqualTo(1);
         assertThat(availability.get(0).availableCount()).isEqualTo(1);
         assertThat(availability.get(0).targets()).extracting("available").containsExactly(false, true);
+    }
+
+    @Test
+    void pendingReservationsShouldUseSpanishFallbackWhenTargetIsMissing() {
+        TargetReservation pendingReservation = reservation(80L, 7L, 99L, TargetReservationStatus.PENDING, ReservationRequestType.STUDENT_REQUEST);
+        when(targetRepository.findAllByActiveTrueOrderByIdAsc()).thenReturn(List.of(target1));
+        when(targetReservationRepository.findAllByStatusOrderByCreatedAtAsc(TargetReservationStatus.PENDING))
+                .thenReturn(List.of(pendingReservation));
+
+        List<PendingReservationResponse> responses = reservationService.getPendingReservations();
+
+        assertThat(responses).singleElement().extracting(PendingReservationResponse::targetCode).isEqualTo("DESCONOCIDO");
     }
 
     private Target target(Long id, String code) {

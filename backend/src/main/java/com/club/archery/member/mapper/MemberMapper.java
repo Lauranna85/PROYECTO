@@ -61,14 +61,14 @@ public class MemberMapper {
     }
 
     public MemberRequestDecisionResponse toDecisionResponse(Member member) {
-        String action = member.getAccountStatus() == AccountStatus.ACTIVE ? "approved" : "rejected";
+        String action = member.getAccountStatus() == AccountStatus.ACTIVE ? "aprobada" : "rechazada";
         return new MemberRequestDecisionResponse(
                 member.getId(),
                 member.getAccountStatus().name(),
                 member.getMemberType().name(),
                 toRoleNames(member),
                 member.getApprovedAt(),
-                "Member request " + action + " successfully."
+                "Solicitud de registro " + action + " correctamente."
         );
     }
 

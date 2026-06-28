@@ -7,6 +7,6 @@ import { Component, input } from '@angular/core';
 })
 export class SectionCardComponent {
   readonly title = input.required<string>();
-  readonly eyebrow = input<string>('Section');
+  readonly eyebrow = input<string>('Sección');
   readonly description = input<string>('');
 }

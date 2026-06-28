@@ -1,7 +1,7 @@
 <app-section-card
-  eyebrow="Admin"
-  title="Pending member approvals"
-  description="Admin-only membership request review backed by the existing v1 approval endpoints."
+  eyebrow="Administración"
+  title="Aprobaciones pendientes de miembros"
+  description="Revisión exclusiva de administración para solicitudes de membresía, respaldada por los endpoints actuales de aprobación de v1."
 >
   <div class="status-stack">
     @if (errorMessage(); as message) {
@@ -15,20 +15,20 @@
 
   <div class="panel-actions panel-actions--top">
     <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadRequests()">
-      {{ isLoading() ? 'Refreshing requests...' : 'Refresh pending requests' }}
+      {{ isLoading() ? 'Actualizando solicitudes...' : 'Actualizar solicitudes pendientes' }}
     </button>
   </div>
 
   <div class="info-box">
-    <strong>Backend note</strong>
-    <p>The verified backend route is <code>GET /api/v1/admin/member-requests/pending</code> plus approve/reject actions. There is no aggregate admin summary endpoint.</p>
+    <strong>Nota sobre el backend</strong>
+    <p>La ruta validada es <code>GET /api/v1/admin/member-requests/pending</code> junto con las acciones de aprobar o rechazar. No existe un endpoint agregado de resumen administrativo.</p>
   </div>
 
   @if (isLoading()) {
-    <div class="status-box status-box--info" aria-live="polite">Loading pending member requests...</div>
+    <div class="status-box status-box--info" aria-live="polite">Cargando solicitudes pendientes de miembros...</div>
   } @else if (requests().length === 0) {
     <div class="empty-state">
-      <p>No pending member requests need review right now.</p>
+      <p>No hay solicitudes pendientes de miembros para revisar en este momento.</p>
     </div>
   } @else {
     <div class="request-list">
@@ -36,7 +36,7 @@
         <article class="request-card">
           <div class="request-card__header">
             <div>
-              <span class="summary-label">Member request #{{ request.id }}</span>
+              <span class="summary-label">Solicitud de miembro #{{ request.id }}</span>
               <h2>{{ request.firstName }} {{ request.lastName }}</h2>
             </div>
 
@@ -45,45 +45,45 @@
 
           <div class="detail-grid">
             <div class="detail-card">
-              <span class="summary-label">Email</span>
+              <span class="summary-label">Correo electrónico</span>
               <strong>{{ request.email }}</strong>
             </div>
             <div class="detail-card">
-              <span class="summary-label">Phone</span>
-              <strong>{{ request.phone?.trim() || 'Not provided' }}</strong>
+              <span class="summary-label">Teléfono</span>
+              <strong>{{ request.phone?.trim() || 'No informado' }}</strong>
             </div>
             <div class="detail-card">
               <span class="summary-label">DNI</span>
               <strong>{{ request.dni }}</strong>
             </div>
             <div class="detail-card">
-              <span class="summary-label">Member type</span>
+              <span class="summary-label">Tipo de miembro</span>
               <strong>{{ formatEnum(request.memberType) }}</strong>
             </div>
             <div class="detail-card">
-              <span class="summary-label">Birth date</span>
+              <span class="summary-label">Fecha de nacimiento</span>
               <strong>{{ formatDate(request.birthDate) }}</strong>
             </div>
             <div class="detail-card">
-              <span class="summary-label">Requested at</span>
+              <span class="summary-label">Solicitada el</span>
               <strong>{{ formatDateTime(request.createdAt) }}</strong>
             </div>
             <div class="detail-card">
-              <span class="summary-label">License number</span>
-              <strong>{{ request.licenseNumber?.trim() || 'Not provided' }}</strong>
+              <span class="summary-label">Número de licencia</span>
+              <strong>{{ request.licenseNumber?.trim() || 'No informado' }}</strong>
             </div>
             <div class="detail-card">
-              <span class="summary-label">License expiry</span>
+              <span class="summary-label">Vencimiento de la licencia</span>
               <strong>{{ formatDate(request.licenseExpiryDate) }}</strong>
             </div>
           </div>
 
           <div class="panel-actions">
             <button type="button" class="secondary-button" [disabled]="isBusy(request.id)" (click)="approve(request.id)">
-              {{ isBusy(request.id) ? 'Saving decision...' : 'Approve' }}
+              {{ isBusy(request.id) ? 'Guardando decisión...' : 'Aprobar' }}
             </button>
             <button type="button" class="danger-button" [disabled]="isBusy(request.id)" (click)="reject(request.id)">
-              {{ isBusy(request.id) ? 'Saving decision...' : 'Reject' }}
+              {{ isBusy(request.id) ? 'Guardando decisión...' : 'Rechazar' }}
             </button>
           </div>
         </article>
@@ -94,22 +94,22 @@
   @if (latestDecision(); as decision) {
     <div class="latest-decision">
       <div class="section-heading">
-        <h2>Latest decision</h2>
-        <p>Snapshot of the most recent successful membership review action in this session.</p>
+        <h2>Última decisión</h2>
+        <p>Resumen de la acción de revisión de membresía más reciente realizada correctamente en esta sesión.</p>
       </div>
 
       <div class="detail-grid">
         <div class="detail-card">
-          <span class="summary-label">Member</span>
+          <span class="summary-label">Miembro</span>
           <strong>#{{ decision.memberId }}</strong>
         </div>
         <div class="detail-card">
-          <span class="summary-label">Status</span>
+          <span class="summary-label">Estado</span>
           <strong>{{ formatEnum(decision.accountStatus) }}</strong>
         </div>
         <div class="detail-card">
-          <span class="summary-label">Approved at</span>
-          <strong>{{ formatDateTime(decision.approvedAt, 'Not approved') }}</strong>
+          <span class="summary-label">Aprobada el</span>
+          <strong>{{ formatDateTime(decision.approvedAt, 'Sin aprobar') }}</strong>
         </div>
       </div>
     </div>

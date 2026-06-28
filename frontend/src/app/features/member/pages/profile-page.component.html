@@ -1,11 +1,11 @@
 <app-section-card
-  eyebrow="Member"
+  eyebrow="Miembro"
   [title]="fullName()"
-  description="Authenticated member profile synced with `/members/me`, with editable self-service fields aligned to the current backend contract."
+  description="Perfil del miembro autenticado sincronizado con `/members/me`, con campos editables de autoservicio alineados con el contrato actual del backend."
 >
   <div class="status-stack">
     @if (isLoading()) {
-      <div class="status-box status-box--info" aria-live="polite">Loading profile...</div>
+      <div class="status-box status-box--info" aria-live="polite">Cargando perfil...</div>
     }
 
     @if (loadErrorMessage(); as message) {
@@ -25,39 +25,39 @@
     <div class="profile-layout">
       <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
         <div class="section-heading">
-          <h2>Editable profile details</h2>
-          <p>Only fields currently accepted by `PUT /members/me` are editable.</p>
+          <h2>Datos editables del perfil</h2>
+          <p>Solo se pueden editar los campos aceptados actualmente por `PUT /members/me`.</p>
         </div>
 
         <div class="form-grid">
           <label>
-            First name
+            Nombre
             <input type="text" formControlName="firstName" autocomplete="given-name" />
           </label>
           @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-            <p class="field-error">First name is required.</p>
+            <p class="field-error">El nombre es obligatorio.</p>
           }
 
           <label>
-            Last name
+            Apellidos
             <input type="text" formControlName="lastName" autocomplete="family-name" />
           </label>
           @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
-            <p class="field-error">Last name is required.</p>
+            <p class="field-error">Los apellidos son obligatorios.</p>
           }
 
           <label>
-            Phone
+            Teléfono
             <input type="tel" formControlName="phone" autocomplete="tel" />
           </label>
           @if (form.controls.phone.touched && form.controls.phone.invalid) {
-            <p class="field-error">Phone is required.</p>
+            <p class="field-error">El teléfono es obligatorio.</p>
           }
 
           <label>
-            Bow type
+            Tipo de arco
             <select formControlName="bowType">
-              <option value="">Not provided</option>
+              <option value="">No informado</option>
               @for (option of bowTypeOptions; track option) {
                 <option [value]="option">{{ formatEnum(option) }}</option>
               }
@@ -65,9 +65,9 @@
           </label>
 
           <label>
-            Bow category
+            Categoría de arco
             <select formControlName="bowCategory">
-              <option value="">Not provided</option>
+              <option value="">No informada</option>
               @for (option of bowCategoryOptions; track option) {
                 <option [value]="option">{{ formatEnum(option) }}</option>
               }
@@ -75,9 +75,9 @@
           </label>
 
           <label>
-            Competition category
+            Categoría de competición
             <select formControlName="competitionCategory">
-              <option value="">Not provided</option>
+              <option value="">No informada</option>
               @for (option of competitionCategoryOptions; track option) {
                 <option [value]="option">{{ formatEnum(option) }}</option>
               }
@@ -87,23 +87,23 @@
 
         <div class="form-actions">
           <button type="button" class="secondary-button" (click)="loadProfile()" [disabled]="isLoading() || isSaving()">
-            {{ isLoading() ? 'Refreshing...' : 'Refresh' }}
+            {{ isLoading() ? 'Actualizando...' : 'Actualizar' }}
           </button>
           <button type="submit" [disabled]="form.invalid || isLoading() || isSaving()">
-            {{ isSaving() ? 'Saving...' : 'Save changes' }}
+            {{ isSaving() ? 'Guardando...' : 'Guardar cambios' }}
           </button>
         </div>
       </form>
 
       <div class="read-only-panel">
         <div class="section-heading">
-          <h2>Read-only account details</h2>
-          <p>These fields come from the backend profile response and are not editable here.</p>
+          <h2>Datos de cuenta solo lectura</h2>
+          <p>Estos campos provienen de la respuesta del backend y no se pueden editar aquí.</p>
         </div>
 
         <div class="profile-grid">
           <div class="detail-card">
-            <span class="detail-label">Email</span>
+            <span class="detail-label">Correo electrónico</span>
             <strong>{{ currentMember.email }}</strong>
           </div>
 
@@ -113,32 +113,32 @@
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">Account status</span>
+              <span class="detail-label">Estado de la cuenta</span>
             <strong>{{ formatEnum(currentMember.accountStatus) }}</strong>
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">Member type</span>
+              <span class="detail-label">Tipo de miembro</span>
             <strong>{{ formatEnum(currentMember.memberType) }}</strong>
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">Birth date</span>
+              <span class="detail-label">Fecha de nacimiento</span>
             <strong>{{ formatDate(currentMember.birthDate) }}</strong>
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">License number</span>
+              <span class="detail-label">Número de licencia</span>
             <strong>{{ formatValue(currentMember.licenseNumber) }}</strong>
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">License expiry</span>
+              <span class="detail-label">Vencimiento de la licencia</span>
             <strong>{{ formatDate(currentMember.licenseExpiryDate) }}</strong>
           </div>
 
           <div class="detail-card">
-            <span class="detail-label">Member ID</span>
+              <span class="detail-label">ID del miembro</span>
             <strong>{{ currentMember.id }}</strong>
           </div>
         </div>
@@ -155,10 +155,10 @@
     </div>
   } @else {
     <div class="empty-state">
-      <p>No authenticated member profile is loaded yet.</p>
+      <p>Todavía no se cargó ningún perfil autenticado.</p>
 
       <button type="button" class="refresh-button" (click)="loadProfile()" [disabled]="isLoading() || isSaving()">
-        {{ isLoading() ? 'Loading profile...' : 'Load profile' }}
+        {{ isLoading() ? 'Cargando perfil...' : 'Cargar perfil' }}
       </button>
     </div>
   }

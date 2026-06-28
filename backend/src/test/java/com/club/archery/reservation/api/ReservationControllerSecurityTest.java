@@ -67,9 +67,11 @@ class ReservationControllerSecurityTest {
 
     @Test
     void availabilityShouldAllowAuthenticatedMembers() throws Exception {
+        LocalDate futureDate = LocalDate.now().plusDays(1);
+
         authenticate("member-token", principalWithRoles(7L, "ROLE_STUDENT"));
-        when(reservationService.getAvailability(LocalDate.of(2026, 6, 24), null)).thenReturn(List.of(new ReservationAvailabilityResponse(
-                LocalDate.of(2026, 6, 24),
+        when(reservationService.getAvailability(futureDate, null)).thenReturn(List.of(new ReservationAvailabilityResponse(
+                futureDate,
                 "MORNING",
                 4,
                 0,
@@ -78,7 +80,7 @@ class ReservationControllerSecurityTest {
         )));
 
         mockMvc.perform(get("/api/v1/reservations/availability")
-                        .param("date", "2026-06-24")
+                        .param("date", futureDate.toString())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].availableCount").value(4));

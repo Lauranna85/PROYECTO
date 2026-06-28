@@ -90,8 +90,8 @@ describe('ChampionshipsPageComponent', () => {
     expect(listChampionships).toHaveBeenCalled();
     expect(getChampionship).toHaveBeenCalledWith(10);
     expect(listResults).toHaveBeenCalledWith({ memberId: 7 });
-    expect(fixture.nativeElement.textContent).toContain('Admin handoff');
-    expect(fixture.nativeElement.textContent).toContain('admin championships area');
+    expect(fixture.nativeElement.textContent).toContain('Derivación administrativa');
+    expect(fixture.nativeElement.textContent).toContain('área administrativa de campeonatos');
     expect(fixture.nativeElement.textContent).not.toContain('Create championship');
     expect(fixture.nativeElement.textContent).not.toContain('Upsert result');
   });
@@ -105,8 +105,8 @@ describe('ChampionshipsPageComponent', () => {
     await fixture.componentInstance['selectChampionship'](10);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Submit participation notice');
-    expect(fixture.nativeElement.textContent).not.toContain('Admin handoff');
+    expect(fixture.nativeElement.textContent).toContain('Enviar aviso de participación');
+    expect(fixture.nativeElement.textContent).not.toContain('Derivación administrativa');
     expect(fixture.nativeElement.textContent).not.toContain('Create championship');
     expect(fixture.nativeElement.textContent).not.toContain('Upsert result');
   });
@@ -122,7 +122,7 @@ describe('ChampionshipsPageComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Club Open');
     expect(fixture.nativeElement.textContent).toContain('Morgan Archer');
-    expect(fixture.nativeElement.textContent).toContain('Score590');
+    expect(fixture.nativeElement.textContent).toContain('Puntuación590');
   });
 
   async function configureTestingModule(roles: string[]): Promise<void> {

@@ -5,35 +5,82 @@ interface ErrorResolutionOptions {
   offlineMessage?: string;
 }
 
-export function formatDate(value: string | null, fallback = 'Not provided'): string {
+const ENUM_TRANSLATIONS: Record<string, string> = {
+  ACTIVE: 'Activo',
+  INACTIVE: 'Inactivo',
+  PENDING: 'Pendiente',
+  PENDING_APPROVAL: 'Pendiente de aprobación',
+  APPROVED: 'Aprobado',
+  REJECTED: 'Rechazado',
+  CANCELLED: 'Cancelado',
+  CLOSED: 'Cerrado',
+  PUBLISHED: 'Publicado',
+  REQUESTED: 'Solicitado',
+  CONFIRMED: 'Confirmado',
+  RESERVED: 'Reservado',
+  MORNING: 'Mañana',
+  AFTERNOON: 'Tarde',
+  STUDENT: 'Alumno',
+  MONITOR: 'Monitor',
+  ADMIN: 'Administrador',
+  RECURVE: 'Recurvo',
+  TRADITIONAL: 'Tradicional',
+  COMPOUND: 'Compuesto',
+  OLYMPIC: 'Olímpico',
+  BAREBOW: 'Barebow',
+  CADET: 'Cadete',
+  U15: 'Sub-15',
+  U18: 'Sub-18',
+  U21: 'Sub-21',
+  VETERAN_OVER_50: 'Veterano +50',
+  NOVICE: 'Novel',
+  DISABLED: 'Adaptado',
+  TARGET: 'Precisión',
+  THREE_D: '3D',
+  INDOOR: 'Sala',
+  OUTDOOR: 'Aire libre',
+  MANUAL: 'Manual',
+  STUDENT_REQUEST: 'Solicitud de alumno',
+  MONITOR_DIRECT: 'Creada por monitor',
+  ADMIN_DIRECT: 'Creada por administrador',
+  IMPORTED: 'Importado'
+};
+
+export function formatDate(value: string | null, fallback = 'No informado'): string {
   if (!value) {
     return fallback;
   }
 
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat('es-ES', {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
   }).format(new Date(`${value}T00:00:00`));
 }
 
-export function formatDateTime(value: string | null, fallback = 'Not provided'): string {
+export function formatDateTime(value: string | null, fallback = 'No informado'): string {
   if (!value) {
     return fallback;
   }
 
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat('es-ES', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
-    hour: 'numeric',
+    hour: '2-digit',
     minute: '2-digit'
   }).format(new Date(value));
 }
 
-export function formatEnum(value: string | null, fallback = 'Not provided'): string {
+export function formatEnum(value: string | null, fallback = 'No informado'): string {
   if (!value) {
     return fallback;
+  }
+
+  const translatedValue = ENUM_TRANSLATIONS[value];
+
+  if (translatedValue) {
+    return translatedValue;
   }
 
   return value
@@ -52,7 +99,7 @@ export function resolveErrorMessage(error: unknown, options: ErrorResolutionOpti
     }
 
     if (error.status === 0) {
-      return options.offlineMessage ?? 'Unable to reach the backend right now.';
+      return options.offlineMessage ?? 'No es posible conectar con el backend en este momento.';
     }
   }
 

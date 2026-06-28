@@ -1,5 +1,7 @@
 package com.club.archery.reservation.api;
 
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -60,13 +62,15 @@ class ReservationControllerTest {
 
     @Test
     void createReservationShouldDelegateAndSerializeResponse() throws Exception {
+        LocalDate futureDate = futureReservationDate();
+
         when(reservationService.createReservation(eq(7L), any(), any(CreateReservationRequest.class)))
                 .thenReturn(new ReservationResponse(
                         44L,
                         7L,
                         1L,
                         "TARGET-1",
-                        LocalDate.of(2026, 6, 24),
+                        futureDate,
                         "MORNING",
                         "PENDING",
                         "STUDENT_REQUEST",
@@ -84,11 +88,11 @@ class ReservationControllerTest {
                             .content("""
                                     {
                                       "targetId": 1,
-                                      "reservationDate": "2026-06-24",
+                                      "reservationDate": "%s",
                                       "timeSlot": "MORNING",
                                       "notes": "Need lane practice"
                                     }
-                                    """))
+                                    """.formatted(futureDate)))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.reservationId").value(44))
                     .andExpect(jsonPath("$.status").value("PENDING"))
@@ -102,9 +106,11 @@ class ReservationControllerTest {
 
     @Test
     void availabilityShouldRequireDateQueryParameterContract() throws Exception {
-        when(reservationService.getAvailability(LocalDate.of(2026, 6, 24), TimeSlot.MORNING))
+        LocalDate futureDate = futureReservationDate();
+
+        when(reservationService.getAvailability(futureDate, TimeSlot.MORNING))
                 .thenReturn(List.of(new ReservationAvailabilityResponse(
-                        LocalDate.of(2026, 6, 24),
+                        futureDate,
                         "MORNING",
                         4,
                         1,
@@ -113,7 +119,7 @@ class ReservationControllerTest {
                 )));
 
         mockMvc.perform(get("/api/v1/reservations/availability")
-                        .param("date", "2026-06-24")
+                        .param("date", futureDate.toString())
                         .param("timeSlot", "MORNING"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].reservedCount").value(1))
@@ -122,8 +128,10 @@ class ReservationControllerTest {
 
     @Test
     void createReservationShouldReturnConflictPayloadWhenWeeklyLimitIsHit() throws Exception {
+        LocalDate futureDate = futureReservationDate();
+
         when(reservationService.createReservation(eq(7L), any(), any(CreateReservationRequest.class)))
-                .thenThrow(new WeeklyReservationLimitExceededException(LocalDate.of(2026, 6, 24)));
+                .thenThrow(new WeeklyReservationLimitExceededException(futureDate));
 
         SecurityContextHolder.getContext().setAuthentication(authenticatedPrincipal());
         try {
@@ -132,12 +140,34 @@ class ReservationControllerTest {
                             .content("""
                                     {
                                       "targetId": 1,
-                                      "reservationDate": "2026-06-24",
+                                      "reservationDate": "%s",
                                       "timeSlot": "MORNING"
                                     }
-                                    """))
+                                    """.formatted(futureDate)))
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code").value("RESERVATION_CONFLICT"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void createReservationShouldReturnSpanishValidationMessages() throws Exception {
+        SecurityContextHolder.getContext().setAuthentication(authenticatedPrincipal());
+        try {
+            mockMvc.perform(post("/api/v1/reservations")
+                            .contentType(APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "notes": "Need lane practice"
+                                    }
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value(allOf(
+                            containsString("El identificador de la diana es obligatorio."),
+                            containsString("La fecha de la reserva es obligatoria."),
+                            containsString("El turno es obligatorio.")
+                    )));
         } finally {
             SecurityContextHolder.clearContext();
         }
@@ -154,5 +184,9 @@ class ReservationControllerTest {
                 null,
                 List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
         );
+    }
+
+    private LocalDate futureReservationDate() {
+        return LocalDate.now().plusDays(1);
     }
 }

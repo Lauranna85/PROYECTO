@@ -1,6 +1,7 @@
 package com.club.archery.reservation.application;
 
 import com.club.archery.classschedule.domain.TimeSlot;
+import com.club.archery.common.application.UserVisibleEnumFormatter;
 import com.club.archery.reservation.api.dto.CreateReservationRequest;
 import com.club.archery.reservation.api.dto.PendingReservationResponse;
 import com.club.archery.reservation.api.dto.ReservationAvailabilityResponse;
@@ -118,7 +119,7 @@ public class ReservationServiceImpl implements ReservationService {
         ensurePrivileged(authorities);
         TargetReservation reservation = findReservation(reservationId);
         if (reservation.getStatus() != TargetReservationStatus.PENDING) {
-            throw new ReservationStateException("Only pending reservations can be approved.");
+            throw new ReservationStateException("Solo se pueden aprobar las reservas pendientes.");
         }
 
         reservation.setStatus(TargetReservationStatus.APPROVED);
@@ -134,7 +135,7 @@ public class ReservationServiceImpl implements ReservationService {
         ensurePrivileged(authorities);
         TargetReservation reservation = findReservation(reservationId);
         if (reservation.getStatus() != TargetReservationStatus.PENDING) {
-            throw new ReservationStateException("Only pending reservations can be rejected.");
+            throw new ReservationStateException("Solo se pueden rechazar las reservas pendientes.");
         }
 
         reservation.setStatus(TargetReservationStatus.REJECTED);
@@ -155,7 +156,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
         if (reservation.getStatus() != TargetReservationStatus.PENDING
                 && reservation.getStatus() != TargetReservationStatus.APPROVED) {
-            throw new ReservationStateException("Only pending or approved reservations can be cancelled.");
+            throw new ReservationStateException("Solo se pueden cancelar las reservas pendientes o aprobadas.");
         }
 
         reservation.setStatus(TargetReservationStatus.CANCELLED);
@@ -216,7 +217,7 @@ public class ReservationServiceImpl implements ReservationService {
                 ACTIVE_RESERVATION_STATUSES
         );
         if (alreadyReserved) {
-            throw new TargetReservationConflictException(targetId, reservationDate, timeSlot.name());
+            throw new TargetReservationConflictException(targetId, reservationDate, UserVisibleEnumFormatter.formatTimeSlot(timeSlot));
         }
     }
 
@@ -239,7 +240,7 @@ public class ReservationServiceImpl implements ReservationService {
                 throw new TargetReservationConflictException(
                         reservation.getTargetId(),
                         reservation.getReservationDate(),
-                        reservation.getTimeSlot().name()
+                        UserVisibleEnumFormatter.formatTimeSlot(reservation.getTimeSlot())
                 );
             }
             throw exception;
@@ -275,7 +276,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     private String targetCodeOf(Map<Long, Target> targetsById, Long targetId) {
         Target target = targetsById.get(targetId);
-        return target != null ? target.getCode() : "UNKNOWN";
+        return target != null ? target.getCode() : "DESCONOCIDO";
     }
 
     private ReservationResponse toResponse(TargetReservation reservation, Target target) {

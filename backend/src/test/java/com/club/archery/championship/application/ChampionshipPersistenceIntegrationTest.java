@@ -173,7 +173,7 @@ class ChampionshipPersistenceIntegrationTest {
                 member.getId(),
                 new UpsertChampionshipResultRequest(3, 590, false, "Missing championship")
         )).isInstanceOf(ChampionshipNotFoundException.class)
-                .hasMessage("Championship 9999 was not found.");
+                .hasMessage("No se encontro el campeonato 9999.");
 
         assertThat(championshipResultRepository.findAll()).isEmpty();
     }
@@ -187,7 +187,7 @@ class ChampionshipPersistenceIntegrationTest {
                 9998L,
                 new UpsertChampionshipResultRequest(4, 560, false, "Missing member")
         )).isInstanceOf(MemberNotFoundException.class)
-                .hasMessage("Member with id '9998' was not found.");
+                .hasMessage("No se encontro el miembro con id '9998'.");
 
         assertThat(championshipResultRepository.findAll()).isEmpty();
     }

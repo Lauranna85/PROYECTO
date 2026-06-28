@@ -144,12 +144,12 @@ export class RegisterPageComponent {
   private resolveRegistrationErrorMessage(error: unknown): string {
     const fallback =
       error instanceof HttpErrorResponse && error.status >= 500
-        ? 'Registration could not be submitted right now. Please try again later.'
-        : 'Registration failed. Review the submitted data and try again.';
+        ? 'No se puede enviar el registro en este momento. Inténtalo nuevamente más tarde.'
+        : 'No se pudo completar el registro. Revisa los datos enviados e inténtalo nuevamente.';
 
     return resolveErrorMessage(error, {
       fallback,
-      offlineMessage: 'Unable to reach the backend. Confirm the API is running and reachable from the frontend.'
+      offlineMessage: 'No se puede conectar con el backend. Confirma que la API esté en ejecución y accesible desde el frontend.'
     });
   }
 }
