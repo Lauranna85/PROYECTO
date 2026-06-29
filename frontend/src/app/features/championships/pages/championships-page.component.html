@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Campeonatos"
   title="Campeonatos y resultados"
-  description="Listado real de campeonatos, resultados publicados y avisos de participación de miembros respaldados por las APIs actuales del backend."
+  description="Calendario competitivo del club, resultados publicados y seguimiento de participación para miembros."
 >
   <div class="status-stack">
     @if (listErrorMessage(); as message) {
@@ -44,7 +44,7 @@
     <div class="championship-panel">
       <div class="section-heading">
         <h2>Listado de campeonatos</h2>
-        <p>Listado autenticado respaldado por <code>GET /api/v1/championships</code>.</p>
+        <p>Explorá próximas competiciones, sedes y resultados dentro de la temporada del club.</p>
       </div>
 
       <form class="filter-grid" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
@@ -71,8 +71,8 @@
       </form>
 
       <div class="info-box">
-        <strong>Alcance actual</strong>
-        <p>El listado del backend admite búsqueda libre y un filtro opcional por estado activo. La API actual no incluye flujos de importación o sincronización con federaciones externas.</p>
+        <strong>Lectura deportiva</strong>
+        <p>La vista prioriza calendario, resultados y avisos para que la información competitiva se lea con más claridad.</p>
       </div>
 
       @if (isListLoading()) {
@@ -122,7 +122,7 @@
     <div class="championship-panel">
       <div class="section-heading">
         <h2>Campeonato seleccionado</h2>
-        <p>Detalle y resumen de resultados respaldados por <code>GET /api/v1/championships/&#123;id&#125;</code> y <code>GET /api/v1/championships/results</code>.</p>
+        <p>Detalle de sede, fechas, avisos de participación y resultados del campeonato elegido.</p>
       </div>
 
       @if (isDetailLoading()) {
@@ -173,7 +173,7 @@
         <form class="form-panel" [formGroup]="participationNoticeForm" (ngSubmit)="createParticipationNotice()">
           <div class="section-heading">
             <h3>Aviso de participación</h3>
-            <p>Los miembros se inscriben externamente y luego notifican al club aquí mediante <code>POST /api/v1/championships/&#123;id&#125;/participation-notices</code>.</p>
+            <p>Si ya completaste tu inscripción con la organización, avisá al club desde acá para dejar tu participación registrada.</p>
           </div>
 
           <label>
@@ -188,7 +188,7 @@
           </div>
 
           <div class="info-box info-box--compact">
-            <strong>Comportamiento real del backend</strong>
+            <strong>Estado del aviso</strong>
             <p>
               @if (championship.currentMemberHasParticipationNotice) {
                 Ya existe tu aviso de participación para este campeonato.
@@ -204,7 +204,7 @@
         <div class="results-section">
           <div class="section-heading">
             <h3>Resultados publicados de este campeonato</h3>
-            <p>El endpoint de resultados solo admite filtros por campeonato o miembro. Todavía no existen herramientas extra de búsqueda o importación.</p>
+            <p>Consultá el rendimiento publicado para este campeonato con una lectura directa y centrada en la competición.</p>
           </div>
 
           @if (isResultsLoading()) {
@@ -256,7 +256,7 @@
   <div class="championship-panel championship-panel--full-width">
     <div class="section-heading">
       <h2>Mis resultados publicados</h2>
-      <p>Resumen del miembro autenticado respaldado por <code>GET /api/v1/championships/results?memberId=current-member</code>.</p>
+      <p>Resumen personal para repasar posiciones, puntuaciones y campeonatos ya publicados.</p>
     </div>
 
     @if (isMyResultsLoading()) {

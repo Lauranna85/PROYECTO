@@ -2,13 +2,8 @@
   <app-section-card
     eyebrow="Autenticación"
     title="Registro de miembros"
-    description="Envía una solicitud pública de registro alineada con el contrato del backend. Las cuentas comienzan pendientes de aprobación y no pueden iniciar sesión hasta que administración las active."
+    description="Completá tu solicitud para sumarte al club. Cuando esté validada, vas a poder ingresar con tu cuenta y seguir tu actividad."
   >
-    <div class="callout">
-      <strong>Endpoint del backend</strong>
-      <span>{{ apiBaseUrl }}/auth/register</span>
-    </div>
-
     @if (registrationResult(); as result) {
       <div class="status-box status-box--success" aria-live="polite">
         <h2>Registro enviado</h2>
@@ -18,7 +13,7 @@
           <li><strong>Estado de la cuenta:</strong> {{ formatEnum(result.accountStatus) }}</li>
           <li><strong>Tipo de miembro:</strong> {{ formatEnum(result.memberType) }}</li>
         </ul>
-        <p>Tu cuenta debe ser aprobada por administración antes de que el acceso quede habilitado.</p>
+        <p>El equipo del club revisará tu solicitud antes de habilitar el acceso.</p>
       </div>
     } @else {
       <form class="register-form" [formGroup]="form" (ngSubmit)="submit()">

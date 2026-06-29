@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Administración"
   title="Aprobaciones pendientes de miembros"
-  description="Revisión exclusiva de administración para solicitudes de membresía, respaldada por los endpoints actuales de aprobación de v1."
+  description="Revisión exclusiva para altas pendientes y seguimiento de nuevas incorporaciones al club."
 >
   <div class="status-stack">
     @if (errorMessage(); as message) {
@@ -20,8 +20,8 @@
   </div>
 
   <div class="info-box">
-    <strong>Nota sobre el backend</strong>
-    <p>La ruta validada es <code>GET /api/v1/admin/member-requests/pending</code> junto con las acciones de aprobar o rechazar. No existe un endpoint agregado de resumen administrativo.</p>
+    <strong>Revisión de membresías</strong>
+    <p>Usá esta vista para revisar altas pendientes, confirmar incorporaciones y mantener clara la cola de acceso al club.</p>
   </div>
 
   @if (isLoading()) {

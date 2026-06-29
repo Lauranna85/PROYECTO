@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Miembro"
   [title]="fullName()"
-  description="Perfil del miembro autenticado sincronizado con `/members/me`, con campos editables de autoservicio alineados con el contrato actual del backend."
+  description="Tu ficha personal, datos de contacto y perfil deportivo en un solo lugar."
 >
   <div class="status-stack">
     @if (isLoading()) {
@@ -26,7 +26,11 @@
       <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
         <div class="section-heading">
           <h2>Datos editables del perfil</h2>
-          <p>Solo se pueden editar los campos aceptados actualmente por `PUT /members/me`.</p>
+          <p>Actualizá solo tus datos de contacto y tu perfil deportivo para la actividad dentro del club.</p>
+        </div>
+
+        <div class="editing-note" aria-live="polite">
+          El correo, el DNI y los datos de licencia se mantienen verificados y no se editan desde esta pantalla.
         </div>
 
         <div class="form-grid">
@@ -97,8 +101,8 @@
 
       <div class="read-only-panel">
         <div class="section-heading">
-          <h2>Datos de cuenta solo lectura</h2>
-          <p>Estos campos provienen de la respuesta del backend y no se pueden editar aquí.</p>
+          <h2>Datos verificados del miembro</h2>
+          <p>Correo, DNI y licencia quedan en solo lectura. Si necesitás corregirlos, gestioná el cambio con administración.</p>
         </div>
 
         <div class="profile-grid">
@@ -137,10 +141,6 @@
             <strong>{{ formatDate(currentMember.licenseExpiryDate) }}</strong>
           </div>
 
-          <div class="detail-card">
-              <span class="detail-label">ID del miembro</span>
-            <strong>{{ currentMember.id }}</strong>
-          </div>
         </div>
 
         <div class="roles-block">

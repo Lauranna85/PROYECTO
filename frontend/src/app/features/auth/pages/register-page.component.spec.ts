@@ -4,7 +4,6 @@ import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 
 import { AuthService } from '../../../core/auth/auth.service';
-import { APP_ENVIRONMENT } from '../../../core/config/app-environment.token';
 import { RegisterPageComponent } from './register-page.component';
 
 describe('RegisterPageComponent', () => {
@@ -70,7 +69,7 @@ describe('RegisterPageComponent', () => {
     });
     expect(fixture.nativeElement.textContent).toContain('Registro enviado');
     expect(fixture.nativeElement.textContent).toContain('Pendiente de aprobación');
-    expect(fixture.nativeElement.textContent).toContain('debe ser aprobada por administración');
+    expect(fixture.nativeElement.textContent).toContain('revisará tu solicitud antes de habilitar el acceso');
   });
 
   it('surfaces backend conflict errors', async () => {
@@ -117,13 +116,6 @@ describe('RegisterPageComponent', () => {
           provide: AuthService,
           useValue: {
             register
-          }
-        },
-        {
-          provide: APP_ENVIRONMENT,
-          useValue: {
-            production: false,
-            apiBaseUrl: 'http://localhost:8080/api/v1'
           }
         }
       ]

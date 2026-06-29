@@ -2,13 +2,8 @@
   <app-section-card
     eyebrow="Autenticación"
     title="Acceso de miembros"
-    description="Autenticación contra el backend actual y carga del perfil del miembro para las rutas protegidas del frontend."
+    description="Ingresá con tu cuenta del club para continuar con reservas, clases, campeonatos y perfil."
   >
-    <div class="callout">
-      <strong>Endpoint del backend</strong>
-      <span>{{ apiBaseUrl }}/auth/login</span>
-    </div>
-
     <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
         Correo electrónico
@@ -43,7 +38,7 @@
     <p class="secondary-copy">
       ¿Necesitas una cuenta del club?
       <a routerLink="/register">Envía una solicitud de registro</a>
-      y espera la aprobación de administración antes de iniciar sesión.
+      para que el equipo del club pueda darte de alta.
     </p>
 
     <a routerLink="/" class="back-link">Volver al inicio</a>

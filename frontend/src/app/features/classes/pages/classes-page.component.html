@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Clases"
   title="Agenda de clases"
-  description="Listado real de clases, publicación con privilegios, inscripción de alumnos y revisión de monitoría o administración alineados con las APIs actuales del backend."
+  description="Entrenamientos del club, publicaciones, inscripciones y seguimiento del trabajo de monitoría."
 >
   <div class="status-stack">
     @if (classesErrorMessage(); as message) {
@@ -26,7 +26,7 @@
       <form class="classes-panel" [formGroup]="createForm" (ngSubmit)="createClassSession()">
         <div class="section-heading">
           <h2>Publicar clase</h2>
-          <p>Área de monitoría y administración respaldada por <code>POST /api/v1/classes</code>.</p>
+          <p>Organizá una nueva sesión para los grupos del club y dejala lista para inscripción.</p>
         </div>
 
         <div class="form-grid">
@@ -69,8 +69,8 @@
         </div>
 
         <div class="info-box">
-          <strong>Alcance actual</strong>
-          <p>El backend permite publicar, listar, inscribir alumnos, revisar pendientes y confirmar o rechazar. Todavía no existen vistas adicionales de planificación o asistencia.</p>
+          <strong>Publicación del día</strong>
+          <p>La agenda concentra las sesiones disponibles y las acciones habituales de seguimiento para el equipo técnico.</p>
         </div>
 
         <div class="form-actions">
@@ -84,7 +84,7 @@
     <div class="classes-panel">
       <div class="section-heading">
         <h2>Clases disponibles</h2>
-        <p>Listado autenticado respaldado por <code>GET /api/v1/classes</code>.</p>
+        <p>Consultá la agenda abierta, los cupos y el estado de cada clase del club.</p>
       </div>
 
       <div class="panel-actions panel-actions--top">
@@ -229,9 +229,9 @@
 
   @if (isPrivileged()) {
     <div class="classes-panel classes-panel--full-width">
-        <div class="section-heading">
+      <div class="section-heading">
         <h2>Inscripciones pendientes</h2>
-        <p>Área de monitoría y administración respaldada por <code>GET /api/v1/classes/pending-enrollments</code> y las acciones de confirmar o rechazar.</p>
+        <p>Espacio de monitoría y administración para revisar inscripciones y confirmar el siguiente paso.</p>
       </div>
 
       <div class="panel-actions panel-actions--top">

@@ -2,6 +2,7 @@ export interface NavigationItem {
   label: string;
   route: string;
   description: string;
+  iconKey?: string;
   exact?: boolean;
   requiresAdmin?: boolean;
 }

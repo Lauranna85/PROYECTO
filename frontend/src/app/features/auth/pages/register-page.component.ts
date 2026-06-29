@@ -5,7 +5,6 @@ import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { RegisterMemberRequest, RegistrationResponse } from '../../../core/auth/auth.models';
-import { APP_ENVIRONMENT } from '../../../core/config/app-environment.token';
 import {
   BOW_CATEGORY_OPTIONS,
   BOW_TYPE_OPTIONS,
@@ -40,7 +39,6 @@ interface RegisterForm {
 export class RegisterPageComponent {
   private readonly authService = inject(AuthService);
 
-  protected readonly apiBaseUrl = inject(APP_ENVIRONMENT).apiBaseUrl;
   protected readonly memberTypeOptions = MEMBER_TYPE_OPTIONS;
   protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
   protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;

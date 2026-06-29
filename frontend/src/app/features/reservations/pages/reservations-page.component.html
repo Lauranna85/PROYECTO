@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Reservas"
   title="Reservas de dianas"
-  description="Disponibilidad por cupo, creación de reservas por fecha y franja, y flujos de revisión/cancelación alineados con el backend actual."
+  description="Disponibilidad por turno, solicitud de reserva y seguimiento de cada jornada de tiro."
 >
   <div class="status-stack">
     @if (availabilityErrorMessage(); as message) {
@@ -25,7 +25,7 @@
     <form class="reservation-panel" [formGroup]="form" (ngSubmit)="loadAvailability()">
         <div class="section-heading">
         <h2>Buscar disponibilidad</h2>
-        <p>Elegí una fecha y una franja. Si hay cupo, el backend asigna automáticamente una diana disponible.</p>
+        <p>Elegí una fecha y una franja para encontrar una plaza disponible en la jornada.</p>
       </div>
 
       <div class="form-grid">
@@ -177,9 +177,9 @@
 
   @if (isReviewer()) {
     <div class="reservation-panel reservation-panel--full-width">
-        <div class="section-heading">
+      <div class="section-heading">
         <h2>Revisión pendiente</h2>
-        <p>Área de monitoría y administración respaldada por <code>GET /api/v1/reservations/pending</code> y las acciones de aprobar o rechazar.</p>
+        <p>Espacio de monitoría y administración para confirmar o rechazar solicitudes pendientes.</p>
       </div>
 
       <div class="panel-actions panel-actions--top">

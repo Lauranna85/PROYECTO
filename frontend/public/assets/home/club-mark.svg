@@ -1,0 +1,32 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="256" cy="256" r="228" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="206" stroke="url(#ring)" stroke-width="12" stroke-linecap="round"/>
+<circle cx="256" cy="256" r="120" fill="url(#targetGlow)" fill-opacity="0.45"/>
+<circle cx="256" cy="256" r="94" fill="#F8FAFC"/>
+<circle cx="256" cy="256" r="66" fill="#C1121F"/>
+<circle cx="256" cy="256" r="36" fill="#FBBF24"/>
+<circle cx="256" cy="256" r="12" fill="#0F172A"/>
+<path d="M147 140C112.333 176.333 95 217.667 95 264C95 310.333 111 349.667 143 382" stroke="#F8FAFC" stroke-width="20" stroke-linecap="round"/>
+<path d="M188 172C161.333 201.333 148 232.667 148 266C148 299.333 160.333 328.667 185 354" stroke="#93C5FD" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+<path d="M205 255H352" stroke="#0F172A" stroke-width="18" stroke-linecap="round"/>
+<path d="M333 255L300 228" stroke="#0F172A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M333 255L300 282" stroke="#0F172A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M336 255H416" stroke="#F8FAFC" stroke-width="10" stroke-linecap="round"/>
+<path d="M196 255C196 214.131 221.131 189 262 189" stroke="#FBBF24" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+<path d="M196 255C196 295.869 221.131 321 262 321" stroke="#FBBF24" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+<defs>
+<linearGradient id="bg" x1="72" y1="72" x2="430" y2="440" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0F172A"/>
+<stop offset="0.58" stop-color="#133B74"/>
+<stop offset="1" stop-color="#1D4ED8"/>
+</linearGradient>
+<linearGradient id="ring" x1="104" y1="88" x2="400" y2="424" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FBBF24"/>
+<stop offset="1" stop-color="#F8FAFC"/>
+</linearGradient>
+<radialGradient id="targetGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 256) rotate(90) scale(120)">
+<stop stop-color="#93C5FD"/>
+<stop offset="1" stop-color="#93C5FD" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

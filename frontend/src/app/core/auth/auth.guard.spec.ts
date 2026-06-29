@@ -72,7 +72,7 @@ describe('authGuard', () => {
     const result = TestBed.runInInjectionContext(() => guestOnlyGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
 
     expect(result).toEqual({
-      commands: ['/member/profile'],
+      commands: ['/'],
       queryParams: {}
     });
   });

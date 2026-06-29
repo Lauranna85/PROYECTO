@@ -25,7 +25,7 @@ export const guestOnlyGuard: CanActivateFn = () => {
     return true;
   }
 
-  return inject(Router).createUrlTree(['/member/profile']);
+  return inject(Router).createUrlTree(['/']);
 };
 
 export const adminGuard: CanActivateFn = (_route, state) => {

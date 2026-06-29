@@ -105,12 +105,21 @@ button:disabled {
 }
 
 .detail-card,
+.editing-note,
 .status-box,
 .roles-block {
   padding: 1rem;
   border-radius: 1rem;
   background: #f8fafc;
   border: 1px solid #dbe4f0;
+}
+
+.editing-note {
+  margin-bottom: 1rem;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e3a8a;
+  font-weight: 500;
 }
 
 .status-box {

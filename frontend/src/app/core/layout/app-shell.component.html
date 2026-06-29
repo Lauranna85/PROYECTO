@@ -1,52 +1,53 @@
 <div class="shell">
-  <aside class="sidebar">
-    <div class="brand-block">
-      <p class="eyebrow">Plataforma del Club de Tiro con Arco</p>
-      <h1>Interfaz web</h1>
-      <p class="summary">
-        Aplicación Angular preparada para autenticación, perfil, reservas, clases y campeonatos.
-      </p>
+  <header class="shell-header">
+    <div class="brand-row">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="/assets/home/club-mark.svg" alt="" />
+        </div>
+
+        <div class="brand-copy">
+          <p class="eyebrow">ADDON Sport</p>
+          <h1>Club de Tiro con Arco</h1>
+          <p class="summary">Escuela, entrenamientos y gestión deportiva · Temporada {{ currentYear }}</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        @if (isAuthenticated()) {
+          <span class="member-pill">{{ memberLabel() }}</span>
+        }
+
+        @if (isAuthenticated()) {
+          <button type="button" class="primary-action logout-button" (click)="logout()">Cerrar sesión</button>
+        } @else {
+          <a class="primary-action primary-action--subtle" routerLink="/login">Acceso de socios</a>
+        }
+      </div>
     </div>
 
-    <nav aria-label="Navegación principal" class="nav-list">
-      @for (item of navigationItems(); track item.route) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-          class="nav-item"
-        >
-          <span>{{ item.label }}</span>
-          <small>{{ item.description }}</small>
-        </a>
-      }
-    </nav>
-
     @if (isAuthenticated()) {
-      <button type="button" class="login-link logout-button" (click)="logout()">Cerrar sesión</button>
-    } @else {
-      <a class="login-link" routerLink="/login">Ir al acceso</a>
+      <nav aria-label="Navegación principal" class="nav-list">
+        @for (item of navigationItems(); track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+            class="nav-item"
+            [attr.data-icon]="item.iconKey ?? 'default'"
+          >
+            <span class="nav-item__icon" aria-hidden="true">
+              <img src="/assets/home/club-mark.svg" alt="" />
+            </span>
+
+            <span class="nav-item__label">{{ item.label }}</span>
+          </a>
+        }
+      </nav>
     }
-  </aside>
+  </header>
 
-  <div class="content-area">
-    <header class="topbar">
-      <div class="topbar-block">
-        <p class="eyebrow">API del backend</p>
-        <strong>{{ backendBaseUrl }}</strong>
-      </div>
-
-      <div class="topbar-block topbar-block--end">
-        <div>
-          <p class="eyebrow">Acceso actual</p>
-          <strong>{{ memberLabel() }}</strong>
-        </div>
-        <span class="status-chip" [class.status-chip--success]="isAuthenticated()">{{ authStatusLabel() }}</span>
-      </div>
-    </header>
-
-    <main class="page-content">
-      <router-outlet />
-    </main>
-  </div>
+  <main class="page-content">
+    <router-outlet />
+  </main>
 </div>

@@ -1,21 +1,78 @@
-<div class="dashboard-grid">
-  <app-section-card
-    eyebrow="Inicio"
-    title="Flujos de la interfaz listos"
-    description="Esta aplicación centraliza los metadatos de rutas para mantener alineadas la navegación, los accesos del panel y el registro de rutas a medida que evolucionan los flujos reales de la interfaz."
-  >
-    <ul class="bullet-list">
-      <li>Aplicación Angular con router y proveedores de HttpClient.</li>
-      <li>Metadatos centralizados de rutas, navegación y panel.</li>
-      <li>Carpetas por funcionalidad alineadas con los dominios del backend y los flujos entregados.</li>
-    </ul>
-  </app-section-card>
+<div class="home-page">
+  <section class="hero-banner">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">Club de tiro con arco</p>
+      <h1>{{ heroTitle() }}</h1>
+      <p class="hero-description">{{ heroDescription() }}</p>
 
-  <section class="scope-grid">
-    @for (card of scopeCards(); track card.route) {
-      <app-section-card [title]="card.title" [eyebrow]="card.eyebrow" [description]="card.description">
-        <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
-      </app-section-card>
-    }
+      <div class="hero-actions">
+        @for (action of heroActions(); track action.label) {
+          @if (action.route) {
+            <a [routerLink]="action.route" class="hero-action" [class.hero-action--secondary]="action.tone === 'secondary'">
+              {{ action.label }}
+            </a>
+          }
+        }
+      </div>
+
+    </div>
+
+    <div class="hero-slider" [attr.data-accent]="activeHeroSlide().accent">
+      <div class="hero-slider__media">
+        <img [src]="activeHeroSlide().imageUrl" [alt]="activeHeroSlide().imageAlt" />
+      </div>
+
+      <div class="hero-slider__content">
+        <div class="hero-slider__badge" aria-hidden="true">
+          <img src="/assets/home/club-mark.svg" alt="" />
+        </div>
+        <p class="hero-slider__eyebrow">{{ activeHeroSlide().eyebrow }}</p>
+        <strong>{{ activeHeroSlide().title }}</strong>
+        <p>{{ activeHeroSlide().description }}</p>
+
+        <div class="hero-slider__metrics">
+          @for (metric of activeHeroSlide().metrics; track metric) {
+            <span>{{ metric }}</span>
+          }
+        </div>
+
+        <div class="hero-slider__dots" aria-label="Cambiar visual principal">
+          @for (slide of heroSlides; track slide.title; let index = $index) {
+            <button
+              type="button"
+              class="hero-slider__dot"
+              [class.hero-slider__dot--active]="index === activeHeroIndex()"
+              (click)="selectHeroSlide(index)"
+            >
+              <span class="sr-only">Ver slide {{ index + 1 }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
   </section>
+
+  @if (isAuthenticated()) {
+    <section class="spotlight-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-eyebrow">Actividad del club</p>
+          <h2>Secciones principales del club</h2>
+        </div>
+        <p>Accesos directos a la actividad diaria del club.</p>
+      </div>
+
+      <div class="spotlight-grid">
+        @for (card of spotlightCards(); track card.route) {
+          <article class="spotlight-card" [attr.data-theme]="card.theme">
+            <p class="spotlight-card__eyebrow">{{ card.eyebrow }}</p>
+            <h3>{{ card.title }}</h3>
+            <p class="spotlight-card__description">{{ card.description }}</p>
+            <a [routerLink]="card.route" class="spotlight-card__action">{{ card.actionLabel }}</a>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
 </div>

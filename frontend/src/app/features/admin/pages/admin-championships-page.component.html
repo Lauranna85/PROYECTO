@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Administración"
   title="Administración de campeonatos"
-  description="Ruta administrativa dedicada para los endpoints actuales de gestión manual de campeonatos."
+  description="Espacio interno para crear campeonatos y mantener actualizados sus resultados."
 >
   <div class="status-stack">
     @if (errorMessage(); as message) {
@@ -14,15 +14,15 @@
   </div>
 
   <div class="info-box">
-    <strong>Alcance actual</strong>
-    <p>Esta área administrativa solo expone las acciones manuales soportadas por el backend: creación de campeonatos y carga o actualización de resultados. Para el detalle público y los resultados publicados, usa la <a routerLink="/championships">página general de campeonatos</a>.</p>
+    <strong>Trabajo administrativo</strong>
+    <p>Usá esta vista para preparar campeonatos y actualizar resultados. Para la lectura pública y deportiva, seguí usando la <a routerLink="/championships">página general de campeonatos</a>.</p>
   </div>
 
   <div class="page-layout">
     <div class="admin-panel">
       <div class="section-heading">
         <h2>Campeonatos disponibles</h2>
-        <p>Listado de contexto respaldado por <code>GET /api/v1/championships</code> para cargar resultados sobre el ID correcto del campeonato.</p>
+        <p>Tomá como referencia el calendario actual para elegir sobre qué campeonato querés trabajar.</p>
       </div>
 
       <div class="panel-actions panel-actions--top">
@@ -79,7 +79,7 @@
     <form class="admin-panel" [formGroup]="createChampionshipForm" (ngSubmit)="createChampionship()">
       <div class="section-heading">
         <h2>Crear campeonato</h2>
-        <p>Creación exclusiva de administración respaldada por <code>POST /api/v1/admin/championships</code>.</p>
+        <p>Completá la ficha principal del nuevo campeonato y dejalo listo para el calendario del club.</p>
       </div>
 
       <div class="form-grid">
@@ -143,7 +143,7 @@
   <form class="admin-panel admin-panel--full-width" [formGroup]="upsertResultForm" (ngSubmit)="upsertResult()">
     <div class="section-heading">
       <h2>Cargar o actualizar resultado</h2>
-      <p>Carga manual de resultados respaldada por <code>PUT /api/v1/admin/championships/&#123;championshipId&#125;/results/&#123;memberId&#125;</code>.</p>
+      <p>Registrá posiciones, puntuaciones y notas para mantener los resultados oficiales al día.</p>
     </div>
 
     <div class="form-grid">

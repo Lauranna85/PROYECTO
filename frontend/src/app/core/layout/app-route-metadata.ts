@@ -18,23 +18,30 @@ const shellRouteDefinitions: RouteMetadata[] = [
     path: '',
     navigation: {
       label: 'Inicio',
-      description: 'Vista general y acceso rápido a los flujos activos del frontend.',
+      description: 'Portada principal del club y actividad destacada.',
+      iconKey: 'home',
       exact: true
     },
     loadComponent: () => import('../../features/dashboard/pages/home-page.component').then((m) => m.HomePageComponent)
+  },
+  {
+    path: 'cursos-iniciacion',
+    loadComponent: () =>
+      import('../../features/public/pages/initiation-courses-page.component').then((m) => m.InitiationCoursesPageComponent)
   },
   {
     path: 'member/profile',
     canActivate: [authGuard],
     navigation: {
       label: 'Perfil',
-      description: 'Consulta y actualiza el perfil del miembro autenticado.'
+      description: 'Tu ficha personal, licencia y datos de miembro.',
+      iconKey: 'profile'
     },
     dashboardCard: {
       eyebrow: 'Área de miembros',
       title: 'Perfil del miembro',
-      description: 'Consulta y edición real del perfil personal alineada con `GET/PUT /members/me`.',
-      actionLabel: 'Abrir perfil'
+      description: 'Actualiza tus datos personales y consultá tu información deportiva.',
+      actionLabel: 'Ver perfil'
     },
     loadComponent: () => import('../../features/member/pages/profile-page.component').then((m) => m.ProfilePageComponent)
   },
@@ -43,13 +50,14 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [authGuard],
     navigation: {
       label: 'Reservas',
-      description: 'Consulta disponibilidad, reserva, revisa y cancela reservas.'
+      description: 'Turnos de tiro, disponibilidad y seguimiento de reservas.',
+      iconKey: 'reservations'
     },
     dashboardCard: {
       eyebrow: 'Flujo operativo',
       title: 'Reservas',
-      description: 'Disponibilidad real, solicitudes de reserva, revisión y cancelación.',
-      actionLabel: 'Abrir reservas'
+      description: 'Elegí tu turno, revisá la disponibilidad y seguí cada solicitud.',
+      actionLabel: 'Ver reservas'
     },
     loadComponent: () => import('../../features/reservations/pages/reservations-page.component').then((m) => m.ReservationsPageComponent)
   },
@@ -58,13 +66,14 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [authGuard],
     navigation: {
       label: 'Clases',
-      description: 'Consulta sesiones, inscripciones, publicaciones y acciones del personal.'
+      description: 'Sesiones del club, inscripciones y seguimiento formativo.',
+      iconKey: 'classes'
     },
     dashboardCard: {
       eyebrow: 'Flujo operativo',
       title: 'Clases',
-      description: 'Listado real de clases, inscripciones, publicación y revisión de monitoría/administración.',
-      actionLabel: 'Abrir clases'
+      description: 'Entrenamientos, publicaciones e inscripciones en un mismo espacio.',
+      actionLabel: 'Ver clases'
     },
     loadComponent: () => import('../../features/classes/pages/classes-page.component').then((m) => m.ClassesPageComponent)
   },
@@ -73,13 +82,14 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [authGuard],
     navigation: {
       label: 'Campeonatos',
-      description: 'Explora competiciones, resultados publicados y avisos de participación.'
+      description: 'Calendario competitivo, resultados y avisos del club.',
+      iconKey: 'championships'
     },
     dashboardCard: {
       eyebrow: 'Flujo operativo',
       title: 'Campeonatos',
-      description: 'Listado real de campeonatos, resultados publicados y avisos de participación para miembros.',
-      actionLabel: 'Abrir campeonatos'
+      description: 'Seguimiento de competiciones, resultados publicados y participación.',
+      actionLabel: 'Ver campeonatos'
     },
     loadComponent: () => import('../../features/championships/pages/championships-page.component').then((m) => m.ChampionshipsPageComponent)
   },
@@ -88,14 +98,15 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [adminGuard],
     navigation: {
       label: 'Administración',
-      description: 'Punto de entrada operativo para aprobaciones y flujos exclusivos de administración.',
+      description: 'Aprobaciones y gestión interna para el equipo del club.',
+      iconKey: 'admin',
       requiresAdmin: true
     },
     dashboardCard: {
       eyebrow: 'Área administrativa',
       title: 'Operaciones administrativas',
-      description: 'Entrada central para aprobaciones de miembros, colas de revisión y gestión de campeonatos.',
-      actionLabel: 'Abrir administración',
+      description: 'Centro de revisión para membresías y gestión de campeonatos.',
+      actionLabel: 'Ver administración',
       requiresAdmin: true
     },
     loadComponent: () => import('../../features/admin/pages/admin-dashboard-page.component').then((m) => m.AdminDashboardPageComponent)
@@ -119,7 +130,7 @@ const standaloneRouteDefinitions: RouteMetadata[] = [
     dashboardCard: {
       eyebrow: 'Autenticación',
       title: 'Acceso',
-      description: 'Autenticación real contra el backend con carga de tokens y control de acceso a rutas protegidas.',
+      description: 'Ingresá con tu cuenta para continuar con tu actividad en el club.',
       actionLabel: 'Abrir acceso'
     },
     loadComponent: () => import('../../features/auth/pages/login-page.component').then((m) => m.LoginPageComponent)
@@ -130,7 +141,7 @@ const standaloneRouteDefinitions: RouteMetadata[] = [
     dashboardCard: {
       eyebrow: 'Autenticación',
       title: 'Registro',
-      description: 'Registro público de miembros alineado con la validación del backend y el alta pendiente de aprobación.',
+      description: 'Completá tu solicitud de alta para incorporarte al club.',
       actionLabel: 'Abrir registro'
     },
     loadComponent: () => import('../../features/auth/pages/register-page.component').then((m) => m.RegisterPageComponent)

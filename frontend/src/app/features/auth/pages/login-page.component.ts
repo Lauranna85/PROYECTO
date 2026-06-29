@@ -3,7 +3,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
-import { APP_ENVIRONMENT } from '../../../core/config/app-environment.token';
 import { resolveErrorMessage } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
@@ -23,7 +22,6 @@ export class LoginPageComponent {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
 
-  protected readonly apiBaseUrl = inject(APP_ENVIRONMENT).apiBaseUrl;
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly form = new FormGroup<LoginForm>({
@@ -49,7 +47,7 @@ export class LoginPageComponent {
     try {
       await this.authService.login(this.form.getRawValue());
 
-      const redirectTo = this.activatedRoute.snapshot.queryParamMap.get('redirectTo') ?? '/member/profile';
+      const redirectTo = this.activatedRoute.snapshot.queryParamMap.get('redirectTo') ?? '/';
       await this.router.navigateByUrl(redirectTo);
     } catch (error) {
       this.errorMessage.set(

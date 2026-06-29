@@ -1,0 +1,48 @@
+<section class="initiation-page">
+  <p class="eyebrow">Acceso público</p>
+  <h1>Cursos de iniciación</h1>
+  <p class="lead">
+    Propuesta pensada para personas sin licencia federativa que quieren conocer el deporte, aprender la base técnica y hacer
+    su primera experiencia de tiro con acompañamiento del club.
+  </p>
+
+  <div class="info-card info-card--highlight">
+    <strong>Inscripción pública {{ currentYear }}</strong>
+    <p>
+      La consulta, el pago y la validación de DNI se gestionan en la plataforma pública de ADDON Sport.
+      Ese circuito externo forma parte del proceso real de inscripción y queda fuera de este proyecto.
+    </p>
+    <a class="action action--primary" [href]="paymentPlatformUrl" target="_blank" rel="noreferrer noopener">
+      Ir a pago y validación en ADDON Sport
+    </a>
+  </div>
+
+  <div class="info-grid">
+    <article class="info-card">
+      <strong>Qué incluye</strong>
+      <ul>
+        <li>Primer contacto con seguridad, postura y secuencia básica de tiro.</li>
+        <li>Clase de iniciación orientada a dar los primeros pasos antes de federarse.</li>
+        <li>Acceso público, sin mezclar este recorrido con el área privada de socios.</li>
+      </ul>
+    </article>
+
+    <article class="info-card">
+      <strong>Importante</strong>
+      <p>
+        Si buscás iniciar el trámite real, usá el enlace externo. Ahí se verifica la identidad por DNI y se registra el pago.
+      </p>
+
+      <p>
+        Esta página queda como referencia pública del curso y no requiere iniciar sesión para consultarse.
+      </p>
+    </article>
+  </div>
+
+  <div class="actions">
+    <a class="action action--primary" routerLink="/">Volver a la portada</a>
+    <a class="action action--secondary" [href]="paymentPlatformUrl" target="_blank" rel="noreferrer noopener">
+      Plataforma externa de inscripción
+    </a>
+  </div>
+</section>
