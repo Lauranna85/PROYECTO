@@ -98,6 +98,20 @@ textarea:focus {
   margin-top: 1rem;
 }
 
+.schedule-filter {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.schedule-filter__actions {
+  margin-top: 0;
+}
+
+.schedule-summary {
+  margin-bottom: 1rem;
+}
+
 .form-actions,
 .panel-actions {
   display: flex;
@@ -162,6 +176,12 @@ button:disabled {
   background: #ecfdf5;
   border-color: #a7f3d0;
   color: #166534;
+}
+
+.status-box--warning {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #9a3412;
 }
 
 .class-list,
@@ -239,6 +259,51 @@ button:disabled {
   border-radius: 1rem;
   background: #f8fafc;
   border: 1px dashed #cbd5e1;
+}
+
+.cancellation-box,
+.cancellation-form,
+.student-roster,
+.student-roster__groups,
+.student-roster__group {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.student-roster__group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.student-roster__group li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: 0.85rem;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+}
+
+.student-roster__empty {
+  margin: 0;
+  color: #475569;
+}
+
+.cancellation-form {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+}
+
+.cancellation-form__help {
+  margin: 0;
 }
 
 code {

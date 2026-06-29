@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -38,6 +39,7 @@ interface RegisterForm {
 })
 export class RegisterPageComponent {
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly memberTypeOptions = MEMBER_TYPE_OPTIONS;
   protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
@@ -47,6 +49,7 @@ export class RegisterPageComponent {
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly registrationResult = signal<RegistrationResponse | null>(null);
+  protected readonly shouldShowCompetitionCategory = signal(false);
   protected readonly today = toIsoDate(new Date());
   protected readonly form = new FormGroup<RegisterForm>({
     firstName: new FormControl('', {
@@ -100,6 +103,15 @@ export class RegisterPageComponent {
     })
   });
 
+  constructor() {
+    const memberTypeControl = this.form.controls.memberType;
+
+    this.syncCompetitionCategoryField(memberTypeControl.value);
+    memberTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.syncCompetitionCategoryField(value);
+    });
+  }
+
   protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -137,6 +149,16 @@ export class RegisterPageComponent {
       bowCategory: rawValue.bowCategory || null,
       competitionCategory: rawValue.competitionCategory || null
     };
+  }
+
+  private syncCompetitionCategoryField(memberType: string): void {
+    const shouldShowCompetitionCategory = memberType === 'STUDENT';
+
+    this.shouldShowCompetitionCategory.set(shouldShowCompetitionCategory);
+
+    if (!shouldShowCompetitionCategory && this.form.controls.competitionCategory.value) {
+      this.form.controls.competitionCategory.reset('', { emitEvent: false });
+    }
   }
 
   private resolveRegistrationErrorMessage(error: unknown): string {

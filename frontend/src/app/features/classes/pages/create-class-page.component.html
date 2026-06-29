@@ -1,0 +1,102 @@
+<app-section-card
+  eyebrow="Clases"
+  title="Publicar clase"
+  description="Espacio dedicado para crear nuevas clases sin mezclar la publicación con la revisión diaria de agenda e inscripciones."
+>
+  <div class="status-stack">
+    @if (errorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (successMessage(); as message) {
+      <div class="status-box status-box--success" aria-live="polite">{{ message }}</div>
+    }
+  </div>
+
+  <div class="page-layout">
+    <form class="classes-panel" [formGroup]="createForm" (ngSubmit)="createClassSession()">
+      <div class="section-heading">
+        <h2>Configurar nueva clase</h2>
+        <p>Publicá una sesión nueva para que el alumnado la vea en agenda y pueda inscribirse.</p>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Fecha de la clase
+          <input type="date" [min]="today" formControlName="classDate" />
+        </label>
+
+        <label>
+          Franja horaria
+          <select formControlName="timeSlot">
+            @for (slot of timeSlotOptions; track slot) {
+              <option [value]="slot">{{ formatEnum(slot) }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Tipo de arco
+          <select formControlName="bowType">
+            @for (bowType of bowTypeOptions; track bowType) {
+              <option [value]="bowType">{{ formatEnum(bowType) }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Categoría de arco
+          <select formControlName="bowCategory">
+            @for (bowCategory of bowCategoryOptions; track bowCategory) {
+              <option [value]="bowCategory">{{ formatEnum(bowCategory) }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="notes-field">
+          Notas
+          <textarea rows="4" maxlength="1000" formControlName="notes" placeholder="Notas opcionales de la clase"></textarea>
+        </label>
+      </div>
+
+      <div class="info-box">
+        <strong>Publicación enfocada</strong>
+        <p>Esta vista separa la creación de clases del seguimiento diario para que monitoría y administración trabajen con menos ruido.</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Publicando clase...' : 'Publicar clase' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  @if (latestCreatedClass(); as createdClass) {
+    <div class="classes-panel classes-panel--full-width">
+      <div class="section-heading">
+        <h2>Última clase publicada</h2>
+        <p>Resumen de la publicación más reciente realizada correctamente desde esta pantalla.</p>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-card">
+          <span class="summary-label">Fecha</span>
+          <strong>{{ formatDate(createdClass.classDate) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Franja</span>
+          <strong>{{ formatEnum(createdClass.timeSlot) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Tipo de arco</span>
+          <strong>{{ formatEnum(createdClass.bowType) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Estado</span>
+          <strong>{{ formatEnum(createdClass.status) }}</strong>
+        </div>
+      </div>
+    </div>
+  }
+</app-section-card>

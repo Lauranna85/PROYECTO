@@ -3,6 +3,7 @@ package com.club.archery.classschedule.application;
 import com.club.archery.classschedule.api.dto.ClassSessionSummaryResponse;
 import com.club.archery.classschedule.api.dto.ClassEnrollmentReviewResponse;
 import com.club.archery.classschedule.api.dto.ClassEnrollmentResponse;
+import com.club.archery.classschedule.api.dto.CancelClassSessionRequest;
 import com.club.archery.classschedule.api.dto.CreateClassSessionRequest;
 import java.util.List;
 
@@ -19,4 +20,6 @@ public interface ClassScheduleService {
     ClassEnrollmentResponse confirmEnrollment(Long classSessionId, Long enrollmentId, Long actorMemberId, List<String> authorities);
 
     ClassEnrollmentResponse rejectEnrollment(Long classSessionId, Long enrollmentId, Long actorMemberId, List<String> authorities);
+
+    ClassSessionSummaryResponse cancelSession(Long classSessionId, Long actorMemberId, List<String> authorities, CancelClassSessionRequest request);
 }

@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Clases"
   title="Agenda de clases"
-  description="Entrenamientos del club, publicaciones, inscripciones y seguimiento del trabajo de monitoría."
+  description="Consulta diaria de entrenamientos, agenda por fecha, inscripciones y seguimiento del alumnado confirmado."
 >
   <div class="status-stack">
     @if (classesErrorMessage(); as message) {
@@ -22,75 +22,26 @@
   </div>
 
   <div class="page-layout">
-    @if (isPrivileged()) {
-      <form class="classes-panel" [formGroup]="createForm" (ngSubmit)="createClassSession()">
-        <div class="section-heading">
-          <h2>Publicar clase</h2>
-          <p>Organizá una nueva sesión para los grupos del club y dejala lista para inscripción.</p>
-        </div>
-
-        <div class="form-grid">
-          <label>
-            Fecha de la clase
-            <input type="date" [min]="today" formControlName="classDate" />
-          </label>
-
-          <label>
-            Franja horaria
-            <select formControlName="timeSlot">
-              @for (slot of timeSlotOptions; track slot) {
-                <option [value]="slot">{{ formatEnum(slot) }}</option>
-              }
-            </select>
-          </label>
-
-          <label>
-            Tipo de arco
-            <select formControlName="bowType">
-              @for (bowType of bowTypeOptions; track bowType) {
-                <option [value]="bowType">{{ formatEnum(bowType) }}</option>
-              }
-            </select>
-          </label>
-
-          <label>
-            Categoría de arco
-            <select formControlName="bowCategory">
-              @for (bowCategory of bowCategoryOptions; track bowCategory) {
-                <option [value]="bowCategory">{{ formatEnum(bowCategory) }}</option>
-              }
-            </select>
-          </label>
-
-          <label class="notes-field">
-            Notas
-            <textarea rows="4" maxlength="1000" formControlName="notes" placeholder="Notas opcionales de la clase"></textarea>
-          </label>
-        </div>
-
-        <div class="info-box">
-          <strong>Publicación del día</strong>
-          <p>La agenda concentra las sesiones disponibles y las acciones habituales de seguimiento para el equipo técnico.</p>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" [disabled]="isCreateSubmitting()">
-            {{ isCreateSubmitting() ? 'Publicando clase...' : 'Publicar clase' }}
-          </button>
-        </div>
-      </form>
-    }
-
     <div class="classes-panel">
       <div class="section-heading">
-        <h2>Clases disponibles</h2>
-        <p>Consultá la agenda abierta, los cupos y el estado de cada clase del club.</p>
+        <h2>{{ scheduleHeading() }}</h2>
+        <p>{{ scheduleDescription() }}</p>
       </div>
 
-      <div class="panel-actions panel-actions--top">
-        <button type="button" class="secondary-button" [disabled]="isClassesLoading()" (click)="loadClasses()">
-          {{ isClassesLoading() ? 'Actualizando clases...' : 'Actualizar clases' }}
-        </button>
+      <div class="schedule-filter">
+        <label>
+          Fecha de consulta
+          <input type="date" [value]="selectedScheduleDate()" (input)="updateSelectedScheduleDate($any($event.target).value)" />
+        </label>
+
+        <div class="panel-actions schedule-filter__actions">
+          <button type="button" class="secondary-button" [disabled]="selectedScheduleDate() === today" (click)="resetSelectedScheduleDate()">
+            Volver a hoy
+          </button>
+          <button type="button" class="secondary-button" [disabled]="isClassesLoading()" (click)="loadClasses()">
+            {{ isClassesLoading() ? 'Actualizando clases...' : 'Actualizar clases' }}
+          </button>
+        </div>
       </div>
 
       @if (isClassesLoading()) {
@@ -99,9 +50,18 @@
         <div class="empty-state">
           <p>No hay clases disponibles en este momento.</p>
         </div>
+      } @else if (visibleClasses().length === 0) {
+        <div class="empty-state">
+          <p>{{ emptyScheduleMessage() }}</p>
+        </div>
       } @else {
+        <div class="info-box schedule-summary">
+          <strong>{{ selectedScheduleDateLabel() }}</strong>
+          <p>{{ selectedDaySummaryMessage() }}</p>
+        </div>
+
         <div class="class-list">
-          @for (classSession of classes(); track classSession.id) {
+          @for (classSession of visibleClasses(); track classSession.id) {
             <article class="class-card">
               <div class="class-card__header">
                 <div>
@@ -148,10 +108,63 @@
                 </div>
               </div>
 
+              @if (isPrivileged()) {
+                <div class="detail-card detail-card--full-width student-roster">
+                  <div class="student-roster__header">
+                    <div>
+                      <span class="summary-label">Alumnado de la clase</span>
+                      <strong>Seguimiento de inscripciones</strong>
+                    </div>
+                  </div>
+
+                  @if (hasStudentRoster(classSession)) {
+                    <div class="student-roster__groups">
+                      @if (studentEnrollmentsByStatus(classSession, 'CONFIRMED').length > 0) {
+                        <div class="student-roster__group">
+                          <span class="summary-label">Confirmadas</span>
+                          <ul>
+                            @for (enrollment of studentEnrollmentsByStatus(classSession, 'CONFIRMED'); track enrollment.enrollmentId) {
+                              <li>
+                                <span>{{ enrollment.studentName }}</span>
+                                <span class="status-pill status-pill--success">{{ formatEnum(enrollment.status) }}</span>
+                              </li>
+                            }
+                          </ul>
+                        </div>
+                      }
+
+                      @if (studentEnrollmentsByStatus(classSession, 'REQUESTED').length > 0) {
+                        <div class="student-roster__group">
+                          <span class="summary-label">Pendientes de confirmar</span>
+                          <ul>
+                            @for (enrollment of studentEnrollmentsByStatus(classSession, 'REQUESTED'); track enrollment.enrollmentId) {
+                              <li>
+                                <span>{{ enrollment.studentName }}</span>
+                                <span class="status-pill status-pill--muted">{{ formatEnum(enrollment.status) }}</span>
+                              </li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <p class="student-roster__empty">Todavía no hay alumnos inscritos en esta clase.</p>
+                  }
+                </div>
+              }
+
+              @if (showsCancellationNotice(classSession)) {
+                <div class="status-box status-box--warning cancellation-box">
+                  <strong>Clase cancelada</strong>
+                  <p>Motivo: {{ classSession.cancellationReason }}</p>
+                  <p>Registrada el {{ cancellationDateLabel(classSession) }}.</p>
+                </div>
+              }
+
               @if (isStudent()) {
                 <div class="enrollment-box">
                   <span class="summary-label">Mi inscripción</span>
-                  <strong>{{ enrollmentLabel(classSession.currentUserEnrollmentStatus) }}</strong>
+                  <strong>{{ studentEnrollmentSummary(classSession) }}</strong>
                 </div>
 
                 <div class="panel-actions">
@@ -163,6 +176,41 @@
                     {{ isBusy('enroll', classSession.id) ? 'Enviando inscripción...' : 'Inscribirme a la clase' }}
                   </button>
                 </div>
+              } @else if (canCancel(classSession) || cancellationTargetClassId() === classSession.id) {
+                <div class="panel-actions">
+                  @if (cancellationTargetClassId() !== classSession.id) {
+                    <button type="button" class="danger-button" (click)="openCancellationForm(classSession)">
+                      Cancelar clase
+                    </button>
+                  }
+                </div>
+
+                @if (cancellationTargetClassId() === classSession.id) {
+                  <div class="cancellation-form">
+                    <label>
+                      Motivo de cancelación
+                      <textarea
+                        rows="4"
+                        maxlength="1000"
+                        [formControl]="cancelReasonControl"
+                        placeholder="Explica brevemente por qué se cancela la clase"
+                      ></textarea>
+                    </label>
+
+                    <p class="summary-label cancellation-form__help">
+                      La cancelación se reflejará al momento en la web para las plazas confirmadas. El aviso por correo quedará disponible cuando se active la integración.
+                    </p>
+
+                    <div class="panel-actions">
+                      <button type="button" class="danger-button" [disabled]="isCancelSubmitting()" (click)="cancelClassSession(classSession)">
+                        {{ isCancelSubmitting() ? 'Cancelando clase...' : 'Confirmar cancelación' }}
+                      </button>
+                      <button type="button" class="secondary-button" [disabled]="isCancelSubmitting()" (click)="closeCancellationForm()">
+                        Mantener publicada
+                      </button>
+                    </div>
+                  </div>
+                }
               }
             </article>
           }
@@ -171,37 +219,9 @@
     </div>
   </div>
 
-  @if (latestCreatedClass(); as createdClass) {
-    <div class="classes-panel classes-panel--full-width">
-        <div class="section-heading">
-        <h2>Última clase publicada</h2>
-        <p>Resumen de la acción de publicación más reciente realizada correctamente en esta sesión.</p>
-      </div>
-
-      <div class="summary-strip">
-        <div class="summary-card">
-          <span class="summary-label">Fecha</span>
-          <strong>{{ formatDate(createdClass.classDate) }}</strong>
-        </div>
-        <div class="summary-card">
-          <span class="summary-label">Franja</span>
-          <strong>{{ formatEnum(createdClass.timeSlot) }}</strong>
-        </div>
-        <div class="summary-card">
-          <span class="summary-label">Tipo de arco</span>
-          <strong>{{ formatEnum(createdClass.bowType) }}</strong>
-        </div>
-        <div class="summary-card">
-          <span class="summary-label">Estado</span>
-          <strong>{{ formatEnum(createdClass.status) }}</strong>
-        </div>
-      </div>
-    </div>
-  }
-
   @if (latestEnrollmentAction(); as enrollment) {
     <div class="classes-panel classes-panel--full-width">
-        <div class="section-heading">
+      <div class="section-heading">
         <h2>Última acción de inscripción</h2>
         <p>Refleja la acción de inscripción o revisión más reciente realizada en esta sesión.</p>
       </div>
@@ -222,6 +242,34 @@
         <div class="summary-card">
           <span class="summary-label">Revisada el</span>
           <strong>{{ formatDateTime(enrollment.reviewedAt) }}</strong>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (latestCancelledClass(); as cancelledClass) {
+    <div class="classes-panel classes-panel--full-width">
+      <div class="section-heading">
+        <h2>Última clase cancelada</h2>
+        <p>Resumen de la última cancelación gestionada correctamente en esta sesión.</p>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-card">
+          <span class="summary-label">Clase</span>
+          <strong>#{{ cancelledClass.id }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Fecha</span>
+          <strong>{{ formatDate(cancelledClass.classDate) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Franja</span>
+          <strong>{{ formatEnum(cancelledClass.timeSlot) }}</strong>
+        </div>
+        <div class="summary-card detail-card--full-width">
+          <span class="summary-label">Motivo</span>
+          <strong>{{ cancelledClass.cancellationReason }}</strong>
         </div>
       </div>
     </div>

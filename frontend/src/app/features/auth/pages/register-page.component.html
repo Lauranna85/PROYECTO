@@ -2,7 +2,7 @@
   <app-section-card
     eyebrow="Autenticación"
     title="Registro de miembros"
-    description="Completá tu solicitud para sumarte al club. Cuando esté validada, vas a poder ingresar con tu cuenta y seguir tu actividad."
+    description="Completa tu solicitud para unirte al club. Cuando esté validada, podrás acceder con tu cuenta y seguir tu actividad."
   >
     @if (registrationResult(); as result) {
       <div class="status-box status-box--success" aria-live="polite">
@@ -13,7 +13,7 @@
           <li><strong>Estado de la cuenta:</strong> {{ formatEnum(result.accountStatus) }}</li>
           <li><strong>Tipo de miembro:</strong> {{ formatEnum(result.memberType) }}</li>
         </ul>
-        <p>El equipo del club revisará tu solicitud antes de habilitar el acceso.</p>
+          <p>El equipo del club revisará tu solicitud antes de habilitar el acceso.</p>
       </div>
     } @else {
       <form class="register-form" [formGroup]="form" (ngSubmit)="submit()">
@@ -126,15 +126,17 @@
             </select>
           </label>
 
-          <label>
-            Categoría de competición
-            <select formControlName="competitionCategory">
-              <option value="">No informada</option>
-              @for (option of competitionCategoryOptions; track option) {
-                <option [value]="option">{{ formatEnum(option) }}</option>
-              }
-            </select>
-          </label>
+          @if (shouldShowCompetitionCategory()) {
+            <label>
+              Categoría de competición
+              <select formControlName="competitionCategory">
+                <option value="">No informada</option>
+                @for (option of competitionCategoryOptions; track option) {
+                  <option [value]="option">{{ formatEnum(option) }}</option>
+                }
+              </select>
+            </label>
+          }
         </div>
 
         @if (errorMessage(); as message) {

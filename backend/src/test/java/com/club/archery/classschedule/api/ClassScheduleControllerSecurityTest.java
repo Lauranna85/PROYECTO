@@ -97,11 +97,14 @@ class ClassScheduleControllerSecurityTest {
                 7L,
                 "Monitor Member",
                 "Intro class",
+                null,
+                null,
                 0,
                 0,
                 0,
                 null,
-                null
+                null,
+                List.of()
         ));
 
         mockMvc.perform(post("/api/v1/classes")
@@ -181,6 +184,60 @@ class ClassScheduleControllerSecurityTest {
         mockMvc.perform(post("/api/v1/classes/5/enrollments/9/confirm")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void cancelSessionShouldRejectStudents() throws Exception {
+        authenticate("student-token", principalWithRoles("ROLE_STUDENT"));
+
+        mockMvc.perform(post("/api/v1/classes/5/cancel")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer student-token")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "reason": "Motivo"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void cancelSessionShouldAllowMonitors() throws Exception {
+        LocalDate futureDate = LocalDate.now().plusDays(2);
+
+        authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
+        when(classScheduleService.cancelSession(eq(7L), eq(7L), any(), any())).thenReturn(new ClassSessionSummaryResponse(
+                7L,
+                futureDate,
+                "AFTERNOON",
+                "RECURVE",
+                "OLYMPIC",
+                "CANCELLED",
+                7L,
+                "Monitor Member",
+                "Intro class",
+                "Motivo",
+                LocalDateTime.of(2026, 7, 1, 12, 0),
+                1,
+                1,
+                0,
+                null,
+                null,
+                List.of()
+        ));
+
+        mockMvc.perform(post("/api/v1/classes/7/cancel")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer monitor-token")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "reason": "Motivo"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
+
+        verify(classScheduleService).cancelSession(eq(7L), eq(7L), any(), any());
     }
 
     private void authenticate(String token, AuthenticatedMemberPrincipal principal) {

@@ -107,6 +107,54 @@ describe('RegisterPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain("A member with email 'alice@example.com' already exists.");
   });
 
+  it('hides and clears competition category for monitor registrations', async () => {
+    register.mockResolvedValue({
+      memberId: 77,
+      email: 'monitor@example.com',
+      accountStatus: 'PENDING_APPROVAL',
+      memberType: 'MONITOR',
+      roles: ['ROLE_MONITOR'],
+      message: 'Registration request submitted successfully.'
+    });
+
+    await configureTestingModule();
+
+    const fixture = TestBed.createComponent(RegisterPageComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance['form'].patchValue({
+      firstName: 'Morgan',
+      lastName: 'Coach',
+      email: 'monitor@example.com',
+      password: 'PlainPassword1!',
+      phone: '600123123',
+      birthDate: '1990-01-01',
+      dni: '12345678A',
+      licenseNumber: 'LIC-10',
+      licenseExpiryDate: '2030-06-01',
+      memberType: 'STUDENT',
+      competitionCategory: 'U21'
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Categoría de competición');
+
+    fixture.componentInstance['form'].patchValue({ memberType: 'MONITOR' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['form'].controls.competitionCategory.value).toBe('');
+    expect(fixture.nativeElement.textContent).not.toContain('Categoría de competición');
+
+    await fixture.componentInstance['submit']();
+
+    expect(register).toHaveBeenCalledWith(
+      expect.objectContaining({
+        memberType: 'MONITOR',
+        competitionCategory: null
+      })
+    );
+  });
+
   async function configureTestingModule(): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [RegisterPageComponent],

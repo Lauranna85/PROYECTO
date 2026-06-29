@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ClassApiService } from './class-api.service';
 import {
+  CancelClassSessionRequest,
   ClassEnrollmentResponse,
   ClassSessionSummary,
   CreateClassSessionRequest,
@@ -19,6 +20,10 @@ export class ClassService {
 
   createClassSession(request: CreateClassSessionRequest): Promise<ClassSessionSummary> {
     return firstValueFrom(this.classApi.createClassSession(request));
+  }
+
+  cancelClassSession(classId: number, request: CancelClassSessionRequest): Promise<ClassSessionSummary> {
+    return firstValueFrom(this.classApi.cancelClassSession(classId, request));
   }
 
   enrollInClass(classId: number): Promise<ClassEnrollmentResponse> {

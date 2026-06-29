@@ -7,6 +7,7 @@ import com.club.archery.classschedule.application.ClassEnrollmentStateException;
 import com.club.archery.classschedule.application.ClassScheduleAccessDeniedException;
 import com.club.archery.classschedule.application.ClassScheduleConflictException;
 import com.club.archery.classschedule.application.ClassSessionNotFoundException;
+import com.club.archery.classschedule.application.ClassSessionStateException;
 import com.club.archery.member.application.DuplicateMemberDniException;
 import com.club.archery.member.application.DuplicateMemberEmailException;
 import com.club.archery.member.application.DuplicateMemberRegistrationException;
@@ -117,7 +118,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.FORBIDDEN, "CLASS_FORBIDDEN", exception.getMessage(), request);
     }
 
-    @ExceptionHandler({ClassScheduleConflictException.class, ClassEnrollmentStateException.class})
+    @ExceptionHandler({ClassScheduleConflictException.class, ClassEnrollmentStateException.class, ClassSessionStateException.class})
     public ResponseEntity<ApiErrorResponse> handleClassConflict(
             RuntimeException exception,
             HttpServletRequest request

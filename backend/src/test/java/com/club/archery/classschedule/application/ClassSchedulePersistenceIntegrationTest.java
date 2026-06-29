@@ -2,8 +2,14 @@ package com.club.archery.classschedule.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
+import com.club.archery.classschedule.api.dto.CancelClassSessionRequest;
 import com.club.archery.classschedule.api.dto.CreateClassSessionRequest;
+import com.club.archery.classschedule.notification.ClassCancellationEmailCommand;
+import com.club.archery.classschedule.notification.ClassCancellationEmailSender;
 import com.club.archery.classschedule.domain.ClassEnrollmentStatus;
 import com.club.archery.classschedule.domain.TimeSlot;
 import com.club.archery.classschedule.infrastructure.ClassEnrollmentRepository;
@@ -20,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -39,6 +46,9 @@ class ClassSchedulePersistenceIntegrationTest {
 
     @Autowired
     private MemberRepository memberRepository;
+
+    @MockBean
+    private ClassCancellationEmailSender classCancellationEmailSender;
 
     @BeforeEach
     void setUp() {
@@ -102,6 +112,85 @@ class ClassSchedulePersistenceIntegrationTest {
         assertThat(confirmed.status()).isEqualTo(ClassEnrollmentStatus.CONFIRMED.name());
         assertThat(rejected.status()).isEqualTo(ClassEnrollmentStatus.REJECTED.name());
         assertThat(classScheduleService.listPendingEnrollments(monitor.getId(), List.of("ROLE_MONITOR"))).isEmpty();
+    }
+
+    @Test
+    void cancelSessionShouldNotifyConfirmedStudentsAndHidePendingOnStudentListing() {
+        Member monitor = saveMember("monitor-cancel@example.com", "8401", MemberType.MONITOR);
+        Member confirmedStudent = saveMember("confirmed@example.com", "8402", MemberType.STUDENT);
+        Member pendingStudent = saveMember("pending@example.com", "8403", MemberType.STUDENT);
+        Long classId = classScheduleService.createSession(monitor.getId(), List.of("ROLE_MONITOR"), request(LocalDate.of(2026, 7, 4), TimeSlot.MORNING)).id();
+
+        Long confirmedEnrollmentId = classScheduleService.enroll(classId, confirmedStudent.getId(), List.of("ROLE_STUDENT")).enrollmentId();
+        classScheduleService.confirmEnrollment(classId, confirmedEnrollmentId, monitor.getId(), List.of("ROLE_MONITOR"));
+        classScheduleService.enroll(classId, pendingStudent.getId(), List.of("ROLE_STUDENT"));
+
+        var cancelledSession = classScheduleService.cancelSession(
+                classId,
+                monitor.getId(),
+                List.of("ROLE_MONITOR"),
+                new CancelClassSessionRequest("Lluvia intensa")
+        );
+
+        assertThat(cancelledSession.status()).isEqualTo("CANCELLED");
+        assertThat(cancelledSession.cancellationReason()).isEqualTo("Lluvia intensa");
+
+        var confirmedStudentSessions = classScheduleService.listSessions(confirmedStudent.getId(), List.of("ROLE_STUDENT"));
+        assertThat(confirmedStudentSessions).hasSize(1);
+        assertThat(confirmedStudentSessions.getFirst().status()).isEqualTo("CANCELLED");
+        assertThat(confirmedStudentSessions.getFirst().currentUserEnrollmentStatus()).isEqualTo(ClassEnrollmentStatus.CONFIRMED.name());
+        assertThat(confirmedStudentSessions.getFirst().cancellationReason()).isEqualTo("Lluvia intensa");
+
+        assertThat(classScheduleService.listSessions(pendingStudent.getId(), List.of("ROLE_STUDENT"))).isEmpty();
+        assertThat(classScheduleService.listPendingEnrollments(monitor.getId(), List.of("ROLE_MONITOR"))).isEmpty();
+
+        verify(classCancellationEmailSender).sendCancellationNotice(any(ClassCancellationEmailCommand.class));
+    }
+
+    @Test
+    void cancelSessionShouldRejectOtherMonitorAndNotSendEmail() {
+        Member ownerMonitor = saveMember("monitor-owner@example.com", "8501", MemberType.MONITOR);
+        Member otherMonitor = saveMember("monitor-other@example.com", "8502", MemberType.MONITOR);
+        Long classId = classScheduleService.createSession(ownerMonitor.getId(), List.of("ROLE_MONITOR"), request(LocalDate.of(2026, 7, 5), TimeSlot.AFTERNOON)).id();
+
+        assertThatThrownBy(() -> classScheduleService.cancelSession(
+                classId,
+                otherMonitor.getId(),
+                List.of("ROLE_MONITOR"),
+                new CancelClassSessionRequest("No puedo asistir")
+        )).isInstanceOf(ClassScheduleAccessDeniedException.class);
+
+        verifyNoInteractions(classCancellationEmailSender);
+    }
+
+    @Test
+    void listSessionsShouldExposeStudentNamesOnlyToPrivilegedRoles() {
+        Member monitor = saveMember("monitor-roster@example.com", "8601", MemberType.MONITOR);
+        Member confirmedStudent = saveMember("confirmed-roster@example.com", "8602", MemberType.STUDENT);
+        confirmedStudent.setFirstName("Carla");
+        confirmedStudent.setLastName("Confirmada");
+        confirmedStudent = memberRepository.saveAndFlush(confirmedStudent);
+        Member pendingStudent = saveMember("pending-roster@example.com", "8603", MemberType.STUDENT);
+        pendingStudent.setFirstName("Pablo");
+        pendingStudent.setLastName("Pendiente");
+        pendingStudent = memberRepository.saveAndFlush(pendingStudent);
+
+        Long classId = classScheduleService.createSession(monitor.getId(), List.of("ROLE_MONITOR"), request(LocalDate.of(2026, 7, 6), TimeSlot.MORNING)).id();
+        Long confirmedEnrollmentId = classScheduleService.enroll(classId, confirmedStudent.getId(), List.of("ROLE_STUDENT")).enrollmentId();
+        classScheduleService.confirmEnrollment(classId, confirmedEnrollmentId, monitor.getId(), List.of("ROLE_MONITOR"));
+        classScheduleService.enroll(classId, pendingStudent.getId(), List.of("ROLE_STUDENT"));
+
+        var monitorSessions = classScheduleService.listSessions(monitor.getId(), List.of("ROLE_MONITOR"));
+
+        assertThat(monitorSessions).hasSize(1);
+        assertThat(monitorSessions.getFirst().studentEnrollments())
+                .extracting(enrollment -> enrollment.studentName() + ":" + enrollment.status())
+                .containsExactly("Carla Confirmada:CONFIRMED", "Pablo Pendiente:REQUESTED");
+
+        var studentSessions = classScheduleService.listSessions(confirmedStudent.getId(), List.of("ROLE_STUDENT"));
+
+        assertThat(studentSessions).hasSize(1);
+        assertThat(studentSessions.getFirst().studentEnrollments()).isEmpty();
     }
 
     private CreateClassSessionRequest request(LocalDate date, TimeSlot timeSlot) {

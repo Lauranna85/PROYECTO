@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
 import {
+  CancelClassSessionRequest,
   ClassEnrollmentResponse,
   ClassSessionSummary,
   CreateClassSessionRequest,
@@ -21,6 +22,10 @@ export class ClassApiService {
 
   createClassSession(request: CreateClassSessionRequest): Observable<ClassSessionSummary> {
     return this.httpClient.post<ClassSessionSummary>(`${this.environment.apiBaseUrl}/classes`, request);
+  }
+
+  cancelClassSession(classId: number, request: CancelClassSessionRequest): Observable<ClassSessionSummary> {
+    return this.httpClient.post<ClassSessionSummary>(`${this.environment.apiBaseUrl}/classes/${classId}/cancel`, request);
   }
 
   enrollInClass(classId: number): Observable<ClassEnrollmentResponse> {

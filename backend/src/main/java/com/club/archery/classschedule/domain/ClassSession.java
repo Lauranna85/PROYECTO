@@ -48,6 +48,15 @@ public class ClassSession extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
+    @Column(name = "cancellation_reason", columnDefinition = "TEXT")
+    private String cancellationReason;
+
+    @Column(name = "cancelled_at")
+    private java.time.LocalDateTime cancelledAt;
+
+    @Column(name = "cancelled_by_member_id")
+    private Long cancelledByMemberId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     private ClassSessionStatus status;

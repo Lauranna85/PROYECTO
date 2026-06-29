@@ -1,6 +1,6 @@
 import { Route, Routes } from '@angular/router';
 
-import { adminGuard, authGuard, guestOnlyGuard } from '../auth/auth.guard';
+import { adminGuard, authGuard, guestOnlyGuard, monitorOrAdminGuard } from '../auth/auth.guard';
 import { DashboardCard, NavigationItem } from './navigation.model';
 
 type ComponentLoader = NonNullable<Route['loadComponent']>;
@@ -9,6 +9,7 @@ interface RouteMetadata {
   path: string;
   loadComponent: ComponentLoader;
   canActivate?: Route['canActivate'];
+  children?: Routes;
   navigation?: Omit<NavigationItem, 'route'>;
   dashboardCard?: Omit<DashboardCard, 'route'>;
 }
@@ -75,7 +76,18 @@ const shellRouteDefinitions: RouteMetadata[] = [
       description: 'Entrenamientos, publicaciones e inscripciones en un mismo espacio.',
       actionLabel: 'Ver clases'
     },
-    loadComponent: () => import('../../features/classes/pages/classes-page.component').then((m) => m.ClassesPageComponent)
+    loadComponent: () => import('../../features/classes/pages/classes-area-page.component').then((m) => m.ClassesAreaPageComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('../../features/classes/pages/classes-page.component').then((m) => m.ClassesPageComponent)
+      },
+      {
+        path: 'create',
+        canActivate: [monitorOrAdminGuard],
+        loadComponent: () => import('../../features/classes/pages/create-class-page.component').then((m) => m.CreateClassPageComponent)
+      }
+    ]
   },
   {
     path: 'championships',
@@ -156,7 +168,8 @@ function toRoute(definition: RouteMetadata): Route {
   return {
     path: definition.path,
     canActivate: definition.canActivate,
-    loadComponent: definition.loadComponent
+    loadComponent: definition.loadComponent,
+    children: definition.children
   };
 }
 

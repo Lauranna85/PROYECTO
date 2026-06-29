@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/classes/pending-enrollments").hasAnyRole("MONITOR", "ADMIN")
                         .requestMatchers("/api/v1/classes/*/enrollments/*/confirm", "/api/v1/classes/*/enrollments/*/reject")
                         .hasAnyRole("MONITOR", "ADMIN")
+                        .requestMatchers("/api/v1/classes/*/cancel").hasAnyRole("MONITOR", "ADMIN")
                         .requestMatchers("/api/v1/classes/*/enrollments").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/classes").hasAnyRole("MONITOR", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/classes").authenticated()

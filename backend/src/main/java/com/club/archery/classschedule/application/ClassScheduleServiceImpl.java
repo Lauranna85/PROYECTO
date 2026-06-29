@@ -2,7 +2,9 @@ package com.club.archery.classschedule.application;
 
 import com.club.archery.classschedule.api.dto.ClassEnrollmentResponse;
 import com.club.archery.classschedule.api.dto.ClassEnrollmentReviewResponse;
+import com.club.archery.classschedule.api.dto.CancelClassSessionRequest;
 import com.club.archery.classschedule.api.dto.ClassSessionSummaryResponse;
+import com.club.archery.classschedule.api.dto.ClassSessionStudentEnrollmentResponse;
 import com.club.archery.classschedule.api.dto.CreateClassSessionRequest;
 import com.club.archery.classschedule.domain.ClassEnrollment;
 import com.club.archery.classschedule.domain.ClassEnrollmentStatus;
@@ -11,16 +13,21 @@ import com.club.archery.classschedule.domain.ClassSessionStatus;
 import com.club.archery.classschedule.domain.TimeSlot;
 import com.club.archery.classschedule.infrastructure.ClassEnrollmentRepository;
 import com.club.archery.classschedule.infrastructure.ClassSessionRepository;
+import com.club.archery.classschedule.notification.ClassCancellationEmailCommand;
+import com.club.archery.classschedule.notification.ClassCancellationEmailSender;
 import com.club.archery.common.application.UserVisibleEnumFormatter;
 import com.club.archery.member.domain.Member;
 import com.club.archery.member.infrastructure.MemberRepository;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,19 +36,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class ClassScheduleServiceImpl implements ClassScheduleService {
 
     private static final Set<String> PRIVILEGED_AUTHORITIES = Set.of("ROLE_ADMIN", "ROLE_MONITOR");
+    private static final Logger LOGGER = LoggerFactory.getLogger(ClassScheduleServiceImpl.class);
 
     private final ClassSessionRepository classSessionRepository;
     private final ClassEnrollmentRepository classEnrollmentRepository;
     private final MemberRepository memberRepository;
+    private final ClassCancellationEmailSender classCancellationEmailSender;
 
     public ClassScheduleServiceImpl(
             ClassSessionRepository classSessionRepository,
             ClassEnrollmentRepository classEnrollmentRepository,
-            MemberRepository memberRepository
+            MemberRepository memberRepository,
+            ClassCancellationEmailSender classCancellationEmailSender
     ) {
         this.classSessionRepository = classSessionRepository;
         this.classEnrollmentRepository = classEnrollmentRepository;
         this.memberRepository = memberRepository;
+        this.classCancellationEmailSender = classCancellationEmailSender;
     }
 
     @Override
@@ -60,18 +71,33 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
                 .stream()
                 .collect(Collectors.groupingBy(ClassEnrollment::getClassSessionId));
 
-        Map<Long, Member> membersById = loadMembersById(sessions.stream()
+        Map<Long, Member> creatorMembersById = loadMembersById(sessions.stream()
                 .map(ClassSession::getCreatedByMonitorId)
                 .collect(Collectors.toSet()));
 
         boolean privileged = hasAnyAuthority(authorities, PRIVILEGED_AUTHORITIES);
+        Map<Long, Member> membersById;
+        if (privileged) {
+            Set<Long> relatedMemberIds = enrollmentsBySessionId.values().stream()
+                    .flatMap(List::stream)
+                    .map(ClassEnrollment::getStudentMemberId)
+                    .collect(Collectors.toSet());
+            relatedMemberIds.addAll(creatorMembersById.keySet());
+            membersById = loadMembersById(relatedMemberIds);
+        } else {
+            membersById = creatorMembersById;
+        }
+
         return sessions.stream()
                 .map(session -> toSessionSummary(
                         session,
                         enrollmentsBySessionId.getOrDefault(session.getId(), List.of()),
                         membersById.get(session.getCreatedByMonitorId()),
-                        privileged ? null : memberId
+                        privileged ? null : memberId,
+                        privileged,
+                        membersById
                 ))
+                .filter(summary -> privileged || isVisibleToStudent(summary))
                 .toList();
     }
 
@@ -91,7 +117,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
         ClassSession saved = saveSessionHandlingConflict(session);
         Member creator = memberRepository.findById(actorMemberId).orElse(null);
-        return toSessionSummary(saved, List.of(), creator, null);
+        return toSessionSummary(saved, List.of(), creator, null, true, creator != null ? Map.of(creator.getId(), creator) : Map.of());
     }
 
     @Override
@@ -176,6 +202,44 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
         return toEnrollmentResponse(classEnrollmentRepository.save(enrollment), student);
     }
 
+    @Override
+    @Transactional
+    public ClassSessionSummaryResponse cancelSession(
+            Long classSessionId,
+            Long actorMemberId,
+            List<String> authorities,
+            CancelClassSessionRequest request
+    ) {
+        ensurePrivileged(authorities);
+        ClassSession session = findSession(classSessionId);
+        ensureCanCancelSession(session, actorMemberId, authorities);
+        ensureSessionCancelable(session);
+
+        String cancellationReason = normalizeRequiredReason(request.reason());
+        session.setStatus(ClassSessionStatus.CANCELLED);
+        session.setCancellationReason(cancellationReason);
+        session.setCancelledAt(LocalDateTime.now());
+        session.setCancelledByMemberId(actorMemberId);
+
+        ClassSession savedSession = classSessionRepository.save(session);
+        List<ClassEnrollment> enrollments = classEnrollmentRepository.findAllByClassSessionId(classSessionId);
+
+        Set<Long> relatedMemberIds = enrollments.stream()
+                .filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.CONFIRMED)
+                .map(ClassEnrollment::getStudentMemberId)
+                .collect(Collectors.toSet());
+        relatedMemberIds.add(savedSession.getCreatedByMonitorId());
+        relatedMemberIds.add(actorMemberId);
+
+        Map<Long, Member> membersById = loadMembersById(relatedMemberIds);
+        Member creator = membersById.get(savedSession.getCreatedByMonitorId());
+        Member cancellingMember = membersById.get(actorMemberId);
+
+        dispatchCancellationEmails(savedSession, enrollments, membersById, cancellingMember != null ? cancellingMember : creator);
+
+        return toSessionSummary(savedSession, enrollments, creator, null, true, membersById);
+    }
+
     private int compareSessions(ClassSession left, ClassSession right) {
         int dateComparison = left.getClassDate().compareTo(right.getClassDate());
         if (dateComparison != 0) {
@@ -214,7 +278,9 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
             ClassSession session,
             List<ClassEnrollment> enrollments,
             Member creator,
-            Long currentStudentId
+            Long currentStudentId,
+            boolean privileged,
+            Map<Long, Member> membersById
     ) {
         long requested = enrollments.stream().filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.REQUESTED).count();
         long confirmed = enrollments.stream().filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.CONFIRMED).count();
@@ -227,6 +293,10 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
                         .findFirst()
                         .orElse(null);
 
+        List<ClassSessionStudentEnrollmentResponse> studentEnrollments = privileged
+                ? toStudentEnrollments(enrollments, membersById)
+                : List.of();
+
         return new ClassSessionSummaryResponse(
                 session.getId(),
                 session.getClassDate(),
@@ -237,16 +307,49 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
                 session.getCreatedByMonitorId(),
                 fullNameOf(creator),
                 session.getNotes(),
+                session.getCancellationReason(),
+                session.getCancelledAt(),
                 requested,
                 confirmed,
                 rejected,
                 currentEnrollment != null ? currentEnrollment.getId() : null,
-                currentEnrollment != null ? currentEnrollment.getStatus().name() : null
+                currentEnrollment != null ? currentEnrollment.getStatus().name() : null,
+                studentEnrollments
         );
     }
 
+    private List<ClassSessionStudentEnrollmentResponse> toStudentEnrollments(
+            List<ClassEnrollment> enrollments,
+            Map<Long, Member> membersById
+    ) {
+        return enrollments.stream()
+                .filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.CONFIRMED
+                        || enrollment.getStatus() == ClassEnrollmentStatus.REQUESTED)
+                .sorted(Comparator
+                        .comparingInt((ClassEnrollment enrollment) -> enrollmentStatusOrder(enrollment.getStatus()))
+                        .thenComparing(enrollment -> fullNameOf(membersById.get(enrollment.getStudentMemberId())), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(ClassEnrollment::getCreatedAt))
+                .map(enrollment -> new ClassSessionStudentEnrollmentResponse(
+                        enrollment.getId(),
+                        enrollment.getStudentMemberId(),
+                        fullNameOf(membersById.get(enrollment.getStudentMemberId())),
+                        enrollment.getStatus().name()
+                ))
+                .toList();
+    }
+
+    private int enrollmentStatusOrder(ClassEnrollmentStatus status) {
+        if (status == ClassEnrollmentStatus.CONFIRMED) {
+            return 0;
+        }
+        if (status == ClassEnrollmentStatus.REQUESTED) {
+            return 1;
+        }
+        return 2;
+    }
+
     private ClassEnrollmentReviewResponse toReviewResponse(ClassEnrollment enrollment, ClassSession session, Member student) {
-        if (session == null) {
+        if (session == null || session.getStatus() != ClassSessionStatus.PUBLISHED) {
             return null;
         }
 
@@ -312,7 +415,22 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
     private void ensureSessionPublished(ClassSession session) {
         if (session.getStatus() != ClassSessionStatus.PUBLISHED) {
-            throw new ClassEnrollmentStateException("Solo las clases publicadas aceptan decisiones de inscripcion.");
+            throw new ClassSessionStateException("Solo las clases publicadas aceptan decisiones de inscripcion.");
+        }
+    }
+
+    private void ensureSessionCancelable(ClassSession session) {
+        if (session.getStatus() != ClassSessionStatus.PUBLISHED) {
+            throw new ClassSessionStateException("Solo se pueden cancelar las clases publicadas.");
+        }
+    }
+
+    private void ensureCanCancelSession(ClassSession session, Long actorMemberId, List<String> authorities) {
+        if (authorities.contains("ROLE_ADMIN")) {
+            return;
+        }
+        if (!session.getCreatedByMonitorId().equals(actorMemberId)) {
+            throw new ClassScheduleAccessDeniedException();
         }
     }
 
@@ -348,7 +466,65 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
     }
 
     private Map<Long, Member> loadMembersById(Set<Long> memberIds) {
+        if (memberIds.isEmpty()) {
+            return Map.of();
+        }
         return memberRepository.findAllById(memberIds).stream()
                 .collect(Collectors.toMap(Member::getId, Function.identity()));
+    }
+
+    private boolean isVisibleToStudent(ClassSessionSummaryResponse summary) {
+        if (summary.status().equals(ClassSessionStatus.PUBLISHED.name())) {
+            return true;
+        }
+        return summary.status().equals(ClassSessionStatus.CANCELLED.name())
+                && ClassEnrollmentStatus.CONFIRMED.name().equals(summary.currentUserEnrollmentStatus())
+                && summary.cancellationReason() != null;
+    }
+
+    private String normalizeRequiredReason(String reason) {
+        String normalized = normalizeNotes(reason);
+        if (normalized == null) {
+            throw new ClassSessionStateException("El motivo de cancelacion es obligatorio.");
+        }
+        return normalized;
+    }
+
+    private void dispatchCancellationEmails(
+            ClassSession session,
+            List<ClassEnrollment> enrollments,
+            Map<Long, Member> membersById,
+            Member cancellingMember
+    ) {
+        String cancelledByName = fullNameOf(cancellingMember);
+        enrollments.stream()
+                .filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.CONFIRMED)
+                .forEach(enrollment -> {
+                    Member student = membersById.get(enrollment.getStudentMemberId());
+                    if (student == null) {
+                        return;
+                    }
+
+                    try {
+                        classCancellationEmailSender.sendCancellationNotice(new ClassCancellationEmailCommand(
+                                student.getEmail(),
+                                fullNameOf(student),
+                                cancelledByName,
+                                session.getClassDate(),
+                                session.getTimeSlot(),
+                                session.getBowType().name(),
+                                session.getBowCategory().name(),
+                                session.getCancellationReason(),
+                                session.getNotes()
+                        ));
+                    } catch (RuntimeException exception) {
+                        LOGGER.warn(
+                                "Failed to process class cancellation notification for classSessionId={} studentMemberId={}",
+                                session.getId(),
+                                enrollment.getStudentMemberId(),
+                                exception
+                        );
+                    }
+                });
     }
 }

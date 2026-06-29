@@ -160,6 +160,7 @@ Expected generated files:
 - Any route not explicitly listed in `SecurityConfig` is now denied by default (`anyRequest().denyAll()`), so new endpoints must be intentionally opened or protected.
 - The backend can now resolve datasource settings either from a full `DB_URL` or from split `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_OPTIONS` variables, which keeps Docker Compose and host-based startup aligned.
 - Sensitive local configuration no longer ships with runtime fallback credentials in `application.yml` or `compose.yaml`; copy `.env.example`, keep those values local-only, and do not reuse them outside dev.
+- Class cancellation currently updates confirmed students in the app/web immediately, but email delivery is not live yet; the default notification provider is `log`, which only records the composed notice in backend logs. `brevo` is reserved for the future real integration and should not be enabled yet.
 - Route protection now covers classes, reservations, and championships endpoints so privileged writes are no longer publicly reachable.
 - Flyway seeds the initial security roles, the four reservable targets, and one initial application admin account.
 - Target reservations now use the real backend workflow: exactly four seeded targets, reservation by date plus `MORNING`/`AFTERNOON`, student requests requiring monitor/admin approval, and direct booking for monitors/admins.

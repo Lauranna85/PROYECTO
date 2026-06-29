@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { vi } from 'vitest';
 
-import { adminGuard, authGuard, guestOnlyGuard } from './auth.guard';
+import { adminGuard, authGuard, guestOnlyGuard, monitorOrAdminGuard } from './auth.guard';
 import { AuthStateService } from './auth-state.service';
 
 describe('authGuard', () => {
@@ -96,6 +96,33 @@ describe('authGuard', () => {
 
     expect(result).toEqual({
       commands: ['/'],
+      queryParams: {}
+    });
+  });
+
+  it('allows monitor users into classes creation routes', () => {
+    const authState = TestBed.inject(AuthStateService);
+    vi.mocked(authState.isAuthenticated).mockReturnValue(true);
+    vi.mocked(authState.member).mockReturnValue({ roles: ['ROLE_MONITOR'] } as never);
+
+    const result = TestBed.runInInjectionContext(() =>
+      monitorOrAdminGuard({} as ActivatedRouteSnapshot, { url: '/classes/create' } as RouterStateSnapshot)
+    );
+
+    expect(result).toBe(true);
+  });
+
+  it('redirects students away from classes creation routes', () => {
+    const authState = TestBed.inject(AuthStateService);
+    vi.mocked(authState.isAuthenticated).mockReturnValue(true);
+    vi.mocked(authState.member).mockReturnValue({ roles: ['ROLE_STUDENT'] } as never);
+
+    const result = TestBed.runInInjectionContext(() =>
+      monitorOrAdminGuard({} as ActivatedRouteSnapshot, { url: '/classes/create' } as RouterStateSnapshot)
+    );
+
+    expect(result).toEqual({
+      commands: ['/classes'],
       queryParams: {}
     });
   });

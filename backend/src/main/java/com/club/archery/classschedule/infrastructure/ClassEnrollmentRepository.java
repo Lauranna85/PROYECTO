@@ -11,6 +11,8 @@ public interface ClassEnrollmentRepository extends JpaRepository<ClassEnrollment
 
     List<ClassEnrollment> findAllByClassSessionIdIn(Collection<Long> classSessionIds);
 
+    List<ClassEnrollment> findAllByClassSessionId(Long classSessionId);
+
     List<ClassEnrollment> findAllByStatusOrderByCreatedAtAsc(ClassEnrollmentStatus status);
 
     Optional<ClassEnrollment> findByIdAndClassSessionId(Long id, Long classSessionId);

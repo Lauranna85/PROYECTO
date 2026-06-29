@@ -29,6 +29,15 @@ describe('app route metadata', () => {
     expect(championshipsNavigation?.description).toBe('Calendario competitivo, resultados y avisos del club.');
     expect(championshipsCard?.description).toBe('Seguimiento de competiciones, resultados publicados y participación.');
   });
+
+  it('registers a dedicated privileged classes creation route', () => {
+    const classesRoute = shellChildRoutes.find((route) => route.path === 'classes');
+    const createRoute = classesRoute?.children?.find((route) => route.path === 'create');
+
+    expect(classesRoute?.children?.some((route) => route.path === '')).toBe(true);
+    expect(createRoute).toBeDefined();
+    expect(createRoute?.canActivate?.length).toBe(1);
+  });
 });
 
 function collectRoutePaths(routeDefinitions: typeof routes): string[] {

@@ -10,11 +10,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.club.archery.classschedule.api.dto.ClassEnrollmentResponse;
+import com.club.archery.classschedule.api.dto.CancelClassSessionRequest;
 import com.club.archery.classschedule.api.dto.CreateClassSessionRequest;
 import com.club.archery.classschedule.application.ClassEnrollmentStateException;
 import com.club.archery.classschedule.application.ClassScheduleConflictException;
 import com.club.archery.classschedule.application.ClassScheduleService;
 import com.club.archery.classschedule.application.ClassSessionNotFoundException;
+import com.club.archery.classschedule.application.ClassSessionStateException;
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.security.AuthenticatedMemberPrincipal;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -113,11 +115,14 @@ class ClassScheduleControllerTest {
                         3L,
                         "Monitor Member",
                         "Intro class",
+                        null,
+                        null,
                         0,
                         0,
                         0,
                         null,
-                        null
+                        null,
+                        List.of()
                 ));
 
         SecurityContextHolder.getContext().setAuthentication(authenticatedMonitorPrincipal());
@@ -137,6 +142,65 @@ class ClassScheduleControllerTest {
                 .andExpect(jsonPath("$.id").value(15));
 
         verify(classScheduleService).createSession(eq(3L), any(), any(CreateClassSessionRequest.class));
+    }
+
+    @Test
+    void cancelSessionShouldDelegateValidRequest() throws Exception {
+        LocalDate futureDate = LocalDate.now().plusDays(3);
+
+        when(classScheduleService.cancelSession(eq(15L), eq(3L), any(), any(CancelClassSessionRequest.class)))
+                .thenReturn(new com.club.archery.classschedule.api.dto.ClassSessionSummaryResponse(
+                        15L,
+                        futureDate,
+                        "MORNING",
+                        "RECURVE",
+                        "OLYMPIC",
+                        "CANCELLED",
+                        3L,
+                        "Monitor Member",
+                        "Intro class",
+                        "Lluvia intensa",
+                        LocalDateTime.of(2026, 7, 1, 9, 30),
+                        1,
+                        2,
+                        0,
+                        null,
+                        null,
+                        List.of()
+                ));
+
+        SecurityContextHolder.getContext().setAuthentication(authenticatedMonitorPrincipal());
+
+        mockMvc.perform(post("/api/v1/classes/15/cancel")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "reason": "Lluvia intensa"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancellationReason").value("Lluvia intensa"));
+
+        verify(classScheduleService).cancelSession(eq(15L), eq(3L), any(), any(CancelClassSessionRequest.class));
+    }
+
+    @Test
+    void cancelSessionShouldMapInvalidStateToConflict() throws Exception {
+        when(classScheduleService.cancelSession(eq(15L), eq(3L), any(), any(CancelClassSessionRequest.class)))
+                .thenThrow(new ClassSessionStateException("Solo se pueden cancelar las clases publicadas."));
+
+        SecurityContextHolder.getContext().setAuthentication(authenticatedMonitorPrincipal());
+
+        mockMvc.perform(post("/api/v1/classes/15/cancel")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "reason": "Lluvia intensa"
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CLASS_CONFLICT"));
     }
 
     private UsernamePasswordAuthenticationToken authenticatedStudentPrincipal() {

@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
 import { AuthStateService } from './auth-state.service';
-import { isAdminRole } from '../../shared/utils/role-policies';
+import { isAdminRole, isMonitorOrAdminRole } from '../../shared/utils/role-policies';
 
 export const authGuard: CanActivateFn = (_route, state) => {
   const authState = inject(AuthStateService);
@@ -45,4 +45,23 @@ export const adminGuard: CanActivateFn = (_route, state) => {
   }
 
   return router.createUrlTree(['/']);
+};
+
+export const monitorOrAdminGuard: CanActivateFn = (_route, state) => {
+  const authState = inject(AuthStateService);
+  const router = inject(Router);
+
+  if (!authState.isAuthenticated()) {
+    return router.createUrlTree(['/login'], {
+      queryParams: {
+        redirectTo: state.url
+      }
+    });
+  }
+
+  if (isMonitorOrAdminRole(authState.member()?.roles)) {
+    return true;
+  }
+
+  return router.createUrlTree(['/classes']);
 };

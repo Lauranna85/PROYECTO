@@ -2,6 +2,7 @@ package com.club.archery.classschedule.api;
 
 import com.club.archery.classschedule.api.dto.ClassEnrollmentResponse;
 import com.club.archery.classschedule.api.dto.ClassEnrollmentReviewResponse;
+import com.club.archery.classschedule.api.dto.CancelClassSessionRequest;
 import com.club.archery.classschedule.api.dto.ClassSessionSummaryResponse;
 import com.club.archery.classschedule.api.dto.CreateClassSessionRequest;
 import com.club.archery.classschedule.application.ClassScheduleService;
@@ -70,6 +71,15 @@ public class ClassScheduleController {
             @AuthenticationPrincipal AuthenticatedMemberPrincipal principal
     ) {
         return classScheduleService.rejectEnrollment(id, enrollmentId, principal.memberId(), authoritiesOf(principal));
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ClassSessionSummaryResponse cancelSession(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthenticatedMemberPrincipal principal,
+            @Valid @RequestBody CancelClassSessionRequest request
+    ) {
+        return classScheduleService.cancelSession(id, principal.memberId(), authoritiesOf(principal), request);
     }
 
     private List<String> authoritiesOf(AuthenticatedMemberPrincipal principal) {

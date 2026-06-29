@@ -25,6 +25,10 @@ logging:
     org.springframework.security: INFO
 
 app:
+  notifications:
+    class-cancellation:
+      # Keep 'log' until the real Brevo delivery integration is implemented.
+      email-provider: ${APP_NOTIFICATIONS_CLASS_CANCELLATION_EMAIL_PROVIDER:log}
   security:
     cors:
       allowed-origins: ${APP_SECURITY_CORS_ALLOWED_ORIGINS:http://localhost:4200}

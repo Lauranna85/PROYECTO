@@ -4,6 +4,13 @@ export type ClassSessionStatus = 'PUBLISHED' | 'CANCELLED' | 'CLOSED';
 
 export type ClassEnrollmentStatus = 'REQUESTED' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED';
 
+export interface ClassStudentEnrollmentSummary {
+  enrollmentId: number;
+  studentMemberId: number;
+  studentName: string;
+  status: ClassEnrollmentStatus;
+}
+
 export interface ClassSessionSummary {
   id: number;
   classDate: string;
@@ -14,11 +21,18 @@ export interface ClassSessionSummary {
   createdByMonitorId: number;
   createdByMonitorName: string;
   notes: string | null;
+  cancellationReason: string | null;
+  cancelledAt: string | null;
   requestedEnrollments: number;
   confirmedEnrollments: number;
   rejectedEnrollments: number;
   currentUserEnrollmentId: number | null;
   currentUserEnrollmentStatus: ClassEnrollmentStatus | null;
+  studentEnrollments: ClassStudentEnrollmentSummary[];
+}
+
+export interface CancelClassSessionRequest {
+  reason: string;
 }
 
 export interface CreateClassSessionRequest {

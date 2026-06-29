@@ -72,11 +72,21 @@ describe('ClassService', () => {
         createdByMonitorId: 3,
         createdByMonitorName: 'Morgan Coach',
         notes: 'Intro class',
+        cancellationReason: null,
+        cancelledAt: null,
         requestedEnrollments: 1,
         confirmedEnrollments: 2,
         rejectedEnrollments: 0,
         currentUserEnrollmentId: null,
-        currentUserEnrollmentStatus: null
+        currentUserEnrollmentStatus: null,
+        studentEnrollments: [
+          {
+            enrollmentId: 22,
+            studentMemberId: 7,
+            studentName: 'Alex Member',
+            status: 'CONFIRMED'
+          }
+        ]
       }
     ]);
 
@@ -104,6 +114,17 @@ describe('ClassService', () => {
     request.flush({ id: 99, status: 'PUBLISHED' });
 
     await expect(promise).resolves.toMatchObject({ id: 99, status: 'PUBLISHED' });
+  });
+
+  it('posts class cancellations with a required reason', async () => {
+    const promise = classService.cancelClassSession(11, { reason: 'Lluvia intensa' });
+
+    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/classes/11/cancel');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ reason: 'Lluvia intensa' });
+    request.flush({ id: 11, status: 'CANCELLED', cancellationReason: 'Lluvia intensa' });
+
+    await expect(promise).resolves.toMatchObject({ id: 11, status: 'CANCELLED', cancellationReason: 'Lluvia intensa' });
   });
 
   it('posts enrollment and review actions to the backend', async () => {
