@@ -2,11 +2,11 @@ import { dashboardCards, primaryNavigationItems, routes, shellChildRoutes } from
 
 describe('app route metadata', () => {
   it('keeps primary navigation aligned with shell child routes', () => {
-    const shellPaths = new Set(shellChildRoutes.map((route) => normalizePath(route.path)));
+    const shellPaths = new Set(collectRoutePaths(shellChildRoutes));
 
     expect(primaryNavigationItems.length).toBeGreaterThan(0);
 
-    for (const item of primaryNavigationItems) {
+    for (const item of flattenNavigationItems(primaryNavigationItems)) {
       expect(shellPaths.has(item.route)).toBe(true);
     }
   });
@@ -32,15 +32,23 @@ describe('app route metadata', () => {
 
   it('registers a dedicated privileged classes creation route', () => {
     const classesRoute = shellChildRoutes.find((route) => route.path === 'classes');
-    const createRoute = classesRoute?.children?.find((route) => route.path === 'create');
+    const createRoute = shellChildRoutes.find((route) => route.path === 'classes/create');
 
-    expect(classesRoute?.children?.some((route) => route.path === '')).toBe(true);
+    expect(classesRoute).toBeDefined();
     expect(createRoute).toBeDefined();
     expect(createRoute?.canActivate?.length).toBe(1);
   });
+
+  it('exposes training navigation with a privileged submenu', () => {
+    const trainingNavigation = primaryNavigationItems.find((item) => item.route === '/classes');
+
+    expect(trainingNavigation?.label).toBe('Entrenamiento');
+    expect(trainingNavigation?.children?.map((child) => child.route)).toEqual(['/classes', '/classes/create']);
+    expect(trainingNavigation?.children?.at(1)?.requiresPrivileged).toBe(true);
+  });
 });
 
-function collectRoutePaths(routeDefinitions: typeof routes): string[] {
+function collectRoutePaths(routeDefinitions: readonly { path?: string; children?: typeof routes }[]): string[] {
   return routeDefinitions.flatMap((route) => {
     if (route.path === '**') {
       return [];
@@ -52,7 +60,27 @@ function collectRoutePaths(routeDefinitions: typeof routes): string[] {
       return [currentPath];
     }
 
-    return route.children.map((childRoute) => joinPaths(currentPath, normalizePath(childRoute.path)));
+    return route.children.flatMap((childRoute) => {
+      const childPath = joinPaths(currentPath, normalizePath(childRoute.path));
+
+      if (!childRoute.children?.length) {
+        return [childPath];
+      }
+
+      return [childPath, ...collectNestedRoutePaths(childRoute.children, childPath)];
+    });
+  });
+}
+
+function collectNestedRoutePaths(routeDefinitions: typeof routes, parentPath: string): string[] {
+  return routeDefinitions.flatMap((route) => {
+    const routePath = joinPaths(parentPath, normalizePath(route.path));
+
+    if (!route.children?.length) {
+      return [routePath];
+    }
+
+    return [routePath, ...collectNestedRoutePaths(route.children, routePath)];
   });
 }
 
@@ -66,4 +94,8 @@ function joinPaths(parent: string, child: string): string {
   }
 
   return child === '/' ? parent : `${parent}${child}`;
+}
+
+function flattenNavigationItems(items: readonly (typeof primaryNavigationItems)[number][]): (typeof primaryNavigationItems)[number][] {
+  return items.flatMap((item) => [item, ...(item.children ? flattenNavigationItems(item.children) : [])]);
 }

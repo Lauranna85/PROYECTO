@@ -2,6 +2,9 @@ package com.club.archery.reservation.application;
 
 import com.club.archery.classschedule.domain.TimeSlot;
 import com.club.archery.common.application.UserVisibleEnumFormatter;
+import com.club.archery.member.domain.Member;
+import com.club.archery.member.infrastructure.MemberRepository;
+import com.club.archery.reservation.api.dto.AdminReservationSummaryResponse;
 import com.club.archery.reservation.api.dto.CreateReservationRequest;
 import com.club.archery.reservation.api.dto.PendingReservationResponse;
 import com.club.archery.reservation.api.dto.ReservationAvailabilityResponse;
@@ -36,13 +39,16 @@ public class ReservationServiceImpl implements ReservationService {
 
     private final TargetReservationRepository targetReservationRepository;
     private final TargetRepository targetRepository;
+    private final MemberRepository memberRepository;
 
     public ReservationServiceImpl(
             TargetReservationRepository targetReservationRepository,
-            TargetRepository targetRepository
+            TargetRepository targetRepository,
+            MemberRepository memberRepository
     ) {
         this.targetReservationRepository = targetReservationRepository;
         this.targetRepository = targetRepository;
+        this.memberRepository = memberRepository;
     }
 
     @Override
@@ -53,6 +59,37 @@ public class ReservationServiceImpl implements ReservationService {
 
         return slots.stream()
                 .map(slot -> buildAvailability(activeTargets, reservationDate, slot))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdminReservationSummaryResponse> getAdminReservationOverview() {
+        List<TargetReservation> reservations = targetReservationRepository.findAllByOrderByReservationDateDescCreatedAtDescIdDesc();
+        Map<Long, Target> targetsById = targetRepository.findAll().stream()
+                .collect(Collectors.toMap(Target::getId, Function.identity()));
+        Map<Long, Member> membersById = memberRepository.findAllById(
+                        reservations.stream().map(TargetReservation::getMemberId).collect(Collectors.toSet()))
+                .stream()
+                .collect(Collectors.toMap(Member::getId, Function.identity()));
+
+        return reservations.stream()
+                .map(reservation -> new AdminReservationSummaryResponse(
+                        reservation.getId(),
+                        reservation.getMemberId(),
+                        memberFullNameOf(membersById.get(reservation.getMemberId())),
+                        reservation.getTargetId(),
+                        targetCodeOf(targetsById, reservation.getTargetId()),
+                        reservation.getReservationDate(),
+                        reservation.getTimeSlot().name(),
+                        reservation.getStatus().name(),
+                        reservation.getRequestType().name(),
+                        reservation.getApprovedByMonitorId(),
+                        reservation.getApprovedAt(),
+                        reservation.getNotes(),
+                        reservation.getCreatedAt(),
+                        reservation.getUpdatedAt()
+                ))
                 .toList();
     }
 
@@ -294,6 +331,14 @@ public class ReservationServiceImpl implements ReservationService {
     private String targetCodeOf(Map<Long, Target> targetsById, Long targetId) {
         Target target = targetsById.get(targetId);
         return target != null ? target.getCode() : "DESCONOCIDO";
+    }
+
+    private String memberFullNameOf(Member member) {
+        if (member == null) {
+            return "Miembro desconocido";
+        }
+
+        return (member.getFirstName() + " " + member.getLastName()).trim();
     }
 
     private ReservationResponse toResponse(TargetReservation reservation, Target target) {

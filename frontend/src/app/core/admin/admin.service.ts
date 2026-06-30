@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AdminApiService } from './admin-api.service';
-import { MemberRequestDecisionResponse, PendingMemberRequest } from './admin.models';
+import { AdminMemberSummary, AdminReservationSummary, MemberRequestDecisionResponse, PendingMemberRequest } from './admin.models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -10,6 +10,14 @@ export class AdminService {
 
   listPendingMemberRequests(): Promise<PendingMemberRequest[]> {
     return firstValueFrom(this.adminApi.listPendingMemberRequests());
+  }
+
+  listMembers(query?: string): Promise<AdminMemberSummary[]> {
+    return firstValueFrom(this.adminApi.listMembers(query));
+  }
+
+  listReservations(): Promise<AdminReservationSummary[]> {
+    return firstValueFrom(this.adminApi.listReservations());
   }
 
   approveMemberRequest(memberId: number): Promise<MemberRequestDecisionResponse> {

@@ -1,10 +1,69 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { filterAdminOnlyItems } from '../../shared/utils/role-policies';
+import { isAdminRole, isMonitorOrAdminRole } from '../../shared/utils/role-policies';
 import { AuthService } from '../auth/auth.service';
 import { AuthStateService } from '../auth/auth-state.service';
 import { primaryNavigationItems } from './app-route-metadata';
+import { NavigationItem } from './navigation.model';
+
+const REDUNDANT_SUBMENU_CHILD_COUNT = 1;
+const SETTINGS_MENU_KEY = 'settings-menu';
+
+const adminNavigationItems: readonly NavigationItem[] = [
+  {
+    label: 'Panel',
+    route: '/admin',
+    description: 'Resumen general del workspace administrativo.',
+    iconKey: 'admin',
+    exact: true,
+    requiresAuthentication: true,
+    requiresAdmin: true
+  },
+  {
+    label: 'Miembros',
+    route: '/admin/members',
+    description: 'Directorio global de miembros del club.',
+    iconKey: 'admin',
+    requiresAuthentication: true,
+    requiresAdmin: true
+  },
+  {
+    label: 'Reservas globales',
+    route: '/admin/reservations',
+    description: 'Panorama administrativo de reservas y sus estados.',
+    iconKey: 'admin',
+    requiresAuthentication: true,
+    requiresAdmin: true
+  },
+  {
+    label: 'Altas pendientes',
+    route: '/admin/member-requests',
+    description: 'Cola administrativa de solicitudes de alta.',
+    iconKey: 'admin',
+    requiresAuthentication: true,
+    requiresAdmin: true
+  },
+  {
+    label: 'Campeonatos',
+    route: '/admin/championships',
+    description: 'Gestión administrativa de campeonatos y resultados.',
+    iconKey: 'admin',
+    requiresAuthentication: true,
+    requiresAdmin: true
+  }
+];
+
+const adminOperationalLinks = [
+  {
+    label: 'Reservas operativas',
+    route: '/reservations'
+  },
+  {
+    label: 'Entrenamiento',
+    route: '/classes'
+  }
+] as const;
 
 @Component({
   selector: 'app-shell',
@@ -15,10 +74,18 @@ import { primaryNavigationItems } from './app-route-metadata';
 export class AppShellComponent {
   private readonly authState = inject(AuthStateService);
   private readonly authService = inject(AuthService);
+  private readonly openMenuKey = signal<string | null>(null);
 
   protected readonly isAuthenticated = this.authState.isAuthenticated;
   protected readonly currentMember = this.authState.member;
   protected readonly currentYear = new Date().getFullYear();
+  protected readonly isAdminMode = computed(() => isAdminRole(this.currentMember()?.roles));
+  protected readonly settingsMenuItems = [
+    {
+      label: 'Perfil',
+      route: '/member/profile'
+    }
+  ] as const;
   protected readonly memberLabel = computed(() => {
     const member = this.currentMember();
 
@@ -28,16 +95,119 @@ export class AppShellComponent {
 
     return `${member.firstName} ${member.lastName}`.trim() || member.email;
   });
+  protected readonly shellEyebrow = computed(() => (this.isAdminMode() ? 'ADDON Sport · Administración' : 'ADDON Sport'));
+  protected readonly shellTitle = computed(() =>
+    this.isAdminMode() ? 'Centro administrativo del club' : 'Club de Tiro con Arco'
+  );
+  protected readonly shellSummary = computed(() =>
+    this.isAdminMode()
+      ? `Modo administración · membresías, reservas globales y control interno · Temporada ${this.currentYear}`
+      : `Escuela, entrenamientos y gestión deportiva · Temporada ${this.currentYear}`
+  );
+  protected readonly navigationAriaLabel = computed(() =>
+    this.isAdminMode() ? 'Navegación administrativa principal' : 'Navegación principal'
+  );
+  protected readonly adminOperationalLinks = adminOperationalLinks;
+  protected readonly navigationItems = computed(() =>
+    this.isAdminMode()
+      ? adminNavigationItems.slice()
+      : filterVisibleNavigationItems(
+          primaryNavigationItems.filter((item) => item.route !== '/member/profile'),
+          this.isAuthenticated(),
+          this.currentMember()?.roles
+        )
+  );
 
-  protected readonly navigationItems = computed(() => {
-    if (!this.isAuthenticated()) {
-      return [];
+  protected isSubmenuOpen(route: string): boolean {
+    return this.openMenuKey() === route;
+  }
+
+  protected openSubmenu(route: string): void {
+    this.openMenuKey.set(route);
+  }
+
+  protected toggleSubmenu(route: string): void {
+    this.openMenuKey.update((currentRoute) => (currentRoute === route ? null : route));
+  }
+
+  protected handleMenuHover(route: string): void {
+    this.openSubmenu(route);
+  }
+
+  protected handleMenuFocusIn(route: string): void {
+    this.openSubmenu(route);
+  }
+
+  protected handleMenuFocusOut(event: FocusEvent): void {
+    const currentTarget = event.currentTarget;
+
+    if (!(currentTarget instanceof HTMLElement)) {
+      this.closeSubmenu();
+      return;
     }
 
-    return filterAdminOnlyItems(primaryNavigationItems, this.currentMember()?.roles);
-  });
+    const relatedTarget = event.relatedTarget;
+
+    if (relatedTarget instanceof Node && currentTarget.contains(relatedTarget)) {
+      return;
+    }
+
+    this.closeSubmenu();
+  }
+
+  protected isSettingsMenuOpen(): boolean {
+    return this.isSubmenuOpen(SETTINGS_MENU_KEY);
+  }
+
+  protected toggleSettingsMenu(): void {
+    this.toggleSubmenu(SETTINGS_MENU_KEY);
+  }
+
+  protected closeSubmenu(): void {
+    this.openMenuKey.set(null);
+  }
 
   protected async logout(): Promise<void> {
     await this.authService.logout();
   }
+}
+
+function filterVisibleNavigationItems(
+  items: readonly NavigationItem[],
+  isAuthenticated: boolean,
+  roles: readonly string[] | null | undefined
+): NavigationItem[] {
+  const isAdmin = isAdminRole(roles);
+  const isPrivileged = isMonitorOrAdminRole(roles);
+
+  return items.flatMap((item) => {
+    if (item.requiresAuthentication && !isAuthenticated) {
+      return [];
+    }
+
+    if (item.requiresAdmin && !isAdmin) {
+      return [];
+    }
+
+    if (item.requiresPrivileged && !isPrivileged) {
+      return [];
+    }
+
+    const visibleChildren = item.children?.length
+      ? filterVisibleNavigationItems(item.children, isAuthenticated, roles)
+      : undefined;
+
+    const children = shouldCollapseSubmenu(item, visibleChildren) ? undefined : visibleChildren;
+
+    return [
+      {
+        ...item,
+        children
+      }
+    ];
+  });
+}
+
+function shouldCollapseSubmenu(item: NavigationItem, children: NavigationItem[] | undefined): boolean {
+  return children?.length === REDUNDANT_SUBMENU_CHILD_COUNT && children[0]?.route === item.route;
 }

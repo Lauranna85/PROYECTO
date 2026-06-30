@@ -21,6 +21,8 @@ public interface TargetReservationRepository extends JpaRepository<TargetReserva
 
     List<TargetReservation> findAllByStatusOrderByCreatedAtAsc(TargetReservationStatus status);
 
+    List<TargetReservation> findAllByOrderByReservationDateDescCreatedAtDescIdDesc();
+
     long countByMemberIdAndReservationDateBetweenAndStatusIn(
             Long memberId,
             LocalDate weekStart,

@@ -10,6 +10,8 @@ public interface MemberService {
 
     MemberProfileResponse getCurrentMember(Long memberId);
 
+    List<MemberProfileResponse> listMembers(String query);
+
     MemberProfileResponse updateCurrentMember(Long memberId, UpdateCurrentMemberProfileRequest request);
 
     MemberProfileResponse getMemberById(Long memberId);

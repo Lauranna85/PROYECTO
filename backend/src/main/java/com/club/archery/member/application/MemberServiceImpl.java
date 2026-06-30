@@ -32,6 +32,20 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<MemberProfileResponse> listMembers(String query) {
+        String normalizedQuery = query == null ? "" : query.trim();
+
+        List<Member> members = normalizedQuery.isEmpty()
+                ? memberRepository.findAllByOrderByLastNameAscFirstNameAscIdAsc()
+                : memberRepository.searchDirectoryByQuery(normalizedQuery.toLowerCase(java.util.Locale.ROOT));
+
+        return members.stream()
+                .map(memberMapper::toProfileResponse)
+                .toList();
+    }
+
+    @Override
     @Transactional
     public MemberProfileResponse updateCurrentMember(Long memberId, UpdateCurrentMemberProfileRequest request) {
         Member member = findMember(memberId);

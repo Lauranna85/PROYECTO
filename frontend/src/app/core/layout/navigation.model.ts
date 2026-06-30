@@ -4,7 +4,10 @@ export interface NavigationItem {
   description: string;
   iconKey?: string;
   exact?: boolean;
+  requiresAuthentication?: boolean;
   requiresAdmin?: boolean;
+  requiresPrivileged?: boolean;
+  children?: readonly NavigationItem[];
 }
 
 export interface DashboardCard {

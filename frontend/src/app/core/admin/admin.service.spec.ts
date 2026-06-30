@@ -82,6 +82,59 @@ describe('AdminService', () => {
     await expect(promise).resolves.toHaveLength(1);
   });
 
+  it('loads member and reservation administrative overviews', async () => {
+    const membersPromise = adminService.listMembers();
+
+    const membersRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members');
+    expect(membersRequest.request.method).toBe('GET');
+    membersRequest.flush([
+      {
+        id: 7,
+        firstName: 'Alice',
+        lastName: 'Archer',
+        email: 'alice@example.com',
+        phone: null,
+        birthDate: null,
+        dni: '12345678A',
+        licenseNumber: null,
+        licenseExpiryDate: null,
+        accountStatus: 'ACTIVE',
+        memberType: 'STUDENT',
+        bowType: null,
+        bowCategory: null,
+        competitionCategory: null,
+        roles: ['ROLE_STUDENT']
+      }
+    ]);
+
+    await expect(membersPromise).resolves.toHaveLength(1);
+
+    const reservationsPromise = adminService.listReservations();
+
+    const reservationsRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/reservations');
+    expect(reservationsRequest.request.method).toBe('GET');
+    reservationsRequest.flush([
+      {
+        reservationId: 44,
+        memberId: 7,
+        memberFullName: 'Alice Archer',
+        targetId: 1,
+        targetCode: 'TARGET-1',
+        reservationDate: '2026-07-01',
+        timeSlot: 'MORNING',
+        status: 'APPROVED',
+        requestType: 'STUDENT_REQUEST',
+        approvedByMonitorId: 2,
+        approvedAt: '2026-06-30T12:00:00',
+        notes: 'Needs lane practice',
+        createdAt: '2026-06-30T10:00:00',
+        updatedAt: '2026-06-30T12:00:00'
+      }
+    ]);
+
+    await expect(reservationsPromise).resolves.toHaveLength(1);
+  });
+
   it('posts approval and rejection actions to the backend', async () => {
     const approvePromise = adminService.approveMemberRequest(21);
     const approveRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/member-requests/21/approve');

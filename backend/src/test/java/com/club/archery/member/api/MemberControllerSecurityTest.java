@@ -137,6 +137,22 @@ class MemberControllerSecurityTest {
         verify(memberService).getMemberById(11L);
     }
 
+    @Test
+    void listMembersShouldAllowAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(memberService.listMembers("alice")).thenReturn(List.of(memberProfileResponse()));
+
+        mockMvc.perform(get("/api/v1/members")
+                        .queryParam("q", "alice")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(7))
+                .andExpect(jsonPath("$[0].firstName").value("Alice"));
+
+        verify(memberService).listMembers("alice");
+    }
+
     private AuthenticatedMemberPrincipal principal() {
         return new AuthenticatedMemberPrincipal(
                 7L,

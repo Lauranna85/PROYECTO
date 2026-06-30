@@ -7,43 +7,153 @@
         </div>
 
         <div class="brand-copy">
-          <p class="eyebrow">ADDON Sport</p>
-          <h1>Club de Tiro con Arco</h1>
-          <p class="summary">Escuela, entrenamientos y gestión deportiva · Temporada {{ currentYear }}</p>
+          <p class="eyebrow">{{ shellEyebrow() }}</p>
+          <h1>{{ shellTitle() }}</h1>
+          <p class="summary">{{ shellSummary() }}</p>
+
+          @if (isAdminMode()) {
+            <span class="mode-pill">Modo administración</span>
+          }
         </div>
       </div>
 
       <div class="header-actions">
         @if (isAuthenticated()) {
           <span class="member-pill">{{ memberLabel() }}</span>
-        }
 
-        @if (isAuthenticated()) {
-          <button type="button" class="primary-action logout-button" (click)="logout()">Cerrar sesión</button>
+          <div
+            class="nav-entry settings-entry"
+            [class.nav-entry--open]="isSettingsMenuOpen()"
+            (mouseenter)="handleMenuHover('settings-menu')"
+            (mouseleave)="closeSubmenu()"
+            (focusin)="handleMenuFocusIn('settings-menu')"
+            (focusout)="handleMenuFocusOut($event)"
+          >
+            <div class="nav-entry__main">
+              <button
+                type="button"
+                class="nav-link nav-link--toggle settings-trigger"
+                [class.active]="isSettingsMenuOpen()"
+                [attr.aria-expanded]="isSettingsMenuOpen()"
+                aria-controls="settings-menu"
+                aria-label="Abrir configuración"
+                (click)="toggleSettingsMenu()"
+              >
+                <span class="settings-trigger__icon" aria-hidden="true">⚙</span>
+              </button>
+            </div>
+
+            <div class="nav-submenu settings-menu" id="settings-menu" role="menu">
+              @for (item of settingsMenuItems; track item.route) {
+                <a
+                  [routerLink]="item.route"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  class="nav-submenu__item"
+                  role="menuitem"
+                  (click)="closeSubmenu()"
+                >
+                  <span class="nav-submenu__label">{{ item.label }}</span>
+                </a>
+              }
+
+              <button type="button" class="nav-submenu__item nav-submenu__action" role="menuitem" (click)="logout()">
+                <span class="nav-submenu__label">Cerrar sesión</span>
+              </button>
+            </div>
+          </div>
         } @else {
           <a class="primary-action primary-action--subtle" routerLink="/login">Acceso de socios</a>
         }
       </div>
     </div>
 
-    @if (isAuthenticated()) {
-      <nav aria-label="Navegación principal" class="nav-list">
+    @if (navigationItems().length) {
+      <nav [attr.aria-label]="navigationAriaLabel()" class="nav-list" [class.nav-list--admin]="isAdminMode()">
         @for (item of navigationItems(); track item.route) {
-          <a
-            [routerLink]="item.route"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-            class="nav-item"
-            [attr.data-icon]="item.iconKey ?? 'default'"
+          <div
+            class="nav-entry"
+            [class.nav-entry--open]="isSubmenuOpen(item.route)"
+            (mouseenter)="handleMenuHover(item.route)"
+            (mouseleave)="closeSubmenu()"
+            (focusin)="handleMenuFocusIn(item.route)"
+            (focusout)="handleMenuFocusOut($event)"
           >
-            <span class="nav-item__icon" aria-hidden="true">
-              <img src="/assets/home/club-mark.svg" alt="" />
-            </span>
+            <div class="nav-entry__main">
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                #itemLinkActive="routerLinkActive"
+                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                class="nav-link"
+                [class.nav-link--submenu-parent]="!!item.children?.length"
+                [attr.data-icon]="item.iconKey ?? 'default'"
+                (click)="closeSubmenu()"
+              >
+                <span class="nav-link__icon" aria-hidden="true">
+                  <img src="/assets/home/club-mark.svg" alt="" />
+                </span>
 
-            <span class="nav-item__label">{{ item.label }}</span>
-          </a>
+                <span class="nav-link__label">{{ item.label }}</span>
+              </a>
+
+              @if (item.children?.length) {
+                <button
+                  type="button"
+                  class="nav-link nav-link--toggle"
+                  [class.active]="isSubmenuOpen(item.route)"
+                  [class.nav-link--active]="itemLinkActive.isActive"
+                  [attr.aria-expanded]="isSubmenuOpen(item.route)"
+                  [attr.aria-controls]="'submenu-' + $index"
+                  (click)="toggleSubmenu(item.route)"
+                >
+                  <span class="nav-link__chevron" aria-hidden="true">▾</span>
+                  <span class="sr-only">Abrir submenú de {{ item.label }}</span>
+                </button>
+              }
+            </div>
+
+            @if (item.children?.length) {
+              <div class="nav-submenu" [id]="'submenu-' + $index" role="menu">
+                @for (child of item.children; track child.route) {
+                  <a
+                    [routerLink]="child.route"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: child.exact ?? false }"
+                    class="nav-submenu__item"
+                    role="menuitem"
+                    (click)="closeSubmenu()"
+                  >
+                      <span class="nav-submenu__label">{{ child.label }}</span>
+                    </a>
+                  }
+                </div>
+            }
+          </div>
         }
       </nav>
+
+      @if (isAdminMode()) {
+        <section class="admin-operations-strip" aria-label="Accesos operativos secundarios">
+          <div class="admin-operations-strip__copy">
+            <span class="summary-label">Accesos operativos secundarios</span>
+            <p>La operativa diaria de monitoría sigue separada. Estos accesos quedan disponibles como apoyo, no como navegación principal del modo administración.</p>
+          </div>
+
+          <div class="admin-operations-strip__links">
+            @for (link of adminOperationalLinks; track link.route) {
+              <a
+                [routerLink]="link.route"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="admin-operations-link"
+              >
+                {{ link.label }}
+              </a>
+            }
+          </div>
+        </section>
+      }
     }
   </header>
 

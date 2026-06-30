@@ -1,0 +1,100 @@
+<app-section-card
+  eyebrow="Administración"
+  title="Panorama administrativo de reservas"
+  description="Panel de supervisión global para revisar volumen, estados y contexto antes de pasar a una acción operativa."
+>
+  <div class="status-stack">
+    @if (errorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  <div class="toolbar">
+    <div class="summary-row">
+      <article class="summary-card">
+        <span class="summary-label">Total</span>
+        <strong>{{ totals().total }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Pendientes</span>
+        <strong>{{ totals().pending }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Aprobadas</span>
+        <strong>{{ totals().approved }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Canceladas</span>
+        <strong>{{ totals().cancelled }}</strong>
+      </article>
+    </div>
+
+    <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadReservations()">
+      {{ isLoading() ? 'Actualizando panorama...' : 'Actualizar panorama' }}
+    </button>
+  </div>
+
+  <div class="info-box">
+    <strong>Qué podés hacer acá</strong>
+    <p>Esta pantalla sirve para supervisar, detectar incidencias y decidir dónde intervenir. No aprueba, rechaza ni cancela directamente. Para actuar sobre una solicitud concreta, usá la pantalla operativa de <a routerLink="/reservations">reservas</a>.</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="status-box status-box--info" aria-live="polite">Cargando reservas...</div>
+  } @else if (reservations().length === 0) {
+    <div class="empty-state">
+      <p>No hay reservas registradas para mostrar en este momento.</p>
+    </div>
+  } @else {
+    <div class="reservation-grid">
+      @for (reservation of reservations(); track reservation.reservationId) {
+        <article class="reservation-card">
+          <div class="reservation-card__header">
+            <div>
+              <span class="summary-label">Reserva #{{ reservation.reservationId }}</span>
+              <h2>{{ reservation.memberFullName }}</h2>
+            </div>
+
+            <span class="status-pill" [class.status-pill--success]="reservation.status === 'APPROVED'" [class.status-pill--muted]="reservation.status !== 'APPROVED'">
+              {{ formatEnum(reservation.status) }}
+            </span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-card">
+              <span class="summary-label">Fecha</span>
+              <strong>{{ formatDate(reservation.reservationDate) }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Turno</span>
+              <strong>{{ formatEnum(reservation.timeSlot) }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Blanco</span>
+              <strong>{{ reservation.targetCode }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Tipo de solicitud</span>
+              <strong>{{ formatEnum(reservation.requestType) }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Creada el</span>
+              <strong>{{ formatDateTime(reservation.createdAt) }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Aprobada el</span>
+              <strong>{{ formatDateTime(reservation.approvedAt, 'Sin aprobar') }}</strong>
+            </div>
+          </div>
+
+          @if (reservation.notes?.trim()) {
+            <div class="notes-box">
+              <span class="summary-label">Notas</span>
+              <p>{{ reservation.notes }}</p>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</app-section-card>

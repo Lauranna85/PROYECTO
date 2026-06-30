@@ -10,7 +10,7 @@ interface RouteMetadata {
   loadComponent: ComponentLoader;
   canActivate?: Route['canActivate'];
   children?: Routes;
-  navigation?: Omit<NavigationItem, 'route'>;
+  navigation?: Omit<NavigationItem, 'route' | 'requiresAuthentication'>;
   dashboardCard?: Omit<DashboardCard, 'route'>;
 }
 
@@ -27,6 +27,11 @@ const shellRouteDefinitions: RouteMetadata[] = [
   },
   {
     path: 'cursos-iniciacion',
+    navigation: {
+      label: 'Próximos cursos',
+      description: 'Oferta pública de iniciación y próximas aperturas de cursos.',
+      iconKey: 'courses'
+    },
     loadComponent: () =>
       import('../../features/public/pages/initiation-courses-page.component').then((m) => m.InitiationCoursesPageComponent)
   },
@@ -51,7 +56,7 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [authGuard],
     navigation: {
       label: 'Reservas',
-      description: 'Turnos de tiro, disponibilidad y seguimiento de reservas.',
+      description: 'Herramienta operativa de turnos, disponibilidad y seguimiento de reservas.',
       iconKey: 'reservations'
     },
     dashboardCard: {
@@ -66,9 +71,23 @@ const shellRouteDefinitions: RouteMetadata[] = [
     path: 'classes',
     canActivate: [authGuard],
     navigation: {
-      label: 'Clases',
-      description: 'Sesiones del club, inscripciones y seguimiento formativo.',
-      iconKey: 'classes'
+      label: 'Entrenamiento',
+      description: 'Herramienta operativa de sesiones, inscripciones y seguimiento formativo.',
+      iconKey: 'classes',
+      children: [
+        {
+          label: 'Ver clases',
+          route: '/classes',
+          description: 'Agenda diaria, seguimiento de alumnado confirmado y revisión operativa.',
+          exact: true
+        },
+        {
+          label: 'Crear clase',
+          route: '/classes/create',
+          description: 'Publicación dedicada de nuevas sesiones dentro del flujo operativo.',
+          requiresPrivileged: true
+        }
+      ]
     },
     dashboardCard: {
       eyebrow: 'Flujo operativo',
@@ -76,18 +95,12 @@ const shellRouteDefinitions: RouteMetadata[] = [
       description: 'Entrenamientos, publicaciones e inscripciones en un mismo espacio.',
       actionLabel: 'Ver clases'
     },
-    loadComponent: () => import('../../features/classes/pages/classes-area-page.component').then((m) => m.ClassesAreaPageComponent),
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('../../features/classes/pages/classes-page.component').then((m) => m.ClassesPageComponent)
-      },
-      {
-        path: 'create',
-        canActivate: [monitorOrAdminGuard],
-        loadComponent: () => import('../../features/classes/pages/create-class-page.component').then((m) => m.CreateClassPageComponent)
-      }
-    ]
+    loadComponent: () => import('../../features/classes/pages/classes-page.component').then((m) => m.ClassesPageComponent)
+  },
+  {
+    path: 'classes/create',
+    canActivate: [monitorOrAdminGuard],
+    loadComponent: () => import('../../features/classes/pages/create-class-page.component').then((m) => m.CreateClassPageComponent)
   },
   {
     path: 'championships',
@@ -110,18 +123,28 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [adminGuard],
     navigation: {
       label: 'Administración',
-      description: 'Aprobaciones y gestión interna para el equipo del club.',
+      description: 'Workspace global de membresías, reservas y control interno del club.',
       iconKey: 'admin',
       requiresAdmin: true
     },
     dashboardCard: {
       eyebrow: 'Área administrativa',
       title: 'Operaciones administrativas',
-      description: 'Centro de revisión para membresías y gestión de campeonatos.',
+      description: 'Panel global para membresías, reservas y gestión administrativa.',
       actionLabel: 'Ver administración',
       requiresAdmin: true
     },
     loadComponent: () => import('../../features/admin/pages/admin-dashboard-page.component').then((m) => m.AdminDashboardPageComponent)
+  },
+  {
+    path: 'admin/members',
+    canActivate: [adminGuard],
+    loadComponent: () => import('../../features/admin/pages/admin-members-page.component').then((m) => m.AdminMembersPageComponent)
+  },
+  {
+    path: 'admin/reservations',
+    canActivate: [adminGuard],
+    loadComponent: () => import('../../features/admin/pages/admin-reservations-page.component').then((m) => m.AdminReservationsPageComponent)
   },
   {
     path: 'admin/member-requests',
@@ -178,6 +201,7 @@ export const primaryNavigationItems: NavigationItem[] = shellRouteDefinitions.fl
     ? [
         {
           ...definition.navigation,
+          requiresAuthentication: Boolean(definition.canActivate?.length),
           route: toAbsoluteRoute(definition.path)
         }
       ]

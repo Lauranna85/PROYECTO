@@ -53,6 +53,30 @@ class MemberServiceImplTest {
     }
 
     @Test
+    void listMembersShouldUseDirectorySearchWhenQueryProvided() {
+        Member member = sampleMember();
+        when(memberRepository.searchDirectoryByQuery("archer")).thenReturn(java.util.List.of(member));
+
+        MemberProfileResponse response = memberService.listMembers("  Archer ").getFirst();
+
+        assertThat(response.lastName()).isEqualTo("Archer");
+        verify(memberRepository).searchDirectoryByQuery("archer");
+        verify(memberRepository, never()).findAllByOrderByLastNameAscFirstNameAscIdAsc();
+    }
+
+    @Test
+    void listMembersShouldFallbackToFullDirectoryWhenQueryIsBlank() {
+        Member member = sampleMember();
+        when(memberRepository.findAllByOrderByLastNameAscFirstNameAscIdAsc()).thenReturn(java.util.List.of(member));
+
+        MemberProfileResponse response = memberService.listMembers("   ").getFirst();
+
+        assertThat(response.firstName()).isEqualTo("Alice");
+        verify(memberRepository).findAllByOrderByLastNameAscFirstNameAscIdAsc();
+        verify(memberRepository, never()).searchDirectoryByQuery(any());
+    }
+
+    @Test
     void updateCurrentMemberShouldOnlyChangeEditableFields() {
         Member member = sampleMember();
         when(memberRepository.findById(7L)).thenReturn(Optional.of(member));

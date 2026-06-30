@@ -1,9 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
-import { MemberRequestDecisionResponse, PendingMemberRequest } from './admin.models';
+import { AdminMemberSummary, AdminReservationSummary, MemberRequestDecisionResponse, PendingMemberRequest } from './admin.models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
@@ -12,6 +12,20 @@ export class AdminApiService {
 
   listPendingMemberRequests(): Observable<PendingMemberRequest[]> {
     return this.httpClient.get<PendingMemberRequest[]>(`${this.environment.apiBaseUrl}/admin/member-requests/pending`);
+  }
+
+  listMembers(query?: string): Observable<AdminMemberSummary[]> {
+    let params = new HttpParams();
+
+    if (query?.trim()) {
+      params = params.set('q', query.trim());
+    }
+
+    return this.httpClient.get<AdminMemberSummary[]>(`${this.environment.apiBaseUrl}/members`, { params });
+  }
+
+  listReservations(): Observable<AdminReservationSummary[]> {
+    return this.httpClient.get<AdminReservationSummary[]>(`${this.environment.apiBaseUrl}/admin/reservations`);
   }
 
   approveMemberRequest(memberId: number): Observable<MemberRequestDecisionResponse> {

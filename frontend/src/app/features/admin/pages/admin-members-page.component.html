@@ -1,0 +1,114 @@
+<app-section-card
+  eyebrow="Administración"
+  title="Directorio de miembros"
+  description="Buscador administrativo para ubicar rápidamente personas por nombre, apellidos o número de licencia sin volcar todo el directorio de golpe."
+>
+  <div class="status-stack">
+    @if (errorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  <div class="toolbar">
+    <form class="search-panel" (ngSubmit)="searchMembers()">
+      <label class="search-field">
+        <span class="summary-label">Buscar en el directorio</span>
+        <input
+          type="search"
+          [formControl]="searchControl"
+          placeholder="Ej.: Ana López o LIC-204"
+          aria-label="Buscar miembro por nombre, apellido o número de licencia"
+        />
+      </label>
+
+      <div class="toolbar-actions">
+        <button type="submit" [disabled]="isLoading()">
+          {{ isLoading() ? 'Buscando...' : 'Buscar miembros' }}
+        </button>
+        <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="clearSearch()">
+          Limpiar búsqueda
+        </button>
+        <button type="button" class="secondary-button" [disabled]="isLoading() || !hasSearched()" (click)="loadMembers()">
+          {{ isLoading() ? 'Actualizando resultados...' : 'Actualizar resultados' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="summary-row">
+      <article class="summary-card">
+        <span class="summary-label">Miembros visibles</span>
+        <strong>{{ totals().total }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Activos</span>
+        <strong>{{ totals().active }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Pendientes</span>
+        <strong>{{ totals().pending }}</strong>
+      </article>
+    </div>
+
+  </div>
+
+  @if (isLoading()) {
+    <div class="status-box status-box--info" aria-live="polite">Cargando miembros...</div>
+  } @else if (!hasSearched()) {
+    <div class="empty-state">
+      <p>Usá el buscador para localizar miembros concretos por nombre, apellido o licencia.</p>
+    </div>
+  } @else if (members().length === 0) {
+    <div class="empty-state">
+      <p>No hay resultados para "{{ appliedQuery() }}".</p>
+    </div>
+  } @else {
+    <div class="results-caption">
+      <span class="summary-label">Consulta aplicada</span>
+      <strong>{{ appliedQuery() }}</strong>
+    </div>
+
+    <div class="member-grid">
+      @for (member of members(); track member.id) {
+        <article class="member-card">
+          <div class="member-card__header">
+            <div>
+              <span class="summary-label">Miembro #{{ member.id }}</span>
+              <h2>{{ member.firstName }} {{ member.lastName }}</h2>
+            </div>
+
+            <span class="status-pill" [class.status-pill--success]="member.accountStatus === 'ACTIVE'" [class.status-pill--muted]="member.accountStatus !== 'ACTIVE'">
+              {{ formatEnum(member.accountStatus) }}
+            </span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-card">
+              <span class="summary-label">Correo</span>
+              <strong>{{ member.email }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Tipo</span>
+              <strong>{{ formatEnum(member.memberType) }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">DNI</span>
+              <strong>{{ member.dni }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Licencia</span>
+              <strong>{{ member.licenseNumber?.trim() || 'No informada' }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Vencimiento</span>
+              <strong>{{ formatDate(member.licenseExpiryDate) }}</strong>
+            </div>
+            <div class="detail-card">
+              <span class="summary-label">Teléfono</span>
+              <strong>{{ member.phone?.trim() || 'No informado' }}</strong>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</app-section-card>
