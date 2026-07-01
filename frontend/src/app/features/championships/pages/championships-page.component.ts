@@ -1,6 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 
 import { AuthStateService } from '../../../core/auth/auth-state.service';
 import {
@@ -25,7 +24,7 @@ interface ParticipationNoticeForm {
 
 @Component({
   selector: 'app-championships-page',
-  imports: [ReactiveFormsModule, RouterLink, SectionCardComponent],
+  imports: [ReactiveFormsModule, SectionCardComponent],
   templateUrl: './championships-page.component.html',
   styleUrl: './championships-page.component.scss'
 })

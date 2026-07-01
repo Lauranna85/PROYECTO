@@ -9,17 +9,19 @@
     }
   </div>
 
-  <div class="hero-panel">
-    <div>
-      <span class="summary-label">Panorama del área</span>
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="summary-label">Panel ejecutivo</span>
       <h2>Control global del club</h2>
-      <p>Acá ves información administrativa agregada y accesos pensados para gestión. Las herramientas operativas del monitor siguen fuera de este workspace.</p>
+      <p>Acá ves información administrativa agregada y accesos pensados para gestión. La operación diaria de reservas sigue disponible aparte, mientras entrenamiento queda fuera de este workspace.</p>
     </div>
 
-    <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadWorkspaceSnapshot()">
-      {{ isLoading() ? 'Actualizando panel...' : 'Actualizar panel' }}
-    </button>
-  </div>
+    <div class="hero-actions">
+      <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadWorkspaceSnapshot()">
+        {{ isLoading() ? 'Actualizando panel...' : 'Actualizar panel' }}
+      </button>
+    </div>
+  </section>
 
   <section class="overview-grid">
     @for (card of overviewCards(); track card.label) {
@@ -30,39 +32,41 @@
     }
   </section>
 
-  <section class="workspace-section">
-    <div class="section-heading">
-      <h2>Mesas administrativas</h2>
-      <p>Accesos optimizados para lectura global, control y decisiones administrativas.</p>
-    </div>
+  <section class="dashboard-grid">
+    <section class="workspace-section">
+      <div class="section-heading">
+        <h2>Mesas administrativas</h2>
+        <p>Accesos optimizados para lectura global, control y decisiones administrativas.</p>
+      </div>
 
-    <div class="card-grid">
-      @for (card of managementCards; track card.route) {
-        <article class="workspace-card">
-          <span class="workspace-card__badge">{{ card.badge }}</span>
-          <h3>{{ card.title }}</h3>
-          <p>{{ card.description }}</p>
-          <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
-        </article>
-      }
-    </div>
-  </section>
+      <div class="card-grid">
+        @for (card of managementCards; track card.route) {
+          <article class="workspace-card">
+            <span class="workspace-card__badge">{{ card.badge }}</span>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+            <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
+          </article>
+        }
+      </div>
+    </section>
 
-  <section class="workspace-section workspace-section--muted">
-    <div class="section-heading">
-      <h2>Handoffs a monitoría</h2>
-      <p>Las revisiones operativas siguen separadas para que administración no sea una copia de las pantallas del monitor.</p>
-    </div>
+    <section class="workspace-section workspace-section--muted">
+      <div class="section-heading">
+        <h2>Acceso operativo complementario</h2>
+        <p>La operatoria diaria de reservas sigue separada para que administración mantenga foco en supervisión y control.</p>
+      </div>
 
-    <div class="card-grid card-grid--compact">
-      @for (card of operationalHandoffs; track card.route) {
-        <article class="workspace-card workspace-card--muted">
-          <span class="workspace-card__badge">{{ card.badge }}</span>
-          <h3>{{ card.title }}</h3>
-          <p>{{ card.description }}</p>
-          <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
-        </article>
-      }
-    </div>
+      <div class="card-grid card-grid--compact">
+        @for (card of operationalHandoffs; track card.route) {
+          <article class="workspace-card workspace-card--muted">
+            <span class="workspace-card__badge">{{ card.badge }}</span>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+            <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
+          </article>
+        }
+      </div>
+    </section>
   </section>
 </app-section-card>

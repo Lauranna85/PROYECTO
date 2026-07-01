@@ -3,6 +3,7 @@ package com.club.archery.member.api;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -31,7 +32,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(controllers = MemberController.class)
+@WebMvcTest(controllers = {MemberController.class, AdminMemberController.class})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, RestAuthenticationEntryPoint.class, GlobalExceptionHandler.class})
 class MemberControllerSecurityTest {
 
@@ -151,6 +152,100 @@ class MemberControllerSecurityTest {
                 .andExpect(jsonPath("$[0].firstName").value("Alice"));
 
         verify(memberService).listMembers("alice");
+    }
+
+    @Test
+    void getAdminMemberSummaryShouldAllowAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(memberService.getAdminMemberDirectorySummary()).thenReturn(new com.club.archery.member.api.dto.AdminMemberDirectorySummaryResponse(18, 12));
+
+        mockMvc.perform(get("/api/v1/admin/members/summary")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalMembers").value(18))
+                .andExpect(jsonPath("$.activeMembers").value(12));
+
+        verify(memberService).getAdminMemberDirectorySummary();
+    }
+
+    @Test
+    void updateAdminMemberShouldAllowAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(memberService.updateMemberAsAdmin(org.mockito.ArgumentMatchers.eq(11L), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(memberProfileResponse());
+
+        mockMvc.perform(put("/api/v1/admin/members/11")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Alice",
+                                  "lastName": "Archer",
+                                  "email": "alice@example.com",
+                                  "phone": "600123123",
+                                  "dni": "12345678A",
+                                  "birthDate": "2000-01-01",
+                                  "licenseNumber": "LIC-9",
+                                  "licenseExpiryDate": "2030-06-01",
+                                  "memberType": "STUDENT",
+                                  "accountStatus": "ACTIVE",
+                                  "bowType": "RECURVE",
+                                  "bowCategory": "OLYMPIC",
+                                  "competitionCategory": "U21"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7));
+
+        verify(memberService).updateMemberAsAdmin(org.mockito.ArgumentMatchers.eq(11L), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void updateAdminMemberShouldRejectDisabledStatusInGenericEditFlow() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+
+        mockMvc.perform(put("/api/v1/admin/members/11")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Alice",
+                                  "lastName": "Archer",
+                                  "email": "alice@example.com",
+                                  "phone": "600123123",
+                                  "dni": "12345678A",
+                                  "birthDate": "2000-01-01",
+                                  "licenseNumber": "LIC-9",
+                                  "licenseExpiryDate": "2030-06-01",
+                                  "memberType": "STUDENT",
+                                  "accountStatus": "DISABLED",
+                                  "bowType": "RECURVE",
+                                  "bowCategory": "OLYMPIC",
+                                  "competitionCategory": "U21"
+                                 }
+                                 """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    void deleteAdminMemberShouldAllowAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(memberService.disableMemberAsAdmin(11L, 1L))
+                .thenReturn(new com.club.archery.member.api.dto.AdminMemberActionResponse(11L, "DISABLED", "Removed."));
+
+        mockMvc.perform(delete("/api/v1/admin/members/11")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.memberId").value(11))
+                .andExpect(jsonPath("$.accountStatus").value("DISABLED"));
+
+        verify(memberService).disableMemberAsAdmin(11L, 1L);
     }
 
     private AuthenticatedMemberPrincipal principal() {

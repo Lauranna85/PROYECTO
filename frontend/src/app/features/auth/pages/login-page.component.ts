@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { resolveDefaultRouteForRoles } from '../../../shared/utils/role-policies';
 import { resolveErrorMessage } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
@@ -45,9 +46,10 @@ export class LoginPageComponent {
     this.errorMessage.set(null);
 
     try {
-      await this.authService.login(this.form.getRawValue());
+      const member = await this.authService.login(this.form.getRawValue());
 
-      const redirectTo = this.activatedRoute.snapshot.queryParamMap.get('redirectTo') ?? '/';
+      const redirectTo =
+        this.activatedRoute.snapshot.queryParamMap.get('redirectTo') ?? resolveDefaultRouteForRoles(member.roles);
       await this.router.navigateByUrl(redirectTo);
     } catch (error) {
       this.errorMessage.set(

@@ -95,6 +95,12 @@ public class Member extends BaseEntity {
         this.roles.add(Objects.requireNonNull(role));
     }
 
+    public void replaceFunctionalRole(Role role) {
+        Objects.requireNonNull(role);
+        this.roles.removeIf(existingRole -> existingRole.getCode() == RoleCode.ROLE_STUDENT || existingRole.getCode() == RoleCode.ROLE_MONITOR);
+        this.roles.add(role);
+    }
+
     public void approve() {
         this.accountStatus = AccountStatus.ACTIVE;
         this.approvedAt = LocalDateTime.now();
@@ -102,6 +108,11 @@ public class Member extends BaseEntity {
 
     public void reject() {
         this.accountStatus = AccountStatus.REJECTED;
+        this.approvedAt = null;
+    }
+
+    public void disable() {
+        this.accountStatus = AccountStatus.DISABLED;
         this.approvedAt = null;
     }
 }

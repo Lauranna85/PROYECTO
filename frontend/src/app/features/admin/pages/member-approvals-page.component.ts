@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { AdminService } from '../../../core/admin/admin.service';
 import { MemberRequestDecisionResponse, PendingMemberRequest } from '../../../core/admin/admin.models';
@@ -23,6 +23,11 @@ export class MemberApprovalsPageComponent implements OnInit {
   protected readonly formatDate = formatDate;
   protected readonly formatDateTime = formatDateTime;
   protected readonly formatEnum = formatEnum;
+  protected readonly totals = computed(() => ({
+    total: this.requests().length,
+    students: this.requests().filter((request) => request.memberType === 'STUDENT').length,
+    withLicense: this.requests().filter((request) => Boolean(request.licenseNumber?.trim())).length
+  }));
 
   ngOnInit(): void {
     void this.loadRequests();

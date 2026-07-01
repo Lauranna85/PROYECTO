@@ -1,20 +1,32 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
 import { AuthStateService } from '../auth/auth-state.service';
 import { AppShellComponent } from './app-shell.component';
+
+@Component({ template: '', standalone: true })
+class DummyRouteComponent {}
 
 describe('AppShellComponent', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
+  function appRoutes() {
+    return [
+      { path: '', component: DummyRouteComponent },
+      { path: 'admin', component: DummyRouteComponent },
+      { path: 'classes', component: DummyRouteComponent }
+    ];
+  }
+
   it('shows only public navigation for guests', async () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
-        provideRouter([]),
+        provideRouter(appRoutes()),
         {
           provide: AuthStateService,
           useValue: {
@@ -51,7 +63,7 @@ describe('AppShellComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
-        provideRouter([]),
+        provideRouter(appRoutes()),
         {
           provide: AuthStateService,
           useValue: {
@@ -109,7 +121,7 @@ describe('AppShellComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
-        provideRouter([]),
+        provideRouter(appRoutes()),
         {
           provide: AuthStateService,
           useValue: {
@@ -151,11 +163,11 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.querySelector('.settings-trigger')).not.toBeNull();
   });
 
-  it('prioritizes administrative navigation and demotes operational links for admin roles', async () => {
+  it('keeps admins in the dedicated admin shell outside the admin area too', async () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
-        provideRouter([]),
+        provideRouter(appRoutes()),
         {
           provide: AuthStateService,
           useValue: {
@@ -193,26 +205,94 @@ describe('AppShellComponent', () => {
 
     const navText = fixture.nativeElement.querySelector('nav')?.textContent ?? '';
 
+    expect(fixture.nativeElement.querySelector('.admin-shell')).not.toBeNull();
     expect(navText).toContain('Panel');
     expect(navText).toContain('Miembros');
-    expect(navText).toContain('Reservas globales');
-    expect(navText).toContain('Altas pendientes');
-    expect(navText).not.toContain('Perfil');
-    expect(navText).not.toContain('Entrenamiento');
-    expect(navText).not.toContain('Reservas operativas');
-    expect(fixture.nativeElement.textContent).toContain('Modo administración');
-    expect(fixture.nativeElement.textContent).toContain('Accesos operativos secundarios');
-    expect(fixture.nativeElement.textContent).toContain('Reservas operativas');
+    expect(navText).toContain('Reservas por fecha');
+    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
     expect(fixture.nativeElement.textContent).toContain('Perfil');
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
-    expect(fixture.nativeElement.querySelector('.settings-trigger')).not.toBeNull();
+    expect(navText).not.toContain('Campeonatos');
+    expect(navText).not.toContain('Próximos cursos');
+    expect(fixture.nativeElement.textContent).toContain('Accesos operativos complementarios');
+    expect(fixture.nativeElement.textContent).toContain('Reservas operativas');
+    expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
+    expect(fixture.nativeElement.querySelector('.settings-trigger')).toBeNull();
+  });
+
+  it('renders the dedicated admin shell when routed under /admin', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppShellComponent],
+      providers: [
+        provideRouter(appRoutes()),
+        {
+          provide: AuthStateService,
+          useValue: {
+            isAuthenticated: () => true,
+            member: () => ({
+              id: 21,
+              firstName: 'Ana',
+              lastName: 'Ruiz',
+              email: 'ana@example.com',
+              phone: null,
+              birthDate: null,
+              dni: '12345678',
+              licenseNumber: null,
+              licenseExpiryDate: null,
+              accountStatus: 'ACTIVE',
+              memberType: 'MEMBER',
+              bowType: null,
+              bowCategory: null,
+              competitionCategory: null,
+              roles: ['ROLE_ADMIN']
+            })
+          }
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            logout: async () => undefined
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AppShellComponent);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/admin');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const navText = fixture.nativeElement.querySelector('nav')?.textContent ?? '';
+    const topbarMetaText = fixture.nativeElement.querySelector('.admin-topbar__meta')?.textContent ?? '';
+
+    expect(fixture.nativeElement.querySelector('.admin-shell')).not.toBeNull();
+    expect(navText).toContain('Panel');
+    expect(navText).toContain('Miembros');
+    expect(navText).toContain('Reservas por fecha');
+    expect(navText).toContain('Altas pendientes');
+    expect(navText).not.toContain('Campeonatos');
+    expect(fixture.nativeElement.textContent).toContain('Modo administración');
+    expect(topbarMetaText).toContain('Revisar altas pendientes');
+    expect(topbarMetaText).toContain('Ver reservas administrativas');
+    expect(topbarMetaText).not.toContain('Secciones');
+    expect(topbarMetaText).not.toContain('Temporada');
+    expect(fixture.nativeElement.textContent).toContain('Accesos operativos complementarios');
+    expect(fixture.nativeElement.textContent).toContain('Reservas operativas');
+    expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
+    expect(fixture.nativeElement.textContent).toContain('Perfil');
+    expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
+    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
+    expect(fixture.nativeElement.querySelector('.settings-trigger')).toBeNull();
   });
 
   it('opens and closes the settings menu on hover without requiring a click', async () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
-        provideRouter([]),
+        provideRouter(appRoutes()),
         {
           provide: AuthStateService,
           useValue: {
@@ -272,7 +352,7 @@ describe('AppShellComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
-        provideRouter([]),
+        provideRouter(appRoutes()),
         {
           provide: AuthStateService,
           useValue: {

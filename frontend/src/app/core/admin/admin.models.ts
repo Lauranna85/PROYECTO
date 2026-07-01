@@ -32,6 +32,35 @@ export interface AdminMemberSummary {
   roles: string[];
 }
 
+export type AdminEditableAccountStatus = 'ACTIVE' | 'PENDING_APPROVAL' | 'REJECTED';
+
+export interface AdminUpdateMemberRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dni: string;
+  birthDate: string;
+  licenseNumber: string;
+  licenseExpiryDate: string;
+  memberType: string;
+  accountStatus: AdminEditableAccountStatus;
+  bowType: string | null;
+  bowCategory: string | null;
+  competitionCategory: string | null;
+}
+
+export interface AdminMemberActionResponse {
+  memberId: number;
+  accountStatus: string;
+  message: string;
+}
+
+export interface AdminMemberDirectorySummary {
+  totalMembers: number;
+  activeMembers: number;
+}
+
 export interface AdminReservationSummary {
   reservationId: number;
   memberId: number;

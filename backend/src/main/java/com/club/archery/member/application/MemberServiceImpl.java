@@ -1,13 +1,23 @@
 package com.club.archery.member.application;
 
+import com.club.archery.auth.infrastructure.RefreshTokenRepository;
+import com.club.archery.member.api.dto.AdminMemberActionResponse;
+import com.club.archery.member.api.dto.AdminMemberDirectorySummaryResponse;
+import com.club.archery.member.api.dto.AdminUpdateMemberRequest;
 import com.club.archery.member.api.dto.MemberRequestDecisionResponse;
 import com.club.archery.member.api.dto.MemberProfileResponse;
 import com.club.archery.member.api.dto.PendingMemberRequestResponse;
 import com.club.archery.member.api.dto.UpdateCurrentMemberProfileRequest;
 import com.club.archery.member.domain.AccountStatus;
 import com.club.archery.member.domain.Member;
+import com.club.archery.member.domain.MemberType;
+import com.club.archery.member.domain.Role;
+import com.club.archery.member.domain.RoleCode;
 import com.club.archery.member.infrastructure.MemberRepository;
+import com.club.archery.member.infrastructure.RoleRepository;
 import com.club.archery.member.mapper.MemberMapper;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -19,10 +29,21 @@ public class MemberServiceImpl implements MemberService {
 
     private final MemberRepository memberRepository;
     private final MemberMapper memberMapper;
+    private final RoleRepository roleRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final Clock clock;
 
-    public MemberServiceImpl(MemberRepository memberRepository, MemberMapper memberMapper) {
+    public MemberServiceImpl(
+            MemberRepository memberRepository,
+            MemberMapper memberMapper,
+            RoleRepository roleRepository,
+            RefreshTokenRepository refreshTokenRepository
+    ) {
         this.memberRepository = memberRepository;
         this.memberMapper = memberMapper;
+        this.roleRepository = roleRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.clock = Clock.systemUTC();
     }
 
     @Override
@@ -34,15 +55,26 @@ public class MemberServiceImpl implements MemberService {
     @Override
     @Transactional(readOnly = true)
     public List<MemberProfileResponse> listMembers(String query) {
-        String normalizedQuery = query == null ? "" : query.trim();
+        String normalizedQuery = normalizeQuery(query);
 
-        List<Member> members = normalizedQuery.isEmpty()
-                ? memberRepository.findAllByOrderByLastNameAscFirstNameAscIdAsc()
-                : memberRepository.searchDirectoryByQuery(normalizedQuery.toLowerCase(java.util.Locale.ROOT));
+        if (normalizedQuery.isEmpty()) {
+            return List.of();
+        }
+
+        List<Member> members = memberRepository.searchDirectoryByQuery(normalizedQuery);
 
         return members.stream()
                 .map(memberMapper::toProfileResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdminMemberDirectorySummaryResponse getAdminMemberDirectorySummary() {
+        return new AdminMemberDirectorySummaryResponse(
+                memberRepository.countByAccountStatusNot(AccountStatus.DISABLED),
+                memberRepository.countByAccountStatus(AccountStatus.ACTIVE)
+        );
     }
 
     @Override
@@ -59,6 +91,49 @@ public class MemberServiceImpl implements MemberService {
                     "La actualizacion del perfil entro en conflicto con los datos almacenados."
             );
         }
+    }
+
+    @Override
+    @Transactional
+    public MemberProfileResponse updateMemberAsAdmin(Long memberId, AdminUpdateMemberRequest request) {
+        Member member = findMember(memberId);
+
+        ensureEmailAvailable(request.email(), member.getId());
+        ensureDniAvailable(request.dni(), member.getId());
+
+        memberMapper.applyAdminProfileUpdate(member, request);
+        member.replaceFunctionalRole(resolveFunctionalRole(request.memberType()));
+
+        try {
+            return memberMapper.toProfileResponse(memberRepository.saveAndFlush(member));
+        } catch (DataIntegrityViolationException exception) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "La actualizacion del miembro entro en conflicto con los datos almacenados."
+            );
+        }
+    }
+
+    @Override
+    @Transactional
+    public AdminMemberActionResponse disableMemberAsAdmin(Long memberId, Long actingAdminId) {
+        if (memberId.equals(actingAdminId)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No se puede eliminar la cuenta del administrador autenticado desde esta pantalla."
+            );
+        }
+
+        Member member = findMember(memberId);
+        member.disable();
+        revokeActiveRefreshTokens(memberId);
+        memberRepository.save(member);
+
+        return new AdminMemberActionResponse(
+                member.getId(),
+                member.getAccountStatus().name(),
+                "Miembro deshabilitado y retirado del directorio activo correctamente."
+        );
     }
 
     @Override
@@ -103,5 +178,47 @@ public class MemberServiceImpl implements MemberService {
             throw new MemberApprovalStateException(memberId, member.getAccountStatus());
         }
         return member;
+    }
+
+    private String normalizeQuery(String query) {
+        if (query == null) {
+            return "";
+        }
+
+        return query.trim().replaceAll("\\s+", " ").toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private void ensureEmailAvailable(String email, Long currentMemberId) {
+        String normalizedEmail = email.trim().toLowerCase(java.util.Locale.ROOT);
+        memberRepository.findByEmailIgnoreCase(normalizedEmail)
+                .filter(existingMember -> !existingMember.getId().equals(currentMemberId))
+                .ifPresent(existingMember -> {
+                    throw new DuplicateMemberEmailException(normalizedEmail);
+                });
+    }
+
+    private void ensureDniAvailable(String dni, Long currentMemberId) {
+        String normalizedDni = dni.trim().toUpperCase(java.util.Locale.ROOT);
+        memberRepository.findByDniIgnoreCase(normalizedDni)
+                .filter(existingMember -> !existingMember.getId().equals(currentMemberId))
+                .ifPresent(existingMember -> {
+                    throw new DuplicateMemberDniException(normalizedDni);
+                });
+    }
+
+    private Role resolveFunctionalRole(MemberType memberType) {
+        RoleCode roleCode = switch (memberType) {
+            case STUDENT -> RoleCode.ROLE_STUDENT;
+            case MONITOR -> RoleCode.ROLE_MONITOR;
+        };
+
+        return roleRepository.findByCode(roleCode)
+                .orElseThrow(() -> new IllegalStateException("Required role seed is missing: " + roleCode.name()));
+    }
+
+    private void revokeActiveRefreshTokens(Long memberId) {
+        LocalDateTime revokedAt = LocalDateTime.now(clock);
+        refreshTokenRepository.findAllByMember_IdAndRevokedAtIsNull(memberId)
+                .forEach(refreshToken -> refreshToken.setRevokedAt(revokedAt));
     }
 }

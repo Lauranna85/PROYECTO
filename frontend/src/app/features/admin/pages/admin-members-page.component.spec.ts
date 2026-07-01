@@ -7,6 +7,10 @@ import { AdminMembersPageComponent } from './admin-members-page.component';
 
 describe('AdminMembersPageComponent', () => {
   const listMembers = vi.fn();
+  const updateMember = vi.fn();
+  const deleteMember = vi.fn();
+  const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
   beforeEach(() => {
     listMembers.mockImplementation(async (query?: string) => [
@@ -16,7 +20,7 @@ describe('AdminMembersPageComponent', () => {
         lastName: query === 'LIC-7' ? 'Licencia' : 'Archer',
         email: 'alice@example.com',
         phone: '555-0101',
-        birthDate: null,
+        birthDate: '2000-01-01',
         dni: '12345678A',
         licenseNumber: 'LIC-7',
         licenseExpiryDate: '2030-06-01',
@@ -28,6 +32,30 @@ describe('AdminMembersPageComponent', () => {
         roles: ['ROLE_STUDENT']
       }
     ]);
+
+    updateMember.mockImplementation(async (memberId: number, request: Record<string, string>) => ({
+      id: memberId,
+      firstName: request['firstName'],
+      lastName: request['lastName'],
+      email: request['email'],
+      phone: request['phone'],
+      birthDate: request['birthDate'],
+      dni: request['dni'],
+      licenseNumber: request['licenseNumber'],
+      licenseExpiryDate: request['licenseExpiryDate'],
+      accountStatus: request['accountStatus'],
+      memberType: request['memberType'],
+      bowType: request['bowType'] ?? null,
+      bowCategory: request['bowCategory'] ?? null,
+      competitionCategory: request['competitionCategory'] ?? null,
+      roles: ['ROLE_STUDENT']
+    }));
+
+    deleteMember.mockResolvedValue({
+      memberId: 7,
+      accountStatus: 'DISABLED',
+      message: 'Miembro deshabilitado y retirado del directorio activo correctamente.'
+    });
   });
 
   afterEach(() => {
@@ -35,47 +63,152 @@ describe('AdminMembersPageComponent', () => {
     vi.clearAllMocks();
   });
 
-  it('waits for an explicit search before loading members', async () => {
+  const submitEvent = { preventDefault: vi.fn() };
+
+  async function createComponent() {
     await TestBed.configureTestingModule({
       imports: [AdminMembersPageComponent],
       providers: [
         {
           provide: AdminService,
-          useValue: { listMembers }
+          useValue: { listMembers, updateMember, deleteMember }
         }
       ]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AdminMembersPageComponent);
     fixture.detectChanges();
+    return fixture;
+  }
+
+  it('waits for an explicit search before loading members', async () => {
+    const fixture = await createComponent();
+    const submitButton = fixture.debugElement.query(By.css('button[type="submit"]')).nativeElement as HTMLButtonElement;
 
     expect(listMembers).not.toHaveBeenCalled();
+    expect(submitButton.disabled).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Usá el buscador para localizar miembros concretos');
   });
 
   it('submits the query to the backend and renders matching members', async () => {
-    await TestBed.configureTestingModule({
-      imports: [AdminMembersPageComponent],
-      providers: [
-        {
-          provide: AdminService,
-          useValue: { listMembers }
-        }
-      ]
-    }).compileComponents();
+    const fixture = await createComponent();
 
-    const fixture = TestBed.createComponent(AdminMembersPageComponent);
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('  LIC-7  ');
     fixture.detectChanges();
 
-    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('LIC-7');
-    fixture.detectChanges();
+    const submitButton = fixture.debugElement.query(By.css('button[type="submit"]')).nativeElement as HTMLButtonElement;
+    expect(submitButton.disabled).toBe(false);
 
-    fixture.debugElement.query(By.css('form')).triggerEventHandler('ngSubmit');
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(listMembers).toHaveBeenCalledWith('LIC-7');
+    expect(consoleLog).toHaveBeenCalledWith('[AdminMembersPage] search triggered', expect.objectContaining({ normalizedQuery: 'LIC-7' }));
+    expect(consoleLog).toHaveBeenCalledWith('[AdminMembersPage] request success', expect.objectContaining({ normalizedQuery: 'LIC-7', resultCount: 1 }));
     expect(fixture.nativeElement.textContent).toContain('Lucía Licencia');
     expect(fixture.nativeElement.textContent).toContain('Consulta aplicada');
+  });
+
+  it('collapses internal whitespace before sending combined name queries', async () => {
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice   Archer');
+    fixture.detectChanges();
+
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+
+    expect(listMembers).toHaveBeenCalledWith('Alice Archer');
+  });
+
+  it('blocks empty searches and keeps the backend untouched', async () => {
+    const fixture = await createComponent();
+
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(listMembers).not.toHaveBeenCalled();
+    expect(consoleWarn).toHaveBeenCalledWith('[AdminMembersPage] search blocked because query is empty after normalization');
+    expect(fixture.nativeElement.textContent).toContain('Ingresá un nombre, apellido, correo o número de licencia');
+  });
+
+  it('accepts email-style identifiers used by admins in practice', async () => {
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('monitor1');
+    fixture.detectChanges();
+
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+
+    expect(listMembers).toHaveBeenCalledWith('monitor1');
+  });
+
+  it('opens the edit flow and persists member changes', async () => {
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice');
+    fixture.detectChanges();
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    (fixture.debugElement.query(By.css('.table-actions .secondary-button')).nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as { editForm: { patchValue: (value: object) => void } };
+    component.editForm.patchValue({ firstName: 'Alicia', email: 'alicia@example.com' });
+    fixture.detectChanges();
+
+    fixture.debugElement.query(By.css('.edit-panel')).triggerEventHandler('ngSubmit');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(updateMember).toHaveBeenCalledWith(7, expect.objectContaining({ firstName: 'Alicia', email: 'alicia@example.com' }));
+    expect(fixture.nativeElement.textContent).toContain('El miembro se actualizó correctamente.');
+  });
+
+  it('keeps disabled status out of the generic edit form', async () => {
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice');
+    fixture.detectChanges();
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    (fixture.debugElement.query(By.css('.table-actions .secondary-button')).nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const accountStatusOptions = Array.from(
+      fixture.nativeElement.querySelectorAll('select[formcontrolname="accountStatus"] option')
+    ).map((option) => (option as HTMLOptionElement).value);
+
+    expect(accountStatusOptions).toEqual(['ACTIVE', 'PENDING_APPROVAL', 'REJECTED']);
+    expect(accountStatusOptions).not.toContain('DISABLED');
+  });
+
+  it('confirms and removes a member from the visible results', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice');
+    fixture.detectChanges();
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    (fixture.debugElement.query(By.css('.danger-button')).nativeElement as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(deleteMember).toHaveBeenCalledWith(7);
+    expect(fixture.nativeElement.textContent).toContain('Miembro deshabilitado y retirado del directorio activo correctamente.');
+    expect(fixture.nativeElement.textContent).not.toContain('Alice Archer');
+
+    confirmSpy.mockRestore();
   });
 });

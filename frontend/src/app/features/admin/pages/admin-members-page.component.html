@@ -1,42 +1,28 @@
 <app-section-card
   eyebrow="Administración"
   title="Directorio de miembros"
-  description="Buscador administrativo para ubicar rápidamente personas por nombre, apellidos o número de licencia sin volcar todo el directorio de golpe."
+  description="Buscador administrativo para ubicar, revisar y mantener fichas reales del club sin cargar el directorio completo de golpe."
 >
   <div class="status-stack">
     @if (errorMessage(); as message) {
       <div class="status-box status-box--error" role="alert">{{ message }}</div>
     }
+
+    @if (successMessage(); as message) {
+      <div class="status-box status-box--success" aria-live="polite">{{ message }}</div>
+    }
   </div>
 
-  <div class="toolbar">
-    <form class="search-panel" (ngSubmit)="searchMembers()">
-      <label class="search-field">
-        <span class="summary-label">Buscar en el directorio</span>
-        <input
-          type="search"
-          [formControl]="searchControl"
-          placeholder="Ej.: Ana López o LIC-204"
-          aria-label="Buscar miembro por nombre, apellido o número de licencia"
-        />
-      </label>
-
-      <div class="toolbar-actions">
-        <button type="submit" [disabled]="isLoading()">
-          {{ isLoading() ? 'Buscando...' : 'Buscar miembros' }}
-        </button>
-        <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="clearSearch()">
-          Limpiar búsqueda
-        </button>
-        <button type="button" class="secondary-button" [disabled]="isLoading() || !hasSearched()" (click)="loadMembers()">
-          {{ isLoading() ? 'Actualizando resultados...' : 'Actualizar resultados' }}
-        </button>
-      </div>
-    </form>
+  <section class="hero-panel">
+    <div>
+      <span class="summary-label">Mesa de gestión</span>
+      <h3>Consulta puntual, lectura rápida y edición controlada</h3>
+      <p>Buscá por nombre, correo o licencia y administrá sólo los resultados que necesitás revisar en ese momento.</p>
+    </div>
 
     <div class="summary-row">
       <article class="summary-card">
-        <span class="summary-label">Miembros visibles</span>
+        <span class="summary-label">Resultados</span>
         <strong>{{ totals().total }}</strong>
       </article>
       <article class="summary-card">
@@ -48,67 +34,213 @@
         <strong>{{ totals().pending }}</strong>
       </article>
     </div>
+  </section>
 
-  </div>
+  <form class="search-panel" (submit)="$event.preventDefault(); searchMembers()">
+    <label class="search-field">
+      <span class="summary-label">Buscar en el directorio</span>
+      <input
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Ej.: Ana López, monitor1 o LIC-204"
+        aria-label="Buscar miembro por nombre, apellido, correo o número de licencia"
+      />
+    </label>
+
+    <p class="search-hint" aria-live="polite">
+      @if (normalizedSearchQuery()) {
+        Consulta lista: "{{ normalizedSearchQuery() }}"
+      } @else {
+        Escribí un nombre, apellido, correo o licencia para habilitar la búsqueda.
+      }
+    </p>
+
+    <div class="toolbar-actions">
+      <button type="submit" [disabled]="!canSearch()">{{ isLoading() ? 'Buscando...' : 'Buscar miembros' }}</button>
+      <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="clearSearch()">Limpiar búsqueda</button>
+      <button type="button" class="secondary-button" [disabled]="isLoading() || !hasSearched()" (click)="loadMembers()">
+        {{ isLoading() ? 'Actualizando resultados...' : 'Actualizar resultados' }}
+      </button>
+    </div>
+  </form>
 
   @if (isLoading()) {
     <div class="status-box status-box--info" aria-live="polite">Cargando miembros...</div>
   } @else if (!hasSearched()) {
     <div class="empty-state">
-      <p>Usá el buscador para localizar miembros concretos por nombre, apellido o licencia.</p>
+      <p>Usá el buscador para localizar miembros concretos por nombre, apellido, correo o licencia.</p>
     </div>
   } @else if (members().length === 0) {
     <div class="empty-state">
       <p>No hay resultados para "{{ appliedQuery() }}".</p>
     </div>
   } @else {
-    <div class="results-caption">
-      <span class="summary-label">Consulta aplicada</span>
-      <strong>{{ appliedQuery() }}</strong>
-    </div>
+    <section class="results-panel">
+      <div class="results-panel__header">
+        <div>
+          <span class="summary-label">Consulta aplicada</span>
+          <strong>{{ appliedQuery() }}</strong>
+        </div>
+        <p>Tabla administrativa con acceso directo a edición y baja del directorio visible.</p>
+      </div>
 
-    <div class="member-grid">
-      @for (member of members(); track member.id) {
-        <article class="member-card">
-          <div class="member-card__header">
-            <div>
-              <span class="summary-label">Miembro #{{ member.id }}</span>
-              <h2>{{ member.firstName }} {{ member.lastName }}</h2>
-            </div>
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Miembro</th>
+              <th>Contacto</th>
+              <th>Perfil</th>
+              <th>Licencia</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of members(); track member.id) {
+              <tr>
+                <td>
+                  <div class="cell-title">
+                    <strong>{{ member.firstName }} {{ member.lastName }}</strong>
+                    <span>#{{ member.id }} · {{ member.dni }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ member.email }}</strong>
+                    <span>{{ member.phone?.trim() || 'Sin teléfono informado' }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ formatEnum(member.memberType) }}</strong>
+                    <span>{{ formatRoles(member.roles) }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ member.licenseNumber?.trim() || 'No informada' }}</strong>
+                    <span>Vence {{ formatDate(member.licenseExpiryDate) }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="status-pill" [class.status-pill--success]="member.accountStatus === 'ACTIVE'" [class.status-pill--muted]="member.accountStatus !== 'ACTIVE'">
+                    {{ formatAccountStatus(member.accountStatus) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="secondary-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="openEditFlow(member)">
+                      {{ isEditing(member.id) ? 'Editando' : 'Modificar' }}
+                    </button>
+                    <button type="button" class="danger-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="deleteMember(member)">
+                      {{ isDeleting(member.id) ? 'Eliminando...' : 'Eliminar' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
 
-            <span class="status-pill" [class.status-pill--success]="member.accountStatus === 'ACTIVE'" [class.status-pill--muted]="member.accountStatus !== 'ACTIVE'">
-              {{ formatEnum(member.accountStatus) }}
-            </span>
-          </div>
+              @if (isEditing(member.id)) {
+                <tr class="edit-row">
+                  <td colspan="6">
+                    <form class="edit-panel" [formGroup]="editForm" (ngSubmit)="saveMember(member.id)">
+                      <div class="section-heading">
+                        <h3>Editar miembro</h3>
+                        <p>Administración de datos verificados, estado de cuenta y perfil deportivo.</p>
+                      </div>
 
-          <div class="detail-grid">
-            <div class="detail-card">
-              <span class="summary-label">Correo</span>
-              <strong>{{ member.email }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Tipo</span>
-              <strong>{{ formatEnum(member.memberType) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">DNI</span>
-              <strong>{{ member.dni }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Licencia</span>
-              <strong>{{ member.licenseNumber?.trim() || 'No informada' }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Vencimiento</span>
-              <strong>{{ formatDate(member.licenseExpiryDate) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Teléfono</span>
-              <strong>{{ member.phone?.trim() || 'No informado' }}</strong>
-            </div>
-          </div>
-        </article>
-      }
-    </div>
+                      <div class="edit-grid">
+                        <label>
+                          Nombre
+                          <input type="text" formControlName="firstName" />
+                        </label>
+                        <label>
+                          Apellidos
+                          <input type="text" formControlName="lastName" />
+                        </label>
+                        <label>
+                          Correo
+                          <input type="email" formControlName="email" />
+                        </label>
+                        <label>
+                          Teléfono
+                          <input type="tel" formControlName="phone" />
+                        </label>
+                        <label>
+                          DNI
+                          <input type="text" formControlName="dni" />
+                        </label>
+                        <label>
+                          Fecha de nacimiento
+                          <input type="date" formControlName="birthDate" />
+                        </label>
+                        <label>
+                          Licencia
+                          <input type="text" formControlName="licenseNumber" />
+                        </label>
+                        <label>
+                          Vencimiento de licencia
+                          <input type="date" formControlName="licenseExpiryDate" />
+                        </label>
+                        <label>
+                          Tipo de miembro
+                          <select formControlName="memberType">
+                            @for (option of memberTypeOptions; track option) {
+                              <option [value]="option">{{ formatEnum(option) }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label>
+                          Estado de cuenta
+                          <select formControlName="accountStatus">
+                            @for (option of accountStatusOptions; track option) {
+                              <option [value]="option">{{ formatAccountStatus(option) }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label>
+                          Tipo de arco
+                          <select formControlName="bowType">
+                            <option value="">No informado</option>
+                            @for (option of bowTypeOptions; track option) {
+                              <option [value]="option">{{ formatEnum(option) }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label>
+                          Categoría de arco
+                          <select formControlName="bowCategory">
+                            <option value="">No informada</option>
+                            @for (option of bowCategoryOptions; track option) {
+                              <option [value]="option">{{ formatEnum(option) }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label>
+                          Categoría de competición
+                          <select formControlName="competitionCategory">
+                            <option value="">No informada</option>
+                            @for (option of competitionCategoryOptions; track option) {
+                              <option [value]="option">{{ formatEnum(option) }}</option>
+                            }
+                          </select>
+                        </label>
+                      </div>
+
+                      <div class="edit-actions">
+                        <button type="button" class="secondary-button" [disabled]="isSaving(member.id)" (click)="closeEditFlow()">Cancelar</button>
+                        <button type="submit" [disabled]="editForm.invalid || isSaving(member.id) || isDeleting(member.id)">
+                          {{ isSaving(member.id) ? 'Guardando...' : 'Guardar cambios' }}
+                        </button>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
   }
 </app-section-card>

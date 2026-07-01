@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AdminService } from '../../../core/admin/admin.service';
+import { AdminMemberDirectorySummary } from '../../../core/admin/admin.models';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
 interface AdminEntryCard {
@@ -43,10 +44,10 @@ export class AdminDashboardPageComponent implements OnInit {
       badge: 'Global'
     },
     {
-      title: 'Reservas administrativas',
-      description: 'Resumen global de reservas con nombres y estados para supervisar el panorama antes de derivar acciones al flujo operativo.',
+      title: 'Reservas por fecha',
+      description: 'Consulta administrativa por día para revisar nombres, estados y cancelaciones sin salir del workspace.',
       route: '/admin/reservations',
-      actionLabel: 'Abrir reservas administrativas',
+      actionLabel: 'Abrir reservas por fecha',
       badge: 'Control'
     },
     {
@@ -55,13 +56,6 @@ export class AdminDashboardPageComponent implements OnInit {
       route: '/admin/member-requests',
       actionLabel: 'Abrir aprobaciones',
       badge: 'Pendientes'
-    },
-    {
-      title: 'Administración de campeonatos',
-      description: 'Acceso administrativo dedicado para crear campeonatos manualmente y actualizar resultados.',
-      route: '/admin/championships',
-      actionLabel: 'Abrir campeonatos',
-      badge: 'Competición'
     }
   ];
   protected readonly operationalHandoffs: readonly AdminEntryCard[] = [
@@ -70,13 +64,6 @@ export class AdminDashboardPageComponent implements OnInit {
       description: 'Los flujos cotidianos de aprobación o rechazo siguen viviendo en la pantalla operativa de reservas.',
       route: '/reservations',
       actionLabel: 'Ir a reservas operativas',
-      badge: 'Monitoría'
-    },
-    {
-      title: 'Revisión operativa de clases',
-      description: 'Las clases y sus inscripciones pendientes permanecen en entrenamiento para no mezclar trabajo administrativo con monitoría.',
-      route: '/classes',
-      actionLabel: 'Ir a entrenamiento',
       badge: 'Monitoría'
     }
   ];
@@ -90,13 +77,13 @@ export class AdminDashboardPageComponent implements OnInit {
     this.errorMessage.set(null);
 
     try {
-      const [members, reservations, pendingRequests] = await Promise.all([
-        this.adminService.listMembers(),
+      const [memberSummary, reservations, pendingRequests] = await Promise.all([
+        this.adminService.getMemberDirectorySummary(),
         this.adminService.listReservations(),
         this.adminService.listPendingMemberRequests()
       ]);
 
-      this.totalMembers.set(members.length);
+      this.applyMemberSummary(memberSummary);
       this.totalReservations.set(reservations.length);
       this.pendingMemberRequests.set(pendingRequests.length);
       this.reservationStatusTotals.set(
@@ -114,5 +101,9 @@ export class AdminDashboardPageComponent implements OnInit {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  private applyMemberSummary(summary: AdminMemberDirectorySummary): void {
+    this.totalMembers.set(summary.totalMembers);
   }
 }

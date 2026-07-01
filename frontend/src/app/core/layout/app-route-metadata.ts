@@ -151,11 +151,6 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [adminGuard],
     loadComponent: () => import('../../features/admin/pages/member-approvals-page.component').then((m) => m.MemberApprovalsPageComponent)
   },
-  {
-    path: 'admin/championships',
-    canActivate: [adminGuard],
-    loadComponent: () => import('../../features/admin/pages/admin-championships-page.component').then((m) => m.AdminChampionshipsPageComponent)
-  }
 ];
 
 const standaloneRouteDefinitions: RouteMetadata[] = [

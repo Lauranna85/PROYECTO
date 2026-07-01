@@ -3,7 +3,15 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
-import { AdminMemberSummary, AdminReservationSummary, MemberRequestDecisionResponse, PendingMemberRequest } from './admin.models';
+import {
+  AdminMemberActionResponse,
+  AdminMemberDirectorySummary,
+  AdminMemberSummary,
+  AdminUpdateMemberRequest,
+  AdminReservationSummary,
+  MemberRequestDecisionResponse,
+  PendingMemberRequest
+} from './admin.models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
@@ -22,6 +30,18 @@ export class AdminApiService {
     }
 
     return this.httpClient.get<AdminMemberSummary[]>(`${this.environment.apiBaseUrl}/members`, { params });
+  }
+
+  updateMember(memberId: number, request: AdminUpdateMemberRequest): Observable<AdminMemberSummary> {
+    return this.httpClient.put<AdminMemberSummary>(`${this.environment.apiBaseUrl}/admin/members/${memberId}`, request);
+  }
+
+  deleteMember(memberId: number): Observable<AdminMemberActionResponse> {
+    return this.httpClient.delete<AdminMemberActionResponse>(`${this.environment.apiBaseUrl}/admin/members/${memberId}`);
+  }
+
+  getMemberDirectorySummary(): Observable<AdminMemberDirectorySummary> {
+    return this.httpClient.get<AdminMemberDirectorySummary>(`${this.environment.apiBaseUrl}/admin/members/summary`);
   }
 
   listReservations(): Observable<AdminReservationSummary[]> {

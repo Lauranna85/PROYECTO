@@ -3,6 +3,7 @@ package com.club.archery.member.mapper;
 import com.club.archery.member.api.dto.MemberProfileResponse;
 import com.club.archery.member.api.dto.MemberRequestDecisionResponse;
 import com.club.archery.member.api.dto.PendingMemberRequestResponse;
+import com.club.archery.member.api.dto.AdminUpdateMemberRequest;
 import com.club.archery.member.api.dto.UpdateCurrentMemberProfileRequest;
 import com.club.archery.member.domain.AccountStatus;
 import com.club.archery.member.domain.Member;
@@ -37,6 +38,22 @@ public class MemberMapper {
         member.setFirstName(request.firstName().trim());
         member.setLastName(request.lastName().trim());
         member.setPhone(request.phone().trim());
+        member.setBowType(request.bowType());
+        member.setBowCategory(request.bowCategory());
+        member.setCompetitionCategory(request.competitionCategory());
+    }
+
+    public void applyAdminProfileUpdate(Member member, AdminUpdateMemberRequest request) {
+        member.setFirstName(request.firstName().trim());
+        member.setLastName(request.lastName().trim());
+        member.setEmail(request.email().trim().toLowerCase(java.util.Locale.ROOT));
+        member.setPhone(request.phone().trim());
+        member.setDni(request.dni().trim().toUpperCase(java.util.Locale.ROOT));
+        member.setBirthDate(request.birthDate());
+        member.setLicenseNumber(request.licenseNumber().trim());
+        member.setLicenseExpiryDate(request.licenseExpiryDate());
+        member.setMemberType(request.memberType());
+        member.setAccountStatus(request.accountStatus().toAccountStatus());
         member.setBowType(request.bowType());
         member.setBowCategory(request.bowCategory());
         member.setCompetitionCategory(request.competitionCategory());

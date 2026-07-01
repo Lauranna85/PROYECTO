@@ -82,10 +82,18 @@ describe('AdminService', () => {
     await expect(promise).resolves.toHaveLength(1);
   });
 
-  it('loads member and reservation administrative overviews', async () => {
-    const membersPromise = adminService.listMembers();
+  it('loads member summary, member search and reservation administrative overviews', async () => {
+    const summaryPromise = adminService.getMemberDirectorySummary();
 
-    const membersRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members');
+    const summaryRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/members/summary');
+    expect(summaryRequest.request.method).toBe('GET');
+    summaryRequest.flush({ totalMembers: 14, activeMembers: 11 });
+
+    await expect(summaryPromise).resolves.toMatchObject({ totalMembers: 14, activeMembers: 11 });
+
+    const membersPromise = adminService.listMembers('Alice Archer');
+
+    const membersRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members?q=Alice%20Archer');
     expect(membersRequest.request.method).toBe('GET');
     membersRequest.flush([
       {
@@ -108,6 +116,52 @@ describe('AdminService', () => {
     ]);
 
     await expect(membersPromise).resolves.toHaveLength(1);
+
+    const updatePromise = adminService.updateMember(7, {
+      firstName: 'Alicia',
+      lastName: 'Archer',
+      email: 'alice@example.com',
+      phone: '555-0101',
+      dni: '12345678A',
+      birthDate: '2000-01-01',
+      licenseNumber: 'LIC-7',
+      licenseExpiryDate: '2030-06-01',
+      memberType: 'STUDENT',
+      accountStatus: 'ACTIVE',
+      bowType: null,
+      bowCategory: null,
+      competitionCategory: null
+    });
+
+    const updateRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/members/7');
+    expect(updateRequest.request.method).toBe('PUT');
+    updateRequest.flush({
+      id: 7,
+      firstName: 'Alicia',
+      lastName: 'Archer',
+      email: 'alice@example.com',
+      phone: '555-0101',
+      birthDate: '2000-01-01',
+      dni: '12345678A',
+      licenseNumber: 'LIC-7',
+      licenseExpiryDate: '2030-06-01',
+      accountStatus: 'ACTIVE',
+      memberType: 'STUDENT',
+      bowType: null,
+      bowCategory: null,
+      competitionCategory: null,
+      roles: ['ROLE_STUDENT']
+    });
+
+    await expect(updatePromise).resolves.toMatchObject({ firstName: 'Alicia' });
+
+    const deletePromise = adminService.deleteMember(7);
+
+    const deleteRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/members/7');
+    expect(deleteRequest.request.method).toBe('DELETE');
+    deleteRequest.flush({ memberId: 7, accountStatus: 'DISABLED', message: 'Removed.' });
+
+    await expect(deletePromise).resolves.toMatchObject({ accountStatus: 'DISABLED' });
 
     const reservationsPromise = adminService.listReservations();
 

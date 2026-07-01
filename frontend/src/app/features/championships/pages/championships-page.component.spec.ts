@@ -79,7 +79,7 @@ describe('ChampionshipsPageComponent', () => {
     vi.clearAllMocks();
   });
 
-  it('shows an admin handoff instead of inline admin management', async () => {
+  it('keeps championships focused on member consultation even for admin roles', async () => {
     await configureTestingModule(['ROLE_ADMIN']);
 
     const fixture = TestBed.createComponent(ChampionshipsPageComponent);
@@ -90,8 +90,6 @@ describe('ChampionshipsPageComponent', () => {
     expect(listChampionships).toHaveBeenCalled();
     expect(getChampionship).toHaveBeenCalledWith(10);
     expect(listResults).toHaveBeenCalledWith({ memberId: 7 });
-    expect(fixture.nativeElement.textContent).toContain('Derivación administrativa');
-    expect(fixture.nativeElement.textContent).toContain('área administrativa de campeonatos');
     expect(fixture.nativeElement.textContent).not.toContain('Create championship');
     expect(fixture.nativeElement.textContent).not.toContain('Upsert result');
   });
@@ -106,7 +104,6 @@ describe('ChampionshipsPageComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Enviar aviso de participación');
-    expect(fixture.nativeElement.textContent).not.toContain('Derivación administrativa');
     expect(fixture.nativeElement.textContent).not.toContain('Create championship');
     expect(fixture.nativeElement.textContent).not.toContain('Upsert result');
   });

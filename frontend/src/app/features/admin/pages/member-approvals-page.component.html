@@ -13,11 +13,32 @@
     }
   </div>
 
-  <div class="panel-actions panel-actions--top">
+  <section class="hero-panel">
+    <div>
+      <span class="summary-label">Cola administrativa</span>
+      <h3>Validación final de altas pendientes</h3>
+      <p>Revisá datos clave, decidí la incorporación y mantené visible el estado de acceso antes de activar la membresía.</p>
+    </div>
+
     <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadRequests()">
       {{ isLoading() ? 'Actualizando solicitudes...' : 'Actualizar solicitudes pendientes' }}
     </button>
-  </div>
+  </section>
+
+  <section class="summary-row">
+    <article class="summary-card">
+      <span class="summary-label">Pendientes</span>
+      <strong>{{ totals().total }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Estudiantes</span>
+      <strong>{{ totals().students }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Con licencia</span>
+      <strong>{{ totals().withLicense }}</strong>
+    </article>
+  </section>
 
   <div class="info-box">
     <strong>Revisión de membresías</strong>
@@ -31,83 +52,94 @@
       <p>No hay solicitudes pendientes de miembros para revisar en este momento.</p>
     </div>
   } @else {
-    <div class="request-list">
-      @for (request of requests(); track request.id) {
-        <article class="request-card">
-          <div class="request-card__header">
-            <div>
-              <span class="summary-label">Solicitud de miembro #{{ request.id }}</span>
-              <h2>{{ request.firstName }} {{ request.lastName }}</h2>
-            </div>
+    <section class="table-panel">
+      <div class="table-panel__header">
+        <div>
+          <span class="summary-label">Solicitudes activas</span>
+          <strong>{{ requests().length }} casos en revisión</strong>
+        </div>
+        <p>Decisión directa por fila con trazabilidad básica de alta y documentación.</p>
+      </div>
 
-            <span class="status-pill status-pill--muted">{{ formatEnum(request.accountStatus) }}</span>
-          </div>
-
-          <div class="detail-grid">
-            <div class="detail-card">
-              <span class="summary-label">Correo electrónico</span>
-              <strong>{{ request.email }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Teléfono</span>
-              <strong>{{ request.phone?.trim() || 'No informado' }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">DNI</span>
-              <strong>{{ request.dni }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Tipo de miembro</span>
-              <strong>{{ formatEnum(request.memberType) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Fecha de nacimiento</span>
-              <strong>{{ formatDate(request.birthDate) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Solicitada el</span>
-              <strong>{{ formatDateTime(request.createdAt) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Número de licencia</span>
-              <strong>{{ request.licenseNumber?.trim() || 'No informado' }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Vencimiento de la licencia</span>
-              <strong>{{ formatDate(request.licenseExpiryDate) }}</strong>
-            </div>
-          </div>
-
-          <div class="panel-actions">
-            <button type="button" class="secondary-button" [disabled]="isBusy(request.id)" (click)="approve(request.id)">
-              {{ isBusy(request.id) ? 'Guardando decisión...' : 'Aprobar' }}
-            </button>
-            <button type="button" class="danger-button" [disabled]="isBusy(request.id)" (click)="reject(request.id)">
-              {{ isBusy(request.id) ? 'Guardando decisión...' : 'Rechazar' }}
-            </button>
-          </div>
-        </article>
-      }
-    </div>
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Solicitante</th>
+              <th>Contacto</th>
+              <th>Perfil</th>
+              <th>Licencia</th>
+              <th>Alta solicitada</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (request of requests(); track request.id) {
+              <tr>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ request.firstName }} {{ request.lastName }}</strong>
+                    <span>#{{ request.id }} · {{ request.dni }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ request.email }}</strong>
+                    <span>{{ request.phone?.trim() || 'Sin teléfono informado' }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ formatEnum(request.memberType) }}</strong>
+                    <span>Nacimiento {{ formatDate(request.birthDate) }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ request.licenseNumber?.trim() || 'No informada' }}</strong>
+                    <span>Vence {{ formatDate(request.licenseExpiryDate) }}</span>
+                  </div>
+                </td>
+                <td>{{ formatDateTime(request.createdAt) }}</td>
+                <td>
+                  <span class="status-pill status-pill--muted">{{ formatEnum(request.accountStatus) }}</span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button type="button" class="secondary-button" [disabled]="isBusy(request.id)" (click)="approve(request.id)">
+                      {{ isBusy(request.id) ? 'Guardando decisión...' : 'Aprobar' }}
+                    </button>
+                    <button type="button" class="danger-button" [disabled]="isBusy(request.id)" (click)="reject(request.id)">
+                      {{ isBusy(request.id) ? 'Guardando decisión...' : 'Rechazar' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
   }
 
   @if (latestDecision(); as decision) {
     <div class="latest-decision">
       <div class="section-heading">
-        <h2>Última decisión</h2>
+        <h3>Última decisión</h3>
         <p>Resumen de la acción de revisión de membresía más reciente realizada correctamente en esta sesión.</p>
       </div>
 
-      <div class="detail-grid">
-        <div class="detail-card">
+      <div class="decision-grid">
+        <div class="decision-card">
           <span class="summary-label">Miembro</span>
           <strong>#{{ decision.memberId }}</strong>
         </div>
-        <div class="detail-card">
+        <div class="decision-card">
           <span class="summary-label">Estado</span>
           <strong>{{ formatEnum(decision.accountStatus) }}</strong>
         </div>
-        <div class="detail-card">
+        <div class="decision-card">
           <span class="summary-label">Aprobada el</span>
           <strong>{{ formatDateTime(decision.approvedAt, 'Sin aprobar') }}</strong>
         </div>

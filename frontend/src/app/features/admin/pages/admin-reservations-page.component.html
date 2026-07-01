@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Administración"
-  title="Panorama administrativo de reservas"
-  description="Panel de supervisión global para revisar volumen, estados y contexto antes de pasar a una acción operativa."
+  title="Reservas administrativas por fecha"
+  description="Consulta diaria de reservas y cancelaciones desde una fecha seleccionada, sin mezclar la operatoria directa."
 >
   <div class="status-stack">
     @if (errorMessage(); as message) {
@@ -9,34 +9,52 @@
     }
   </div>
 
-  <div class="toolbar">
-    <div class="summary-row">
-      <article class="summary-card">
-        <span class="summary-label">Total</span>
-        <strong>{{ totals().total }}</strong>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Pendientes</span>
-        <strong>{{ totals().pending }}</strong>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Aprobadas</span>
-        <strong>{{ totals().approved }}</strong>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Canceladas</span>
-        <strong>{{ totals().cancelled }}</strong>
-      </article>
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="summary-label">Consulta por fecha</span>
+      <h3>Seleccioná un día para revisar reservas y cancelaciones</h3>
+      <p>La fecha elegida filtra el listado administrativo disponible para que puedas revisar con claridad quién reservó, qué se canceló y en qué estado quedó cada solicitud.</p>
     </div>
 
-    <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadReservations()">
-      {{ isLoading() ? 'Actualizando panorama...' : 'Actualizar panorama' }}
-    </button>
-  </div>
+    <div class="hero-actions">
+      <label class="date-filter">
+        <span>Fecha de consulta</span>
+        <input type="date" [value]="selectedDate()" (input)="updateSelectedDate($any($event.target).value)" />
+      </label>
+
+      <div class="panel-actions">
+        <button type="button" class="secondary-button" [disabled]="selectedDate() === today" (click)="resetSelectedDate()">
+          Volver a hoy
+        </button>
+        <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadReservations()">
+          {{ isLoading() ? 'Actualizando reservas...' : 'Actualizar reservas' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-row">
+    <article class="summary-card">
+      <span class="summary-label">Del día</span>
+      <strong>{{ totals().total }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Pendientes</span>
+      <strong>{{ totals().pending }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Aprobadas</span>
+      <strong>{{ totals().approved }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Canceladas</span>
+      <strong>{{ totals().cancelled }}</strong>
+    </article>
+  </section>
 
   <div class="info-box">
-    <strong>Qué podés hacer acá</strong>
-    <p>Esta pantalla sirve para supervisar, detectar incidencias y decidir dónde intervenir. No aprueba, rechaza ni cancela directamente. Para actuar sobre una solicitud concreta, usá la pantalla operativa de <a routerLink="/reservations">reservas</a>.</p>
+    <strong>{{ selectedDateLabel() }}</strong>
+    <p>No aprueba, rechaza ni cancela directamente. La fecha trabaja sobre el listado administrativo ya cargado. Si necesitás refrescar estados antes de revisar el día, actualizá este panel. Para actuar sobre una solicitud concreta, usá la pantalla operativa de <a routerLink="/reservations">reservas</a>.</p>
   </div>
 
   @if (isLoading()) {
@@ -45,56 +63,69 @@
     <div class="empty-state">
       <p>No hay reservas registradas para mostrar en este momento.</p>
     </div>
-  } @else {
-    <div class="reservation-grid">
-      @for (reservation of reservations(); track reservation.reservationId) {
-        <article class="reservation-card">
-          <div class="reservation-card__header">
-            <div>
-              <span class="summary-label">Reserva #{{ reservation.reservationId }}</span>
-              <h2>{{ reservation.memberFullName }}</h2>
-            </div>
-
-            <span class="status-pill" [class.status-pill--success]="reservation.status === 'APPROVED'" [class.status-pill--muted]="reservation.status !== 'APPROVED'">
-              {{ formatEnum(reservation.status) }}
-            </span>
-          </div>
-
-          <div class="detail-grid">
-            <div class="detail-card">
-              <span class="summary-label">Fecha</span>
-              <strong>{{ formatDate(reservation.reservationDate) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Turno</span>
-              <strong>{{ formatEnum(reservation.timeSlot) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Blanco</span>
-              <strong>{{ reservation.targetCode }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Tipo de solicitud</span>
-              <strong>{{ formatEnum(reservation.requestType) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Creada el</span>
-              <strong>{{ formatDateTime(reservation.createdAt) }}</strong>
-            </div>
-            <div class="detail-card">
-              <span class="summary-label">Aprobada el</span>
-              <strong>{{ formatDateTime(reservation.approvedAt, 'Sin aprobar') }}</strong>
-            </div>
-          </div>
-
-          @if (reservation.notes?.trim()) {
-            <div class="notes-box">
-              <span class="summary-label">Notas</span>
-              <p>{{ reservation.notes }}</p>
-            </div>
-          }
-        </article>
-      }
+  } @else if (filteredReservations().length === 0) {
+    <div class="empty-state">
+      <p>No hay reservas ni cancelaciones registradas para {{ selectedDateLabel() }}.</p>
     </div>
+  } @else {
+    <section class="table-panel">
+      <div class="table-panel__header">
+        <div>
+          <span class="summary-label">Reservas del día</span>
+          <strong>{{ filteredReservations().length }} reservas visibles</strong>
+        </div>
+        <p>Lectura rápida por socio, franja, tipo de solicitud, cancelaciones y momento de aprobación.</p>
+      </div>
+
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Miembro</th>
+              <th>Fecha</th>
+              <th>Turno</th>
+              <th>Blanco</th>
+              <th>Solicitud</th>
+              <th>Estado</th>
+              <th>Trazabilidad</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reservation of filteredReservations(); track reservation.reservationId) {
+              <tr>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ reservation.memberFullName }}</strong>
+                    <span>Reserva #{{ reservation.reservationId }}</span>
+                  </div>
+                </td>
+                <td>{{ formatDate(reservation.reservationDate) }}</td>
+                <td>{{ formatEnum(reservation.timeSlot) }}</td>
+                <td>{{ reservation.targetCode }}</td>
+                <td>{{ formatEnum(reservation.requestType) }}</td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.status-pill--success]="reservation.status === 'APPROVED'"
+                    [class.status-pill--warning]="reservation.status === 'PENDING'"
+                    [class.status-pill--muted]="reservation.status === 'CANCELLED'"
+                  >
+                    {{ formatEnum(reservation.status) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <span>Creada {{ formatDateTime(reservation.createdAt) }}</span>
+                    <span>Aprobada {{ formatDateTime(reservation.approvedAt, 'Sin aprobar') }}</span>
+                  </div>
+                </td>
+                <td>{{ reservation.notes?.trim() || 'Sin notas' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
   }
 </app-section-card>

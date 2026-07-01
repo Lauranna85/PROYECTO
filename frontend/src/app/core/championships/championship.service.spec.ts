@@ -99,43 +99,4 @@ describe('ChampionshipService', () => {
     await expect(promise).resolves.toMatchObject({ noticeId: 31, championshipId: 12 });
   });
 
-  it('creates championships and upserts results for admins', async () => {
-    const createPromise = championshipService.createChampionship({
-      name: 'Outdoor Open',
-      modality: 'TARGET',
-      environmentType: 'OUTDOOR',
-      location: 'Seville',
-      startDate: '2026-07-10',
-      endDate: '2026-07-12',
-      externalUrl: 'https://example.com/outdoor-open',
-      active: true
-    });
-
-    const createRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/championships');
-    expect(createRequest.request.method).toBe('POST');
-    expect(createRequest.request.body.name).toBe('Outdoor Open');
-    createRequest.flush({ id: 44, name: 'Outdoor Open', active: true });
-    await expect(createPromise).resolves.toMatchObject({ id: 44, name: 'Outdoor Open' });
-
-    const upsertPromise = championshipService.upsertResult(44, 7, {
-      rankingPosition: 1,
-      score: 612,
-      wonChampionship: true,
-      notes: 'Club champion'
-    });
-
-    const upsertRequest = httpTestingController.expectOne(
-      'http://localhost:8080/api/v1/admin/championships/44/results/7'
-    );
-    expect(upsertRequest.request.method).toBe('PUT');
-    expect(upsertRequest.request.body).toEqual({
-      rankingPosition: 1,
-      score: 612,
-      wonChampionship: true,
-      notes: 'Club champion'
-    });
-    upsertRequest.flush({ resultId: 55, championshipId: 44, memberId: 7, rankingPosition: 1, score: 612, wonChampionship: true });
-
-    await expect(upsertPromise).resolves.toMatchObject({ resultId: 55, championshipId: 44, memberId: 7 });
-  });
 });

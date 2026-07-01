@@ -25,9 +25,11 @@ describe('app route metadata', () => {
   it('keeps the member championships metadata separate from admin management', () => {
     const championshipsNavigation = primaryNavigationItems.find((item) => item.route === '/championships');
     const championshipsCard = dashboardCards.find((card) => card.route === '/championships');
+    const adminChampionshipRoute = shellChildRoutes.find((route) => route.path === 'admin/championships');
 
     expect(championshipsNavigation?.description).toBe('Calendario competitivo, resultados y avisos del club.');
     expect(championshipsCard?.description).toBe('Seguimiento de competiciones, resultados publicados y participación.');
+    expect(adminChampionshipRoute).toBeUndefined();
   });
 
   it('registers a dedicated privileged classes creation route', () => {

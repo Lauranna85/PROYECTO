@@ -4,6 +4,10 @@ const STUDENT_ROLE = 'ROLE_STUDENT';
 
 type MemberRoles = readonly string[] | null | undefined;
 
+export function resolveDefaultRouteForRoles(roles: MemberRoles): string {
+  return isAdminRole(roles) ? '/admin' : '/';
+}
+
 export function isAdminRole(roles: MemberRoles): boolean {
   return roles?.includes(ADMIN_ROLE) ?? false;
 }

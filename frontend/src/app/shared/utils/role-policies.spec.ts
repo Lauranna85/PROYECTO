@@ -1,4 +1,10 @@
-import { filterAdminOnlyItems, isAdminRole, isMonitorOrAdminRole, isStudentRole } from './role-policies';
+import {
+  filterAdminOnlyItems,
+  isAdminRole,
+  isMonitorOrAdminRole,
+  isStudentRole,
+  resolveDefaultRouteForRoles
+} from './role-policies';
 
 describe('role policies', () => {
   it('treats admins as admin-only and privileged', () => {
@@ -33,5 +39,12 @@ describe('role policies', () => {
 
     expect(filterAdminOnlyItems(items, ['ROLE_STUDENT'])).toEqual([{ label: 'Profile' }]);
     expect(filterAdminOnlyItems(items, ['ROLE_ADMIN'])).toEqual(items);
+  });
+
+  it('resolves the admin dashboard as the default route for admins', () => {
+    expect(resolveDefaultRouteForRoles(['ROLE_ADMIN'])).toBe('/admin');
+    expect(resolveDefaultRouteForRoles(['ROLE_MONITOR'])).toBe('/');
+    expect(resolveDefaultRouteForRoles(['ROLE_STUDENT'])).toBe('/');
+    expect(resolveDefaultRouteForRoles(undefined)).toBe('/');
   });
 });

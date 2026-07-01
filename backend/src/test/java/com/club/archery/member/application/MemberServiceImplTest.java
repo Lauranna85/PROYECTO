@@ -7,7 +7,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.club.archery.auth.infrastructure.RefreshTokenRepository;
+import com.club.archery.member.api.dto.AdminMemberActionResponse;
+import com.club.archery.member.api.dto.AdminEditableAccountStatus;
+import com.club.archery.member.api.dto.AdminUpdateMemberRequest;
 import com.club.archery.member.api.dto.MemberProfileResponse;
+import com.club.archery.member.api.dto.AdminMemberDirectorySummaryResponse;
 import com.club.archery.member.api.dto.UpdateCurrentMemberProfileRequest;
 import com.club.archery.member.domain.AccountStatus;
 import com.club.archery.member.domain.BowCategory;
@@ -18,6 +23,7 @@ import com.club.archery.member.domain.MemberType;
 import com.club.archery.member.domain.Role;
 import com.club.archery.member.domain.RoleCode;
 import com.club.archery.member.infrastructure.MemberRepository;
+import com.club.archery.member.infrastructure.RoleRepository;
 import com.club.archery.member.mapper.MemberMapper;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -33,11 +39,17 @@ class MemberServiceImplTest {
     @Mock
     private MemberRepository memberRepository;
 
+    @Mock
+    private RoleRepository roleRepository;
+
+    @Mock
+    private RefreshTokenRepository refreshTokenRepository;
+
     private MemberServiceImpl memberService;
 
     @BeforeEach
     void setUp() {
-        memberService = new MemberServiceImpl(memberRepository, new MemberMapper());
+        memberService = new MemberServiceImpl(memberRepository, new MemberMapper(), roleRepository, refreshTokenRepository);
     }
 
     @Test
@@ -55,24 +67,21 @@ class MemberServiceImplTest {
     @Test
     void listMembersShouldUseDirectorySearchWhenQueryProvided() {
         Member member = sampleMember();
-        when(memberRepository.searchDirectoryByQuery("archer")).thenReturn(java.util.List.of(member));
+        when(memberRepository.searchDirectoryByQuery("alice archer")).thenReturn(java.util.List.of(member));
 
-        MemberProfileResponse response = memberService.listMembers("  Archer ").getFirst();
+        MemberProfileResponse response = memberService.listMembers("  Alice   Archer ").getFirst();
 
         assertThat(response.lastName()).isEqualTo("Archer");
-        verify(memberRepository).searchDirectoryByQuery("archer");
+        verify(memberRepository).searchDirectoryByQuery("alice archer");
         verify(memberRepository, never()).findAllByOrderByLastNameAscFirstNameAscIdAsc();
     }
 
     @Test
-    void listMembersShouldFallbackToFullDirectoryWhenQueryIsBlank() {
-        Member member = sampleMember();
-        when(memberRepository.findAllByOrderByLastNameAscFirstNameAscIdAsc()).thenReturn(java.util.List.of(member));
+    void listMembersShouldReturnEmptyListWhenQueryIsBlank() {
+        java.util.List<MemberProfileResponse> response = memberService.listMembers("   ");
 
-        MemberProfileResponse response = memberService.listMembers("   ").getFirst();
-
-        assertThat(response.firstName()).isEqualTo("Alice");
-        verify(memberRepository).findAllByOrderByLastNameAscFirstNameAscIdAsc();
+        assertThat(response).isEmpty();
+        verify(memberRepository, never()).findAllByOrderByLastNameAscFirstNameAscIdAsc();
         verify(memberRepository, never()).searchDirectoryByQuery(any());
     }
 
@@ -104,6 +113,109 @@ class MemberServiceImplTest {
         assertThat(member.getLicenseNumber()).isEqualTo("LIC-9");
         assertThat(member.getAccountStatus()).isEqualTo(AccountStatus.ACTIVE);
         verify(memberRepository).saveAndFlush(member);
+    }
+
+    @Test
+    void getAdminMemberDirectorySummaryShouldReturnAggregatedCounts() {
+        when(memberRepository.countByAccountStatusNot(AccountStatus.DISABLED)).thenReturn(18L);
+        when(memberRepository.countByAccountStatus(AccountStatus.ACTIVE)).thenReturn(12L);
+
+        AdminMemberDirectorySummaryResponse response = memberService.getAdminMemberDirectorySummary();
+
+        assertThat(response.totalMembers()).isEqualTo(18L);
+        assertThat(response.activeMembers()).isEqualTo(12L);
+    }
+
+    @Test
+    void updateMemberAsAdminShouldChangeAdministrativeFieldsAndFunctionalRole() {
+        Member member = sampleMember();
+        Role monitorRole = new Role();
+        monitorRole.setCode(RoleCode.ROLE_MONITOR);
+        monitorRole.setDescription("Monitor");
+
+        when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+        when(memberRepository.findByEmailIgnoreCase("coach@example.com")).thenReturn(Optional.empty());
+        when(memberRepository.findByDniIgnoreCase("87654321Z")).thenReturn(Optional.empty());
+        when(roleRepository.findByCode(RoleCode.ROLE_MONITOR)).thenReturn(Optional.of(monitorRole));
+        when(memberRepository.saveAndFlush(any(Member.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        MemberProfileResponse response = memberService.updateMemberAsAdmin(7L, new AdminUpdateMemberRequest(
+                "Coach",
+                "Archer",
+                "coach@example.com",
+                "699888777",
+                "87654321z",
+                LocalDate.of(1995, 5, 5),
+                "LIC-77",
+                LocalDate.of(2031, 7, 1),
+                MemberType.MONITOR,
+                AdminEditableAccountStatus.REJECTED,
+                BowType.COMPOUND,
+                BowCategory.COMPOUND,
+                CompetitionCategory.U21
+        ));
+
+        assertThat(response.email()).isEqualTo("coach@example.com");
+        assertThat(response.dni()).isEqualTo("87654321Z");
+        assertThat(response.memberType()).isEqualTo("MONITOR");
+        assertThat(response.accountStatus()).isEqualTo("REJECTED");
+        assertThat(response.roles()).containsExactly("ROLE_MONITOR");
+    }
+
+    @Test
+    void updateMemberAsAdminShouldOnlyAcceptEditableAccountStatuses() {
+        Member member = sampleMember();
+        Role monitorRole = new Role();
+        monitorRole.setCode(RoleCode.ROLE_MONITOR);
+        monitorRole.setDescription("Monitor");
+
+        when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+        when(memberRepository.findByEmailIgnoreCase("coach@example.com")).thenReturn(Optional.empty());
+        when(memberRepository.findByDniIgnoreCase("87654321Z")).thenReturn(Optional.empty());
+        when(roleRepository.findByCode(RoleCode.ROLE_MONITOR)).thenReturn(Optional.of(monitorRole));
+        when(memberRepository.saveAndFlush(any(Member.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        MemberProfileResponse response = memberService.updateMemberAsAdmin(7L, new AdminUpdateMemberRequest(
+                "Coach",
+                "Archer",
+                "coach@example.com",
+                "699888777",
+                "87654321z",
+                LocalDate.of(1995, 5, 5),
+                "LIC-77",
+                LocalDate.of(2031, 7, 1),
+                MemberType.MONITOR,
+                AdminEditableAccountStatus.ACTIVE,
+                BowType.COMPOUND,
+                BowCategory.COMPOUND,
+                CompetitionCategory.U21
+        ));
+
+        assertThat(response.accountStatus()).isEqualTo("ACTIVE");
+        verify(memberRepository).findByEmailIgnoreCase("coach@example.com");
+        verify(memberRepository).findByDniIgnoreCase("87654321Z");
+        verify(memberRepository).saveAndFlush(any(Member.class));
+        verify(refreshTokenRepository, never()).findAllByMember_IdAndRevokedAtIsNull(any());
+    }
+
+    @Test
+    void disableMemberAsAdminShouldDisableMemberAndRevokeRefreshTokens() {
+        Member member = sampleMember();
+        when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
+
+        AdminMemberActionResponse response = memberService.disableMemberAsAdmin(7L, 1L);
+
+        assertThat(response.accountStatus()).isEqualTo("DISABLED");
+        assertThat(member.getAccountStatus()).isEqualTo(AccountStatus.DISABLED);
+        verify(refreshTokenRepository).findAllByMember_IdAndRevokedAtIsNull(7L);
+        verify(memberRepository).save(member);
+    }
+
+    @Test
+    void disableMemberAsAdminShouldRejectSelfDeletion() {
+        assertThatThrownBy(() -> memberService.disableMemberAsAdmin(7L, 7L))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("No se puede eliminar la cuenta del administrador autenticado");
     }
 
     @Test

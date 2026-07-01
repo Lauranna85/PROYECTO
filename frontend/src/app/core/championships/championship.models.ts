@@ -46,37 +46,6 @@ export interface ChampionshipParticipationNoticeResponse {
   updatedAt: string;
 }
 
-export interface CreateChampionshipRequest {
-  name: string;
-  modality: ChampionshipModality;
-  environmentType: ChampionshipEnvironmentType;
-  location: string;
-  startDate: string;
-  endDate: string;
-  externalUrl: string | null;
-  active: boolean;
-}
-
-export interface AdminChampionshipResponse {
-  id: number;
-  name: string;
-  modality: ChampionshipModality;
-  environmentType: ChampionshipEnvironmentType;
-  location: string;
-  startDate: string;
-  endDate: string;
-  sourceType: string;
-  externalUrl: string | null;
-  active: boolean;
-}
-
-export interface UpsertChampionshipResultRequest {
-  rankingPosition: number;
-  score: number;
-  wonChampionship: boolean;
-  notes: string | null;
-}
-
 export interface ChampionshipListFilters {
   q?: string | null;
   active?: boolean | null;

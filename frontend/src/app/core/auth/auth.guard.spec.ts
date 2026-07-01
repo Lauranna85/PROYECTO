@@ -68,11 +68,25 @@ describe('authGuard', () => {
   it('redirects authenticated users away from the guest-only login route', () => {
     const authState = TestBed.inject(AuthStateService);
     vi.mocked(authState.isAuthenticated).mockReturnValue(true);
+    vi.mocked(authState.member).mockReturnValue({ roles: ['ROLE_STUDENT'] } as never);
 
     const result = TestBed.runInInjectionContext(() => guestOnlyGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
 
     expect(result).toEqual({
       commands: ['/'],
+      queryParams: {}
+    });
+  });
+
+  it('redirects authenticated admins away from the guest-only login route to /admin', () => {
+    const authState = TestBed.inject(AuthStateService);
+    vi.mocked(authState.isAuthenticated).mockReturnValue(true);
+    vi.mocked(authState.member).mockReturnValue({ roles: ['ROLE_ADMIN'] } as never);
+
+    const result = TestBed.runInInjectionContext(() => guestOnlyGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
+
+    expect(result).toEqual({
+      commands: ['/admin'],
       queryParams: {}
     });
   });

@@ -4,16 +4,13 @@ import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
 import {
-  AdminChampionshipResponse,
   ChampionshipDetail,
   ChampionshipListFilters,
   ChampionshipParticipationNoticeRequest,
   ChampionshipParticipationNoticeResponse,
   ChampionshipResult,
   ChampionshipResultFilters,
-  ChampionshipSummary,
-  CreateChampionshipRequest,
-  UpsertChampionshipResultRequest
+  ChampionshipSummary
 } from './championship.models';
 
 @Injectable({ providedIn: 'root' })
@@ -59,21 +56,6 @@ export class ChampionshipApiService {
   ): Observable<ChampionshipParticipationNoticeResponse> {
     return this.httpClient.post<ChampionshipParticipationNoticeResponse>(
       `${this.environment.apiBaseUrl}/championships/${championshipId}/participation-notices`,
-      request
-    );
-  }
-
-  createChampionship(request: CreateChampionshipRequest): Observable<AdminChampionshipResponse> {
-    return this.httpClient.post<AdminChampionshipResponse>(`${this.environment.apiBaseUrl}/admin/championships`, request);
-  }
-
-  upsertResult(
-    championshipId: number,
-    memberId: number,
-    request: UpsertChampionshipResultRequest
-  ): Observable<ChampionshipResult> {
-    return this.httpClient.put<ChampionshipResult>(
-      `${this.environment.apiBaseUrl}/admin/championships/${championshipId}/results/${memberId}`,
       request
     );
   }
