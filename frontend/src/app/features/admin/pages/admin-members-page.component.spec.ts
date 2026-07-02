@@ -107,7 +107,7 @@ describe('AdminMembersPageComponent', () => {
     expect(consoleLog).toHaveBeenCalledWith('[AdminMembersPage] search triggered', expect.objectContaining({ normalizedQuery: 'LIC-7' }));
     expect(consoleLog).toHaveBeenCalledWith('[AdminMembersPage] request success', expect.objectContaining({ normalizedQuery: 'LIC-7', resultCount: 1 }));
     expect(fixture.nativeElement.textContent).toContain('Lucía Licencia');
-    expect(fixture.nativeElement.textContent).toContain('Consulta aplicada');
+    expect(fixture.nativeElement.textContent).not.toContain('Consulta aplicada');
   });
 
   it('collapses internal whitespace before sending combined name queries', async () => {

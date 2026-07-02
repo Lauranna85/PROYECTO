@@ -70,30 +70,31 @@
               class="admin-nav-link"
             >
               <span class="admin-nav-link__label">{{ item.label }}</span>
-              <span class="admin-nav-link__description">{{ item.description }}</span>
             </a>
           }
         </nav>
 
-        <section class="admin-operations-panel" aria-label="Accesos operativos complementarios">
-          <div class="admin-operations-panel__copy">
-            <span class="summary-label">Accesos operativos complementarios</span>
-            <p>La operatoria diaria de reservas sigue disponible por acceso directo, sin mover el foco del workspace administrativo.</p>
-          </div>
+        @if (!isAdminHomeRoute()) {
+          <section class="admin-operations-panel" aria-label="Accesos operativos complementarios">
+            <div class="admin-operations-panel__copy">
+              <span class="summary-label">Accesos operativos complementarios</span>
+              <p>La operatoria diaria de reservas sigue disponible por acceso directo, sin mover el foco del panel administrativo.</p>
+            </div>
 
-          <div class="admin-operations-panel__links">
-            @for (link of adminOperationalLinks; track link.route) {
-              <a
-                [routerLink]="link.route"
-                routerLinkActive="active"
-                [routerLinkActiveOptions]="{ exact: true }"
-                class="admin-operations-link"
-              >
-                {{ link.label }}
-              </a>
-            }
-          </div>
-        </section>
+            <div class="admin-operations-panel__links">
+              @for (link of adminOperationalLinks; track link.route) {
+                <a
+                  [routerLink]="link.route"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  class="admin-operations-link"
+                >
+                  {{ link.label }}
+                </a>
+              }
+            </div>
+          </section>
+        }
 
         @if (isAuthenticated()) {
           <section class="admin-account-panel" aria-label="Accesos de perfil y sesión">
@@ -125,25 +126,6 @@
       </aside>
 
       <div class="admin-main">
-        <header class="admin-topbar">
-          <div class="admin-topbar__intro">
-            <p class="eyebrow">{{ adminSection().label }}</p>
-            <h2>{{ adminSection().description }}</h2>
-            <p class="summary">Espacio de gestión con lectura global, control interno y continuidad sobre los flujos reales ya construidos.</p>
-          </div>
-
-          <div class="admin-topbar__meta">
-            @for (action of adminTopbarActions(); track action.route) {
-              <a [routerLink]="action.route" class="admin-summary-chip admin-summary-chip--link">
-                <span class="summary-label">{{ action.label }}</span>
-                <strong>{{ action.title }}</strong>
-                <span class="admin-summary-chip__description">{{ action.description }}</span>
-              </a>
-            }
-
-          </div>
-        </header>
-
         <main class="page-content page-content--admin">
           <router-outlet />
         </main>

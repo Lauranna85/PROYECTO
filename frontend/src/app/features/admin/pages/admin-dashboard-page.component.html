@@ -1,7 +1,6 @@
 <app-section-card
   eyebrow="Administración"
-  title="Workspace administrativo"
-  description="Panel global para controlar membresías, reservas y tareas internas sin mezclar la experiencia de monitoría."
+  title="Panel administrativo"
 >
   <div class="status-stack">
     @if (errorMessage(); as message) {
@@ -9,64 +8,19 @@
     }
   </div>
 
-  <section class="hero-panel">
-    <div class="hero-copy">
-      <span class="summary-label">Panel ejecutivo</span>
-      <h2>Control global del club</h2>
-      <p>Acá ves información administrativa agregada y accesos pensados para gestión. La operación diaria de reservas sigue disponible aparte, mientras entrenamiento queda fuera de este workspace.</p>
-    </div>
+  <div class="dashboard-actions">
+    <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadWorkspaceSnapshot()">
+      {{ isLoading() ? 'Actualizando panel...' : 'Actualizar panel' }}
+    </button>
+  </div>
 
-    <div class="hero-actions">
-      <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadWorkspaceSnapshot()">
-        {{ isLoading() ? 'Actualizando panel...' : 'Actualizar panel' }}
-      </button>
-    </div>
-  </section>
-
-  <section class="overview-grid">
-    @for (card of overviewCards(); track card.label) {
-      <article class="overview-card" [attr.data-tone]="card.tone">
-        <span class="summary-label">{{ card.label }}</span>
+  <section class="card-grid">
+    @for (card of focusCards(); track card.route) {
+      <article class="workspace-card" [attr.data-tone]="card.tone">
+        <h2>{{ card.title }}</h2>
         <strong>{{ card.value }}</strong>
+        <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
       </article>
     }
-  </section>
-
-  <section class="dashboard-grid">
-    <section class="workspace-section">
-      <div class="section-heading">
-        <h2>Mesas administrativas</h2>
-        <p>Accesos optimizados para lectura global, control y decisiones administrativas.</p>
-      </div>
-
-      <div class="card-grid">
-        @for (card of managementCards; track card.route) {
-          <article class="workspace-card">
-            <span class="workspace-card__badge">{{ card.badge }}</span>
-            <h3>{{ card.title }}</h3>
-            <p>{{ card.description }}</p>
-            <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
-          </article>
-        }
-      </div>
-    </section>
-
-    <section class="workspace-section workspace-section--muted">
-      <div class="section-heading">
-        <h2>Acceso operativo complementario</h2>
-        <p>La operatoria diaria de reservas sigue separada para que administración mantenga foco en supervisión y control.</p>
-      </div>
-
-      <div class="card-grid card-grid--compact">
-        @for (card of operationalHandoffs; track card.route) {
-          <article class="workspace-card workspace-card--muted">
-            <span class="workspace-card__badge">{{ card.badge }}</span>
-            <h3>{{ card.title }}</h3>
-            <p>{{ card.description }}</p>
-            <a [routerLink]="card.route" class="inline-link">{{ card.actionLabel }}</a>
-          </article>
-        }
-      </div>
-    </section>
   </section>
 </app-section-card>

@@ -145,46 +145,22 @@ ul {
   border-right: 1px solid rgba(148, 163, 184, 0.14);
 }
 
-.admin-topbar,
-.admin-topbar__meta,
 .admin-operations-panel__links {
   display: flex;
 }
 
-.admin-topbar {
-  justify-content: space-between;
-  gap: 1.5rem;
-  align-items: start;
-  padding: 1.5rem 1.75rem 0;
-}
-
-.admin-topbar__meta {
-  gap: 0.75rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.admin-topbar__intro,
 .admin-operations-panel__copy,
-.admin-summary-chip,
 .admin-nav-link {
   display: grid;
 }
 
-.admin-topbar__intro,
 .admin-operations-panel__copy,
 .admin-nav-link {
   gap: 0.35rem;
 }
 
-.admin-topbar__intro h2,
 .admin-operations-panel__copy p {
   margin: 0;
-}
-
-.admin-topbar__intro h2 {
-  font-size: clamp(1.45rem, 2vw, 2rem);
-  line-height: 1.2;
 }
 
 .admin-nav-list {
@@ -269,40 +245,6 @@ ul {
   min-width: 0;
 }
 
-.admin-summary-chip {
-  gap: 0.2rem;
-  min-width: 5.5rem;
-  padding: 0.85rem 0.95rem;
-  border-radius: 1rem;
-  background: #ffffff;
-  border: 1px solid #d7e3f3;
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
-}
-
-.admin-summary-chip strong {
-  font-size: 1.2rem;
-  color: #162033;
-}
-
-.admin-summary-chip--link {
-  min-width: min(18rem, 100%);
-  text-decoration: none;
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
-}
-
-.admin-summary-chip--link:hover,
-.admin-summary-chip--link:focus-visible {
-  transform: translateY(-1px);
-  border-color: #bfd3ea;
-  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1);
-}
-
-.admin-summary-chip__description {
-  color: #526276;
-  font-size: 0.9rem;
-  line-height: 1.4;
-}
-
 .page-content--admin {
   padding: 1.25rem 1.75rem 1.75rem;
 }
@@ -319,14 +261,11 @@ ul {
 }
 
 @media (max-width: 960px) {
-  .admin-topbar,
   .page-content--admin,
   .admin-sidebar {
     padding-inline: 1.25rem;
   }
 
-  .admin-topbar,
-  .admin-topbar__meta,
   .admin-sidebar__brand {
     flex-direction: column;
     align-items: flex-start;
@@ -338,14 +277,12 @@ ul {
     padding: 1.25rem 1rem 1rem;
   }
 
-  .admin-topbar,
   .page-content--admin {
     padding: 1rem;
   }
 
   .admin-operations-link,
-  .admin-nav-link,
-  .admin-summary-chip {
+  .admin-nav-link {
     width: 100%;
   }
 

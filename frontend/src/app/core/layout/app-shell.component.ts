@@ -15,7 +15,7 @@ const adminNavigationItems: readonly NavigationItem[] = [
   {
     label: 'Panel',
     route: '/admin',
-    description: 'Resumen general del workspace administrativo.',
+    description: 'Resumen administrativo con accesos y pendientes clave.',
     iconKey: 'admin',
     exact: true,
     requiresAuthentication: true,
@@ -24,15 +24,15 @@ const adminNavigationItems: readonly NavigationItem[] = [
   {
     label: 'Miembros',
     route: '/admin/members',
-    description: 'Directorio global de miembros del club.',
+    description: 'Directorio administrativo de miembros del club.',
     iconKey: 'admin',
     requiresAuthentication: true,
     requiresAdmin: true
   },
   {
-    label: 'Reservas por fecha',
+    label: 'Reservas de diana',
     route: '/admin/reservations',
-    description: 'Consulta administrativa de reservas por fecha y estado.',
+    description: 'Consulta administrativa de reservas de diana por fecha y estado.',
     iconKey: 'admin',
     requiresAuthentication: true,
     requiresAdmin: true
@@ -49,7 +49,7 @@ const adminNavigationItems: readonly NavigationItem[] = [
 
 const adminOperationalLinks = [
   {
-    label: 'Reservas operativas',
+    label: 'Reservas de diana',
     route: '/reservations'
   }
 ] as const;
@@ -61,72 +61,6 @@ const adminAccountLinks = [
     description: 'Acceso a tus datos, credenciales y configuración personal.'
   }
 ] as const;
-
-interface AdminTopbarAction {
-  label: string;
-  title: string;
-  description: string;
-  route: string;
-}
-
-const adminTopbarActionsByRoute: Record<string, readonly AdminTopbarAction[]> = {
-  '/admin': [
-    {
-      label: 'Prioridad inmediata',
-      title: 'Revisar altas pendientes',
-      description: 'Entrá a la cola de aprobaciones para destrabar ingresos nuevos.',
-      route: '/admin/member-requests'
-    },
-    {
-      label: 'Control global',
-      title: 'Ver reservas administrativas',
-      description: 'Entrá al tablero de reservas por fecha para revisar estados, personas y seguimiento administrativo.',
-      route: '/admin/reservations'
-    }
-  ],
-  '/admin/members': [
-    {
-      label: 'Siguiente paso',
-      title: 'Abrir altas pendientes',
-      description: 'Validá solicitudes nuevas antes de que aparezcan en el directorio estable.',
-      route: '/admin/member-requests'
-    },
-    {
-      label: 'Resumen',
-      title: 'Volver al panel',
-      description: 'Recuperá la vista consolidada del workspace administrativo.',
-      route: '/admin'
-    }
-  ],
-  '/admin/reservations': [
-    {
-      label: 'Cruce recomendado',
-      title: 'Abrir altas pendientes',
-      description: 'Contrastá el estado de reservas con nuevas aprobaciones para sostener el control administrativo.',
-      route: '/admin/member-requests'
-    },
-    {
-      label: 'Resumen',
-      title: 'Volver al panel',
-      description: 'Volvé al panorama consolidado para revisar membresías y pendientes.',
-      route: '/admin'
-    }
-  ],
-  '/admin/member-requests': [
-    {
-      label: 'Cruce recomendado',
-      title: 'Abrir directorio de miembros',
-      description: 'Contrastá información existente antes de aprobar o rechazar solicitudes.',
-      route: '/admin/members'
-    },
-    {
-      label: 'Resumen',
-      title: 'Volver al panel',
-      description: 'Retomá la visión general del workspace después de resolver pendientes.',
-      route: '/admin'
-    }
-  ]
-};
 
 @Component({
   selector: 'app-shell',
@@ -167,16 +101,13 @@ export class AppShellComponent {
   );
   protected readonly shellSummary = computed(() =>
     this.isAdminLayout()
-      ? `Modo administración · membresías, reservas por fecha y control interno · Temporada ${this.currentYear}`
+      ? `Modo administración · membresías, reservas de diana y control interno · Temporada ${this.currentYear}`
       : `Escuela, entrenamientos y gestión deportiva · Temporada ${this.currentYear}`
   );
   protected readonly navigationAriaLabel = computed(() =>
     this.isAdminLayout() ? 'Navegación administrativa principal' : 'Navegación principal'
   );
-  protected readonly adminSection = computed(() => resolveAdminSection(this.currentUrl()));
-  protected readonly adminTopbarActions = computed(
-    () => adminTopbarActionsByRoute[this.adminSection().route] ?? adminTopbarActionsByRoute['/admin']
-  );
+  protected readonly isAdminHomeRoute = computed(() => normalizeUrl(this.currentUrl()) === '/admin');
   protected readonly adminOperationalLinks = adminOperationalLinks;
   protected readonly adminAccountLinks = adminAccountLinks;
   protected readonly navigationItems = computed(() =>
@@ -252,8 +183,8 @@ export class AppShellComponent {
   }
 }
 
-function resolveAdminSection(url: string): NavigationItem {
-  return adminNavigationItems.find((item) => url === item.route || url.startsWith(`${item.route}/`)) ?? adminNavigationItems[0];
+function normalizeUrl(url: string): string {
+  return url.split('?')[0]?.split('#')[0] ?? url;
 }
 
 function filterVisibleNavigationItems(

@@ -62,11 +62,6 @@ export class AdminMembersPageComponent {
   protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
   protected readonly competitionCategoryOptions = COMPETITION_CATEGORY_OPTIONS;
   protected readonly accountStatusOptions: readonly AdminEditableAccountStatus[] = ['ACTIVE', 'PENDING_APPROVAL', 'REJECTED'];
-  protected readonly totals = computed(() => ({
-    total: this.members().length,
-    active: this.members().filter((member) => member.accountStatus === 'ACTIVE').length,
-    pending: this.members().filter((member) => member.accountStatus === 'PENDING_APPROVAL').length
-  }));
   protected readonly editForm = new FormGroup<AdminMemberEditForm>({
     firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),

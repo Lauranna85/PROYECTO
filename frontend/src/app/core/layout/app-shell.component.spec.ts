@@ -18,6 +18,8 @@ describe('AppShellComponent', () => {
     return [
       { path: '', component: DummyRouteComponent },
       { path: 'admin', component: DummyRouteComponent },
+      { path: 'admin/reservations', component: DummyRouteComponent },
+      { path: 'member/profile', component: DummyRouteComponent },
       { path: 'classes', component: DummyRouteComponent }
     ];
   }
@@ -208,16 +210,17 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.querySelector('.admin-shell')).not.toBeNull();
     expect(navText).toContain('Panel');
     expect(navText).toContain('Miembros');
-    expect(navText).toContain('Reservas por fecha');
+    expect(navText).toContain('Reservas de diana');
     expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
     expect(fixture.nativeElement.textContent).toContain('Perfil');
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
     expect(navText).not.toContain('Campeonatos');
     expect(navText).not.toContain('Próximos cursos');
     expect(fixture.nativeElement.textContent).toContain('Accesos operativos complementarios');
-    expect(fixture.nativeElement.textContent).toContain('Reservas operativas');
+    expect(fixture.nativeElement.textContent).toContain('Reservas de diana');
     expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
     expect(fixture.nativeElement.querySelector('.settings-trigger')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.admin-nav-list .admin-nav-link__description').length).toBe(0);
   });
 
   it('renders the dedicated admin shell when routed under /admin', async () => {
@@ -266,26 +269,124 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     const navText = fixture.nativeElement.querySelector('nav')?.textContent ?? '';
-    const topbarMetaText = fixture.nativeElement.querySelector('.admin-topbar__meta')?.textContent ?? '';
-
     expect(fixture.nativeElement.querySelector('.admin-shell')).not.toBeNull();
     expect(navText).toContain('Panel');
     expect(navText).toContain('Miembros');
-    expect(navText).toContain('Reservas por fecha');
+    expect(navText).toContain('Reservas de diana');
     expect(navText).toContain('Altas pendientes');
     expect(navText).not.toContain('Campeonatos');
     expect(fixture.nativeElement.textContent).toContain('Modo administración');
-    expect(topbarMetaText).toContain('Revisar altas pendientes');
-    expect(topbarMetaText).toContain('Ver reservas administrativas');
-    expect(topbarMetaText).not.toContain('Secciones');
-    expect(topbarMetaText).not.toContain('Temporada');
-    expect(fixture.nativeElement.textContent).toContain('Accesos operativos complementarios');
-    expect(fixture.nativeElement.textContent).toContain('Reservas operativas');
+    expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Accesos operativos complementarios');
     expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
+    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
+    expect(fixture.nativeElement.textContent).toContain('Gestioná tu cuenta sin salir del espacio administrativo.');
     expect(fixture.nativeElement.textContent).toContain('Perfil');
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
-    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
     expect(fixture.nativeElement.querySelector('.settings-trigger')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.admin-nav-list .admin-nav-link__description').length).toBe(0);
+  });
+
+  it('keeps profile and logout access on non-home admin routes', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppShellComponent],
+      providers: [
+        provideRouter(appRoutes()),
+        {
+          provide: AuthStateService,
+          useValue: {
+            isAuthenticated: () => true,
+            member: () => ({
+              id: 21,
+              firstName: 'Ana',
+              lastName: 'Ruiz',
+              email: 'ana@example.com',
+              phone: null,
+              birthDate: null,
+              dni: '12345678',
+              licenseNumber: null,
+              licenseExpiryDate: null,
+              accountStatus: 'ACTIVE',
+              memberType: 'MEMBER',
+              bowType: null,
+              bowCategory: null,
+              competitionCategory: null,
+              roles: ['ROLE_ADMIN']
+            })
+          }
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            logout: async () => undefined
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AppShellComponent);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/admin/reservations');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
+    expect(fixture.nativeElement.textContent).toContain('Perfil');
+    expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
+    expect(fixture.nativeElement.textContent).toContain('Accesos operativos complementarios');
+    expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
+  });
+
+  it('keeps the admin shell focused on content on the profile route', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppShellComponent],
+      providers: [
+        provideRouter(appRoutes()),
+        {
+          provide: AuthStateService,
+          useValue: {
+            isAuthenticated: () => true,
+            member: () => ({
+              id: 21,
+              firstName: 'Ana',
+              lastName: 'Ruiz',
+              email: 'ana@example.com',
+              phone: null,
+              birthDate: null,
+              dni: '12345678',
+              licenseNumber: null,
+              licenseExpiryDate: null,
+              accountStatus: 'ACTIVE',
+              memberType: 'MEMBER',
+              bowType: null,
+              bowCategory: null,
+              competitionCategory: null,
+              roles: ['ROLE_ADMIN']
+            })
+          }
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            logout: async () => undefined
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AppShellComponent);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/member/profile');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
+    expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
   });
 
   it('opens and closes the settings menu on hover without requiring a click', async () => {

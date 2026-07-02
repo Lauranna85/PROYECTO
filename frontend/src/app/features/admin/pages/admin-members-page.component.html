@@ -13,29 +13,6 @@
     }
   </div>
 
-  <section class="hero-panel">
-    <div>
-      <span class="summary-label">Mesa de gestión</span>
-      <h3>Consulta puntual, lectura rápida y edición controlada</h3>
-      <p>Buscá por nombre, correo o licencia y administrá sólo los resultados que necesitás revisar en ese momento.</p>
-    </div>
-
-    <div class="summary-row">
-      <article class="summary-card">
-        <span class="summary-label">Resultados</span>
-        <strong>{{ totals().total }}</strong>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Activos</span>
-        <strong>{{ totals().active }}</strong>
-      </article>
-      <article class="summary-card">
-        <span class="summary-label">Pendientes</span>
-        <strong>{{ totals().pending }}</strong>
-      </article>
-    </div>
-  </section>
-
   <form class="search-panel" (submit)="$event.preventDefault(); searchMembers()">
     <label class="search-field">
       <span class="summary-label">Buscar en el directorio</span>
@@ -75,172 +52,162 @@
       <p>No hay resultados para "{{ appliedQuery() }}".</p>
     </div>
   } @else {
-    <section class="results-panel">
-      <div class="results-panel__header">
-        <div>
-          <span class="summary-label">Consulta aplicada</span>
-          <strong>{{ appliedQuery() }}</strong>
-        </div>
-        <p>Tabla administrativa con acceso directo a edición y baja del directorio visible.</p>
-      </div>
-
-      <div class="table-shell">
-        <table>
-          <thead>
+    <div class="table-shell">
+      <table>
+        <thead>
+          <tr>
+            <th>Miembro</th>
+            <th>Contacto</th>
+            <th>Perfil</th>
+            <th>Licencia</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of members(); track member.id) {
             <tr>
-              <th>Miembro</th>
-              <th>Contacto</th>
-              <th>Perfil</th>
-              <th>Licencia</th>
-              <th>Estado</th>
-              <th>Acciones</th>
+              <td>
+                <div class="cell-title">
+                  <strong>{{ member.firstName }} {{ member.lastName }}</strong>
+                  <span>#{{ member.id }} · {{ member.dni }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <strong>{{ member.email }}</strong>
+                  <span>{{ member.phone?.trim() || 'Sin teléfono informado' }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <strong>{{ formatEnum(member.memberType) }}</strong>
+                  <span>{{ formatRoles(member.roles) }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <strong>{{ member.licenseNumber?.trim() || 'No informada' }}</strong>
+                  <span>Vence {{ formatDate(member.licenseExpiryDate) }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="status-pill" [class.status-pill--success]="member.accountStatus === 'ACTIVE'" [class.status-pill--muted]="member.accountStatus !== 'ACTIVE'">
+                  {{ formatAccountStatus(member.accountStatus) }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button type="button" class="secondary-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="openEditFlow(member)">
+                    {{ isEditing(member.id) ? 'Editando' : 'Modificar' }}
+                  </button>
+                  <button type="button" class="danger-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="deleteMember(member)">
+                    {{ isDeleting(member.id) ? 'Eliminando...' : 'Eliminar' }}
+                  </button>
+                </div>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            @for (member of members(); track member.id) {
-              <tr>
-                <td>
-                  <div class="cell-title">
-                    <strong>{{ member.firstName }} {{ member.lastName }}</strong>
-                    <span>#{{ member.id }} · {{ member.dni }}</span>
-                  </div>
-                </td>
-                <td>
-                  <div class="cell-stack">
-                    <strong>{{ member.email }}</strong>
-                    <span>{{ member.phone?.trim() || 'Sin teléfono informado' }}</span>
-                  </div>
-                </td>
-                <td>
-                  <div class="cell-stack">
-                    <strong>{{ formatEnum(member.memberType) }}</strong>
-                    <span>{{ formatRoles(member.roles) }}</span>
-                  </div>
-                </td>
-                <td>
-                  <div class="cell-stack">
-                    <strong>{{ member.licenseNumber?.trim() || 'No informada' }}</strong>
-                    <span>Vence {{ formatDate(member.licenseExpiryDate) }}</span>
-                  </div>
-                </td>
-                <td>
-                  <span class="status-pill" [class.status-pill--success]="member.accountStatus === 'ACTIVE'" [class.status-pill--muted]="member.accountStatus !== 'ACTIVE'">
-                    {{ formatAccountStatus(member.accountStatus) }}
-                  </span>
-                </td>
-                <td>
-                  <div class="table-actions">
-                    <button type="button" class="secondary-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="openEditFlow(member)">
-                      {{ isEditing(member.id) ? 'Editando' : 'Modificar' }}
-                    </button>
-                    <button type="button" class="danger-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="deleteMember(member)">
-                      {{ isDeleting(member.id) ? 'Eliminando...' : 'Eliminar' }}
-                    </button>
-                  </div>
+
+            @if (isEditing(member.id)) {
+              <tr class="edit-row">
+                <td colspan="6">
+                  <form class="edit-panel" [formGroup]="editForm" (ngSubmit)="saveMember(member.id)">
+                    <div class="section-heading">
+                      <h3>Editar miembro</h3>
+                      <p>Administración de datos verificados, estado de cuenta y perfil deportivo.</p>
+                    </div>
+
+                    <div class="edit-grid">
+                      <label>
+                        Nombre
+                        <input type="text" formControlName="firstName" />
+                      </label>
+                      <label>
+                        Apellidos
+                        <input type="text" formControlName="lastName" />
+                      </label>
+                      <label>
+                        Correo
+                        <input type="email" formControlName="email" />
+                      </label>
+                      <label>
+                        Teléfono
+                        <input type="tel" formControlName="phone" />
+                      </label>
+                      <label>
+                        DNI
+                        <input type="text" formControlName="dni" />
+                      </label>
+                      <label>
+                        Fecha de nacimiento
+                        <input type="date" formControlName="birthDate" />
+                      </label>
+                      <label>
+                        Licencia
+                        <input type="text" formControlName="licenseNumber" />
+                      </label>
+                      <label>
+                        Vencimiento de licencia
+                        <input type="date" formControlName="licenseExpiryDate" />
+                      </label>
+                      <label>
+                        Tipo de miembro
+                        <select formControlName="memberType">
+                          @for (option of memberTypeOptions; track option) {
+                            <option [value]="option">{{ formatEnum(option) }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label>
+                        Estado de cuenta
+                        <select formControlName="accountStatus">
+                          @for (option of accountStatusOptions; track option) {
+                            <option [value]="option">{{ formatAccountStatus(option) }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label>
+                        Tipo de arco
+                        <select formControlName="bowType">
+                          <option value="">No informado</option>
+                          @for (option of bowTypeOptions; track option) {
+                            <option [value]="option">{{ formatEnum(option) }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label>
+                        Categoría de arco
+                        <select formControlName="bowCategory">
+                          <option value="">No informada</option>
+                          @for (option of bowCategoryOptions; track option) {
+                            <option [value]="option">{{ formatEnum(option) }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label>
+                        Categoría de competición
+                        <select formControlName="competitionCategory">
+                          <option value="">No informada</option>
+                          @for (option of competitionCategoryOptions; track option) {
+                            <option [value]="option">{{ formatEnum(option) }}</option>
+                          }
+                        </select>
+                      </label>
+                    </div>
+
+                    <div class="edit-actions">
+                      <button type="button" class="secondary-button" [disabled]="isSaving(member.id)" (click)="closeEditFlow()">Cancelar</button>
+                      <button type="submit" [disabled]="editForm.invalid || isSaving(member.id) || isDeleting(member.id)">
+                        {{ isSaving(member.id) ? 'Guardando...' : 'Guardar cambios' }}
+                      </button>
+                    </div>
+                  </form>
                 </td>
               </tr>
-
-              @if (isEditing(member.id)) {
-                <tr class="edit-row">
-                  <td colspan="6">
-                    <form class="edit-panel" [formGroup]="editForm" (ngSubmit)="saveMember(member.id)">
-                      <div class="section-heading">
-                        <h3>Editar miembro</h3>
-                        <p>Administración de datos verificados, estado de cuenta y perfil deportivo.</p>
-                      </div>
-
-                      <div class="edit-grid">
-                        <label>
-                          Nombre
-                          <input type="text" formControlName="firstName" />
-                        </label>
-                        <label>
-                          Apellidos
-                          <input type="text" formControlName="lastName" />
-                        </label>
-                        <label>
-                          Correo
-                          <input type="email" formControlName="email" />
-                        </label>
-                        <label>
-                          Teléfono
-                          <input type="tel" formControlName="phone" />
-                        </label>
-                        <label>
-                          DNI
-                          <input type="text" formControlName="dni" />
-                        </label>
-                        <label>
-                          Fecha de nacimiento
-                          <input type="date" formControlName="birthDate" />
-                        </label>
-                        <label>
-                          Licencia
-                          <input type="text" formControlName="licenseNumber" />
-                        </label>
-                        <label>
-                          Vencimiento de licencia
-                          <input type="date" formControlName="licenseExpiryDate" />
-                        </label>
-                        <label>
-                          Tipo de miembro
-                          <select formControlName="memberType">
-                            @for (option of memberTypeOptions; track option) {
-                              <option [value]="option">{{ formatEnum(option) }}</option>
-                            }
-                          </select>
-                        </label>
-                        <label>
-                          Estado de cuenta
-                          <select formControlName="accountStatus">
-                            @for (option of accountStatusOptions; track option) {
-                              <option [value]="option">{{ formatAccountStatus(option) }}</option>
-                            }
-                          </select>
-                        </label>
-                        <label>
-                          Tipo de arco
-                          <select formControlName="bowType">
-                            <option value="">No informado</option>
-                            @for (option of bowTypeOptions; track option) {
-                              <option [value]="option">{{ formatEnum(option) }}</option>
-                            }
-                          </select>
-                        </label>
-                        <label>
-                          Categoría de arco
-                          <select formControlName="bowCategory">
-                            <option value="">No informada</option>
-                            @for (option of bowCategoryOptions; track option) {
-                              <option [value]="option">{{ formatEnum(option) }}</option>
-                            }
-                          </select>
-                        </label>
-                        <label>
-                          Categoría de competición
-                          <select formControlName="competitionCategory">
-                            <option value="">No informada</option>
-                            @for (option of competitionCategoryOptions; track option) {
-                              <option [value]="option">{{ formatEnum(option) }}</option>
-                            }
-                          </select>
-                        </label>
-                      </div>
-
-                      <div class="edit-actions">
-                        <button type="button" class="secondary-button" [disabled]="isSaving(member.id)" (click)="closeEditFlow()">Cancelar</button>
-                        <button type="submit" [disabled]="editForm.invalid || isSaving(member.id) || isDeleting(member.id)">
-                          {{ isSaving(member.id) ? 'Guardando...' : 'Guardar cambios' }}
-                        </button>
-                      </div>
-                    </form>
-                  </td>
-                </tr>
-              }
             }
-          </tbody>
-        </table>
-      </div>
-    </section>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </app-section-card>

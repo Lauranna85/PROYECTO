@@ -6,12 +6,10 @@ import { AdminService } from '../../../core/admin/admin.service';
 import { AdminDashboardPageComponent } from './admin-dashboard-page.component';
 
 describe('AdminDashboardPageComponent', () => {
-  const getMemberDirectorySummary = vi.fn();
   const listReservations = vi.fn();
   const listPendingMemberRequests = vi.fn();
 
   beforeEach(() => {
-    getMemberDirectorySummary.mockResolvedValue({ totalMembers: 1, activeMembers: 1 });
     listReservations.mockResolvedValue([{ reservationId: 44, status: 'PENDING' }]);
     listPendingMemberRequests.mockResolvedValue([{ id: 21 }]);
   });
@@ -29,7 +27,6 @@ describe('AdminDashboardPageComponent', () => {
         {
           provide: AdminService,
           useValue: {
-            getMemberDirectorySummary,
             listReservations,
             listPendingMemberRequests
           }
@@ -43,17 +40,20 @@ describe('AdminDashboardPageComponent', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Directorio de miembros');
-    expect(text).toContain('Reservas por fecha');
-    expect(text).toContain('Aprobaciones pendientes de miembros');
+    expect(text).toContain('Reservas de diana');
+    expect(text).toContain('Altas pendientes');
+    expect(text).toContain('Revisar reservas');
     expect(text).not.toContain('Administración de campeonatos');
-    expect(text).toContain('Acceso operativo complementario');
-    expect(text).toContain('Revisión operativa de reservas');
+    expect(text).not.toContain('Directorio de miembros');
+    expect(text).not.toContain('Acceso operativo complementario');
+    expect(text).not.toContain('Los flujos cotidianos de aprobación o rechazo');
+    expect(text).not.toContain('Seguimiento administrativo');
+    expect(text).not.toContain('Panel esencial');
+    expect(text).toContain('Actualizando panel...');
     expect(text).not.toContain('Revisión operativa de clases');
   });
 
   it('uses the pending requests list as the source of truth for altas pendientes', async () => {
-    getMemberDirectorySummary.mockResolvedValue({ totalMembers: 6, activeMembers: 4 });
     listReservations.mockResolvedValue([{ reservationId: 44, status: 'PENDING' }]);
     listPendingMemberRequests.mockResolvedValue([{ id: 21 }, { id: 22 }]);
 
@@ -64,7 +64,6 @@ describe('AdminDashboardPageComponent', () => {
         {
           provide: AdminService,
           useValue: {
-            getMemberDirectorySummary,
             listReservations,
             listPendingMemberRequests
           }
@@ -75,7 +74,7 @@ describe('AdminDashboardPageComponent', () => {
     const fixture = TestBed.createComponent(AdminDashboardPageComponent);
     const component = fixture.componentInstance as unknown as {
       loadWorkspaceSnapshot: () => Promise<void>;
-      overviewCards: () => Array<{ label: string; value: number }>;
+      focusCards: () => Array<{ title: string; value: number }>;
     };
 
     fixture.detectChanges();
@@ -83,7 +82,7 @@ describe('AdminDashboardPageComponent', () => {
     await component.loadWorkspaceSnapshot();
     fixture.detectChanges();
 
-    const pendingCard = component.overviewCards().find((card) => card.label === 'Altas pendientes');
+    const pendingCard = component.focusCards().find((card) => card.title === 'Altas pendientes');
 
     expect(pendingCard?.value).toBe(2);
   });

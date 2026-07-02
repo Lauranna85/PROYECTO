@@ -2,15 +2,14 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AdminService } from '../../../core/admin/admin.service';
-import { AdminMemberDirectorySummary } from '../../../core/admin/admin.models';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
-interface AdminEntryCard {
+interface AdminFocusCard {
   title: string;
-  description: string;
   route: string;
   actionLabel: string;
-  badge: string;
+  tone: 'green' | 'crimson';
+  value: number;
 }
 
 @Component({
@@ -22,51 +21,27 @@ interface AdminEntryCard {
 export class AdminDashboardPageComponent implements OnInit {
   private readonly adminService = inject(AdminService);
 
-  protected readonly totalMembers = signal(0);
-  protected readonly totalReservations = signal(0);
   protected readonly pendingMemberRequests = signal(0);
   protected readonly reservationStatusTotals = signal<Record<string, number>>({});
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly pendingReservations = computed(() => this.reservationStatusTotals()['PENDING'] ?? 0);
-  protected readonly overviewCards = computed(() => [
-    { label: 'Miembros visibles', value: this.totalMembers(), tone: 'violet' },
-    { label: 'Reservas registradas', value: this.totalReservations(), tone: 'gold' },
-    { label: 'Altas pendientes', value: this.pendingMemberRequests(), tone: 'green' },
-    { label: 'Reservas pendientes', value: this.pendingReservations(), tone: 'crimson' }
-  ]);
-  protected readonly managementCards: readonly AdminEntryCard[] = [
+  protected readonly focusCards = computed<readonly AdminFocusCard[]>(() => [
     {
-      title: 'Directorio de miembros',
-      description: 'Vista global con nombres, estado y datos base para ubicar rápidamente a cada persona del club.',
-      route: '/admin/members',
-      actionLabel: 'Abrir directorio',
-      badge: 'Global'
-    },
-    {
-      title: 'Reservas por fecha',
-      description: 'Consulta administrativa por día para revisar nombres, estados y cancelaciones sin salir del workspace.',
-      route: '/admin/reservations',
-      actionLabel: 'Abrir reservas por fecha',
-      badge: 'Control'
-    },
-    {
-      title: 'Aprobaciones pendientes de miembros',
-      description: 'Cola dedicada para altas pendientes con decisiones de aprobación o rechazo.',
+      title: 'Altas pendientes',
       route: '/admin/member-requests',
       actionLabel: 'Abrir aprobaciones',
-      badge: 'Pendientes'
-    }
-  ];
-  protected readonly operationalHandoffs: readonly AdminEntryCard[] = [
+      tone: 'green',
+      value: this.pendingMemberRequests()
+    },
     {
-      title: 'Revisión operativa de reservas',
-      description: 'Los flujos cotidianos de aprobación o rechazo siguen viviendo en la pantalla operativa de reservas.',
-      route: '/reservations',
-      actionLabel: 'Ir a reservas operativas',
-      badge: 'Monitoría'
+      title: 'Reservas de diana',
+      route: '/admin/reservations',
+      actionLabel: 'Revisar reservas',
+      tone: 'crimson',
+      value: this.pendingReservations()
     }
-  ];
+  ]);
 
   async ngOnInit(): Promise<void> {
     await this.loadWorkspaceSnapshot();
@@ -77,14 +52,11 @@ export class AdminDashboardPageComponent implements OnInit {
     this.errorMessage.set(null);
 
     try {
-      const [memberSummary, reservations, pendingRequests] = await Promise.all([
-        this.adminService.getMemberDirectorySummary(),
+      const [reservations, pendingRequests] = await Promise.all([
         this.adminService.listReservations(),
         this.adminService.listPendingMemberRequests()
       ]);
 
-      this.applyMemberSummary(memberSummary);
-      this.totalReservations.set(reservations.length);
       this.pendingMemberRequests.set(pendingRequests.length);
       this.reservationStatusTotals.set(
         reservations.reduce<Record<string, number>>((accumulator, reservation) => {
@@ -93,17 +65,11 @@ export class AdminDashboardPageComponent implements OnInit {
         }, {})
       );
     } catch {
-      this.errorMessage.set('No se puede cargar el panorama administrativo en este momento.');
-      this.totalMembers.set(0);
-      this.totalReservations.set(0);
+      this.errorMessage.set('No se puede cargar el panel de administración en este momento.');
       this.pendingMemberRequests.set(0);
       this.reservationStatusTotals.set({});
     } finally {
       this.isLoading.set(false);
     }
-  }
-
-  private applyMemberSummary(summary: AdminMemberDirectorySummary): void {
-    this.totalMembers.set(summary.totalMembers);
   }
 }

@@ -123,14 +123,14 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [adminGuard],
     navigation: {
       label: 'Administración',
-      description: 'Workspace global de membresías, reservas y control interno del club.',
+      description: 'Espacio administrativo de membresías, reservas de diana y seguimiento interno del club.',
       iconKey: 'admin',
       requiresAdmin: true
     },
     dashboardCard: {
       eyebrow: 'Área administrativa',
       title: 'Operaciones administrativas',
-      description: 'Panel global para membresías, reservas y gestión administrativa.',
+      description: 'Panel administrativo para membresías, reservas de diana y gestión interna.',
       actionLabel: 'Ver administración',
       requiresAdmin: true
     },
