@@ -32,6 +32,17 @@ describe('app route metadata', () => {
     expect(adminChampionshipRoute).toBeUndefined();
   });
 
+  it('registers palmares as a public navigation route', () => {
+    const palmaresNavigation = primaryNavigationItems.find((item) => item.route === '/palmares');
+    const palmaresCard = dashboardCards.find((card) => card.route === '/palmares');
+    const palmaresRoute = shellChildRoutes.find((route) => route.path === 'palmares');
+
+    expect(palmaresRoute?.canActivate).toBeUndefined();
+    expect(palmaresNavigation?.label).toBe('Palmarés');
+    expect(palmaresNavigation?.requiresAuthentication).toBe(false);
+    expect(palmaresCard?.actionLabel).toBe('Ver palmarés');
+  });
+
   it('registers a dedicated privileged classes creation route', () => {
     const classesRoute = shellChildRoutes.find((route) => route.path === 'classes');
     const createRoute = shellChildRoutes.find((route) => route.path === 'classes/create');

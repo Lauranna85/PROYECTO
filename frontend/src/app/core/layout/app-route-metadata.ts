@@ -36,6 +36,21 @@ const shellRouteDefinitions: RouteMetadata[] = [
       import('../../features/public/pages/initiation-courses-page.component').then((m) => m.InitiationCoursesPageComponent)
   },
   {
+    path: 'palmares',
+    navigation: {
+      label: 'Palmarés',
+      description: 'Clasificaciones públicas FATA visibles desde la web del club.',
+      iconKey: 'championships'
+    },
+    dashboardCard: {
+      eyebrow: 'Consulta pública',
+      title: 'Palmarés',
+      description: 'Acceso directo a las clasificaciones FATA ya sincronizadas por temporada.',
+      actionLabel: 'Ver palmarés'
+    },
+    loadComponent: () => import('../../features/public/pages/palmares-page.component').then((m) => m.PalmaresPageComponent)
+  },
+  {
     path: 'member/profile',
     canActivate: [authGuard],
     navigation: {

@@ -107,11 +107,22 @@ button:disabled {
 .detail-card,
 .editing-note,
 .status-box,
-.roles-block {
+.roles-block,
+.verification-panel {
   padding: 1rem;
   border-radius: 1rem;
   background: #f8fafc;
   border: 1px solid #dbe4f0;
+}
+
+.verification-panel {
+  margin-top: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.verification-actions {
+  margin-top: 0.5rem;
 }
 
 .editing-note {

@@ -49,7 +49,7 @@ public class MemberServiceImpl implements MemberService {
     @Override
     @Transactional(readOnly = true)
     public MemberProfileResponse getCurrentMember(Long memberId) {
-        return memberMapper.toProfileResponse(findMember(memberId));
+        return memberMapper.toCurrentProfileResponse(findMember(memberId));
     }
 
     @Override
@@ -81,10 +81,16 @@ public class MemberServiceImpl implements MemberService {
     @Transactional
     public MemberProfileResponse updateCurrentMember(Long memberId, UpdateCurrentMemberProfileRequest request) {
         Member member = findMember(memberId);
+        if (isAdmin(member)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Los administradores deben confirmar los cambios de contacto desde el flujo de verificacion por correo."
+            );
+        }
         memberMapper.applyCurrentMemberProfileUpdate(member, request);
 
         try {
-            return memberMapper.toProfileResponse(memberRepository.saveAndFlush(member));
+            return memberMapper.toCurrentProfileResponse(memberRepository.saveAndFlush(member));
         } catch (DataIntegrityViolationException exception) {
             throw new org.springframework.web.server.ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -97,6 +103,8 @@ public class MemberServiceImpl implements MemberService {
     @Transactional
     public MemberProfileResponse updateMemberAsAdmin(Long memberId, AdminUpdateMemberRequest request) {
         Member member = findMember(memberId);
+
+        ensureAdminContactChangeUsesVerificationFlow(member, request);
 
         ensureEmailAvailable(request.email(), member.getId());
         ensureDniAvailable(request.dni(), member.getId());
@@ -206,6 +214,22 @@ public class MemberServiceImpl implements MemberService {
                 });
     }
 
+    private void ensureAdminContactChangeUsesVerificationFlow(Member member, AdminUpdateMemberRequest request) {
+        if (!isAdmin(member)) {
+            return;
+        }
+
+        boolean emailChanged = !member.getEmail().equalsIgnoreCase(request.email().trim());
+        boolean phoneChanged = !member.getPhone().equals(request.phone().trim());
+
+        if (emailChanged || phoneChanged) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Los cambios de correo o telefono de administradores deben confirmarse desde el flujo de verificacion dedicado."
+            );
+        }
+    }
+
     private Role resolveFunctionalRole(MemberType memberType) {
         RoleCode roleCode = switch (memberType) {
             case STUDENT -> RoleCode.ROLE_STUDENT;
@@ -220,5 +244,9 @@ public class MemberServiceImpl implements MemberService {
         LocalDateTime revokedAt = LocalDateTime.now(clock);
         refreshTokenRepository.findAllByMember_IdAndRevokedAtIsNull(memberId)
                 .forEach(refreshToken -> refreshToken.setRevokedAt(revokedAt));
+    }
+
+    private boolean isAdmin(Member member) {
+        return member.getRoles().stream().anyMatch(role -> role.getCode() == RoleCode.ROLE_ADMIN);
     }
 }

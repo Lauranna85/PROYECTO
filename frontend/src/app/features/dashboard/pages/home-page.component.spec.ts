@@ -69,6 +69,7 @@ describe('HomePageComponent', () => {
     expect(text).toContain('Bienvenida, Lucía Pérez');
     expect(text).toContain('Ir a mi perfil');
     expect(text).toContain('Ver reservas');
+    expect(text).toContain('Ver palmarés');
     expect(text).not.toContain('Cursos de iniciación');
     expect(text).not.toContain('Secciones activas');
   });

@@ -1,0 +1,147 @@
+<app-section-card
+  eyebrow="Consulta pública"
+  title="Palmarés"
+  description="Clasificaciones FATA publicadas por temporada para consulta abierta desde la web del club."
+>
+  <div class="status-stack">
+    @if (listErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (rankingErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  <div class="page-layout">
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Fuentes disponibles</h2>
+        <p>
+          Elegí la temporada o circuito que querés consultar. Esta vista es pública
+          @if (isAuthenticated()) {
+            y sigue disponible también durante tu sesión.
+          } @else {
+            y no requiere iniciar sesión.
+          }
+        </p>
+      </div>
+
+      @if (isSourcesLoading()) {
+        <div class="status-box status-box--info" aria-live="polite">Cargando fuentes del palmarés...</div>
+      } @else if (sources().length === 0) {
+        <div class="empty-state">
+          <p>No hay fuentes activas de palmarés para mostrar.</p>
+        </div>
+      } @else {
+        <div class="source-list">
+          @for (source of sources(); track source.sourceCode) {
+            <button
+              type="button"
+              class="source-card"
+              [class.source-card--selected]="selectedSourceCode() === source.sourceCode"
+              (click)="selectSource(source.sourceCode)"
+            >
+              <div class="source-card__header">
+                <div>
+                  <span class="summary-label">{{ source.sourceCode }}</span>
+                  <h3>{{ sourceLabel(source.sourceCode) }}</h3>
+                </div>
+
+                <span class="status-pill" [class.status-pill--success]="source.latestEntryCount" [class.status-pill--muted]="!source.latestEntryCount">
+                  {{ source.latestEntryCount ? 'Disponible' : 'Pendiente' }}
+                </span>
+              </div>
+
+              <p class="card-meta">{{ sourceSummary(source) }}</p>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Clasificación más reciente</h2>
+        <p>Lectura directa del último snapshot sincronizado por el backend FATA existente.</p>
+      </div>
+
+      @if (isRankingLoading()) {
+        <div class="status-box status-box--info" aria-live="polite">Cargando clasificación...</div>
+      } @else if (emptyRankingMessage(); as message) {
+        <div class="empty-state">
+          <p>{{ message }}</p>
+        </div>
+      } @else if (latestRanking(); as ranking) {
+        <div class="summary-strip">
+          <div class="summary-card">
+            <span class="summary-label">Fuente</span>
+            <strong>{{ sourceLabel(ranking.sourceCode) }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Fecha del ranking</span>
+            <strong>{{ formatDate(ranking.rankingDate) }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Sincronizado</span>
+            <strong>{{ formatDateTime(ranking.fetchedAt) }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Entradas</span>
+            <strong>{{ ranking.totalEntries }}</strong>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>Origen</strong>
+          <a [href]="ranking.sourceUrl" target="_blank" rel="noreferrer noopener">Abrir fuente FATA original</a>
+        </div>
+
+        <div class="group-list">
+          @for (group of ranking.groups; track group.category + '-' + group.competitionCategory + '-' + $index) {
+            <article class="group-card">
+              <div class="group-card__header">
+                <div>
+                  <span class="summary-label">Grupo</span>
+                  <h3>{{ groupTitle(group) }}</h3>
+                </div>
+
+                <span class="group-card__meta">{{ group.entries.length }} deportistas</span>
+              </div>
+
+              <p class="card-meta">
+                {{ group.bowType || 'Arco no informado' }} · {{ group.competitionCategory || 'Categoría no informada' }}
+              </p>
+
+              <div class="ranking-table" role="table" aria-label="Clasificación del grupo {{ groupTitle(group) }}">
+                <div class="ranking-table__head" role="rowgroup">
+                  <div role="row">
+                    <span role="columnheader">Pos.</span>
+                    <span role="columnheader">Deportista</span>
+                    <span role="columnheader">Club</span>
+                    <span role="columnheader">Puntos</span>
+                  </div>
+                </div>
+
+                <div class="ranking-table__body" role="rowgroup">
+                  @for (entry of group.entries; track entry.athleteName + '-' + $index) {
+                    <div role="row" class="ranking-table__row">
+                      <span role="cell">{{ entry.rankingPosition ?? '—' }}</span>
+                      <span role="cell">{{ entry.athleteName }}</span>
+                      <span role="cell">{{ entry.clubName || 'No informado' }}</span>
+                      <span role="cell">{{ entry.points ?? '—' }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <p>Seleccioná una fuente para consultar su clasificación.</p>
+        </div>
+      }
+    </section>
+  </div>
+</app-section-card>

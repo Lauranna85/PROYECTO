@@ -127,6 +127,7 @@ const HERO_SLIDES: HeroSlide[] = [
 const CARD_THEME_BY_ROUTE: Record<string, 'gold' | 'blue' | 'green' | 'slate' | 'crimson' | 'violet'> = {
   '/reservations': 'gold',
   '/classes': 'blue',
+  '/palmares': 'crimson',
   '/championships': 'crimson',
   '/member/profile': 'green',
   '/admin': 'violet'

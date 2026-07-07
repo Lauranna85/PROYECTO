@@ -120,4 +120,85 @@ describe('MemberProfileService', () => {
     await expect(updatePromise).resolves.toEqual(updatedProfile);
     expect(authState.member()).toEqual(updatedProfile);
   });
+
+  it('requests an admin contact-change verification code without mutating auth state', async () => {
+    authState.setMember({
+      ...memberProfile,
+      roles: ['ROLE_ADMIN'],
+      dni: null,
+      birthDate: null,
+      licenseNumber: null,
+      licenseExpiryDate: null,
+      bowType: null,
+      bowCategory: null,
+      competitionCategory: null
+    });
+
+    const requestPromise = memberProfileService.requestAdminContactChange({
+      email: 'admin.updated@example.com',
+      phone: '555-0199'
+    });
+
+    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/profile/contact-change/request');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
+    expect(request.request.body).toEqual({
+      email: 'admin.updated@example.com',
+      phone: '555-0199'
+    });
+    request.flush({
+      deliveryMode: 'LOG_ONLY',
+      destinationEmail: 'a***n@example.com',
+      expiresAt: '2026-07-02T12:10:00',
+      message: 'Código registrado en logs.'
+    });
+
+    await expect(requestPromise).resolves.toEqual({
+      deliveryMode: 'LOG_ONLY',
+      destinationEmail: 'a***n@example.com',
+      expiresAt: '2026-07-02T12:10:00',
+      message: 'Código registrado en logs.'
+    });
+    expect(authState.member()?.email).toBe('member@example.com');
+  });
+
+  it('confirms an admin contact-change verification and syncs auth state', async () => {
+    const adminProfile: MemberProfile = {
+      ...memberProfile,
+      email: 'admin@example.com',
+      roles: ['ROLE_ADMIN'],
+      dni: null,
+      birthDate: null,
+      licenseNumber: null,
+      licenseExpiryDate: null,
+      bowType: null,
+      bowCategory: null,
+      competitionCategory: null
+    };
+    authState.setMember(adminProfile);
+
+    const confirmPromise = memberProfileService.confirmAdminContactChange({ code: '123456' });
+
+    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/profile/contact-change/confirm');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ code: '123456' });
+    request.flush({
+      member: {
+        ...adminProfile,
+        email: 'admin.updated@example.com',
+        phone: '555-0199'
+      },
+      message: 'Cambio aplicado.'
+    });
+
+    await expect(confirmPromise).resolves.toEqual({
+      member: {
+        ...adminProfile,
+        email: 'admin.updated@example.com',
+        phone: '555-0199'
+      },
+      message: 'Cambio aplicado.'
+    });
+    expect(authState.member()?.email).toBe('admin.updated@example.com');
+  });
 });

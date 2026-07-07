@@ -9,5 +9,7 @@ public interface FataRankingSnapshotRepository extends JpaRepository<FataRanking
 
     Optional<FataRankingSnapshot> findBySyncRun_Id(Long syncRunId);
 
+    Optional<FataRankingSnapshot> findTopBySource_IdOrderByFetchedAtDescIdDesc(Long sourceId);
+
     List<FataRankingSnapshot> findAllBySource_IdOrderByFetchedAtDescIdDesc(Long sourceId);
 }

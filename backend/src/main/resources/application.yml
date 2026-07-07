@@ -29,6 +29,9 @@ app:
     class-cancellation:
       # Keep 'log' until the real Brevo delivery integration is implemented.
       email-provider: ${APP_NOTIFICATIONS_CLASS_CANCELLATION_EMAIL_PROVIDER:log}
+    admin-contact-change:
+      # Keep 'log' until the real Brevo delivery integration is implemented.
+      email-provider: ${APP_NOTIFICATIONS_ADMIN_CONTACT_CHANGE_EMAIL_PROVIDER:log}
   security:
     cors:
       allowed-origins: ${APP_SECURITY_CORS_ALLOWED_ORIGINS:http://localhost:4200}

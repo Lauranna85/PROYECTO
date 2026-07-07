@@ -52,7 +52,7 @@ export interface MemberProfile {
   email: string;
   phone: string | null;
   birthDate: string | null;
-  dni: string;
+  dni: string | null;
   licenseNumber: string | null;
   licenseExpiryDate: string | null;
   accountStatus: string;

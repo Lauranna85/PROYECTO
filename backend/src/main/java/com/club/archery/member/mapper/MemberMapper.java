@@ -14,6 +14,30 @@ import org.springframework.stereotype.Component;
 @Component
 public class MemberMapper {
 
+    public MemberProfileResponse toCurrentProfileResponse(Member member) {
+        if (isAdmin(member)) {
+            return new MemberProfileResponse(
+                    member.getId(),
+                    member.getFirstName(),
+                    member.getLastName(),
+                    member.getEmail(),
+                    member.getPhone(),
+                    null,
+                    null,
+                    null,
+                    null,
+                    member.getAccountStatus().name(),
+                    member.getMemberType().name(),
+                    null,
+                    null,
+                    null,
+                    toRoleNames(member)
+            );
+        }
+
+        return toProfileResponse(member);
+    }
+
     public MemberProfileResponse toProfileResponse(Member member) {
         return new MemberProfileResponse(
                 member.getId(),
@@ -93,6 +117,10 @@ public class MemberMapper {
         return member.getRoles().stream()
                 .map(role -> role.getCode().name())
                 .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+    }
+
+    private boolean isAdmin(Member member) {
+        return member.getRoles().stream().anyMatch(role -> role.getCode() == com.club.archery.member.domain.RoleCode.ROLE_ADMIN);
     }
 
     private String enumName(Enum<?> value) {

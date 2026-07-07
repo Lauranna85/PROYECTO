@@ -65,6 +65,21 @@ class MemberServiceImplTest {
     }
 
     @Test
+    void getCurrentMemberShouldMinimizeBroadProfileFieldsForAdmins() {
+        Member admin = sampleAdmin();
+        when(memberRepository.findById(1L)).thenReturn(Optional.of(admin));
+
+        MemberProfileResponse response = memberService.getCurrentMember(1L);
+
+        assertThat(response.email()).isEqualTo("admin@example.com");
+        assertThat(response.phone()).isEqualTo("600123123");
+        assertThat(response.dni()).isNull();
+        assertThat(response.licenseNumber()).isNull();
+        assertThat(response.bowType()).isNull();
+        assertThat(response.roles()).containsExactly("ROLE_ADMIN");
+    }
+
+    @Test
     void listMembersShouldUseDirectorySearchWhenQueryProvided() {
         Member member = sampleMember();
         when(memberRepository.searchDirectoryByQuery("alice archer")).thenReturn(java.util.List.of(member));
@@ -199,6 +214,34 @@ class MemberServiceImplTest {
     }
 
     @Test
+    void updateMemberAsAdminShouldRejectDirectAdminContactChanges() {
+        Member admin = sampleAdmin();
+
+        when(memberRepository.findById(1L)).thenReturn(Optional.of(admin));
+
+        assertThatThrownBy(() -> memberService.updateMemberAsAdmin(1L, new AdminUpdateMemberRequest(
+                "Admin",
+                "Principal",
+                "admin.updated@example.com",
+                "699888777",
+                "12345678A",
+                LocalDate.of(2000, 1, 1),
+                "LIC-9",
+                LocalDate.of(2030, 6, 1),
+                MemberType.MONITOR,
+                AdminEditableAccountStatus.ACTIVE,
+                BowType.RECURVE,
+                BowCategory.OLYMPIC,
+                CompetitionCategory.NOVICE
+        )))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("flujo de verificacion dedicado");
+
+        verify(memberRepository, never()).findByEmailIgnoreCase(any());
+        verify(memberRepository, never()).saveAndFlush(any(Member.class));
+    }
+
+    @Test
     void disableMemberAsAdminShouldDisableMemberAndRevokeRefreshTokens() {
         Member member = sampleMember();
         when(memberRepository.findById(7L)).thenReturn(Optional.of(member));
@@ -238,6 +281,22 @@ class MemberServiceImplTest {
     }
 
     @Test
+    void updateCurrentMemberShouldRejectAdmins() {
+        when(memberRepository.findById(1L)).thenReturn(Optional.of(sampleAdmin()));
+
+        assertThatThrownBy(() -> memberService.updateCurrentMember(1L, new UpdateCurrentMemberProfileRequest(
+                "Admin",
+                "Principal",
+                "699888777",
+                BowType.COMPOUND,
+                BowCategory.COMPOUND,
+                CompetitionCategory.U21
+        )))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("flujo de verificacion por correo");
+    }
+
+    @Test
     void approveMemberRequestShouldTranslateAccountStatusInStateErrors() {
         Member member = sampleMember();
         member.setAccountStatus(AccountStatus.ACTIVE);
@@ -269,6 +328,21 @@ class MemberServiceImplTest {
         Role role = new Role();
         role.setCode(RoleCode.ROLE_STUDENT);
         role.setDescription("Student");
+        member.addRole(role);
+        return member;
+    }
+
+    private Member sampleAdmin() {
+        Member member = sampleMember();
+        member.setId(1L);
+        member.setFirstName("Admin");
+        member.setLastName("Principal");
+        member.setEmail("admin@example.com");
+        member.getRoles().clear();
+
+        Role role = new Role();
+        role.setCode(RoleCode.ROLE_ADMIN);
+        role.setDescription("Admin");
         member.addRole(role);
         return member;
     }

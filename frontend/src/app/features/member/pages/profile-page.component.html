@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Miembro"
   [title]="fullName()"
-  description="Tu ficha personal, datos de contacto y perfil deportivo en un solo lugar."
+  [description]="isAdmin() ? 'Tu acceso administrativo y tus datos de contacto verificados.' : 'Tu ficha personal, datos de contacto y perfil deportivo en un solo lugar.'"
 >
   <div class="status-stack">
     @if (isLoading()) {
@@ -23,97 +23,173 @@
 
   @if (member(); as currentMember) {
     <div class="profile-layout">
-      <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
-        <div class="section-heading">
-          <h2>Datos editables del perfil</h2>
-          <p>Actualizá solo tus datos de contacto y tu perfil deportivo para la actividad dentro del club.</p>
-        </div>
+      @if (isAdmin()) {
+        <form class="profile-form" [formGroup]="adminContactForm" (ngSubmit)="saveProfile()">
+          <div class="section-heading">
+            <h2>Contacto editable del administrador</h2>
+            <p>Solo podés cambiar correo y teléfono. El cambio se aplica recién cuando confirmás el código de verificación del pedido actual.</p>
+          </div>
 
-        <div class="editing-note" aria-live="polite">
-          El correo, el DNI y los datos de licencia se mantienen verificados y no se editan desde esta pantalla.
-        </div>
+          <div class="editing-note" aria-live="polite">
+            Si la integración real de correo todavía no está disponible en este entorno, el código queda registrado solo en los logs del servidor.
+          </div>
 
-        <div class="form-grid">
-          <label>
-            Nombre
-            <input type="text" formControlName="firstName" autocomplete="given-name" />
-          </label>
-          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-            <p class="field-error">El nombre es obligatorio.</p>
+          <div class="form-grid">
+            <label>
+              Correo electrónico
+              <input type="email" formControlName="email" autocomplete="email" />
+            </label>
+            @if (adminContactForm.controls.email.touched && adminContactForm.controls.email.invalid) {
+              <p class="field-error">Ingresá un correo electrónico válido.</p>
+            }
+
+            <label>
+              Teléfono
+              <input type="tel" formControlName="phone" autocomplete="tel" />
+            </label>
+            @if (adminContactForm.controls.phone.touched && adminContactForm.controls.phone.invalid) {
+              <p class="field-error">El teléfono es obligatorio.</p>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="secondary-button" (click)="loadProfile()" [disabled]="isLoading() || isSaving() || isConfirming()">
+              {{ isLoading() ? 'Actualizando...' : 'Actualizar' }}
+            </button>
+            <button type="submit" [disabled]="adminContactForm.invalid || isLoading() || isSaving() || isConfirming()">
+              {{ isSaving() ? 'Solicitando código...' : 'Solicitar código' }}
+            </button>
+          </div>
+
+          @if (pendingAdminRequest(); as verificationRequest) {
+            <div class="verification-panel">
+              <div class="section-heading">
+                <h2>Confirmar cambio</h2>
+                @if (isLogOnlyVerification(verificationRequest)) {
+                  <p>
+                    Ingresá el código registrado en los logs del servidor para {{ verificationRequest.destinationEmail }}. Vence el
+                    {{ formatVerificationExpiry(verificationRequest.expiresAt) }}.
+                  </p>
+                } @else {
+                  <p>
+                    Ingresá el código enviado a {{ verificationRequest.destinationEmail }}. Vence el
+                    {{ formatVerificationExpiry(verificationRequest.expiresAt) }}.
+                  </p>
+                }
+              </div>
+
+              <div [formGroup]="adminVerificationForm">
+                <label>
+                  Código de verificación
+                  <input type="text" formControlName="code" autocomplete="one-time-code" />
+                </label>
+                @if (adminVerificationForm.controls.code.touched && adminVerificationForm.controls.code.invalid) {
+                  <p class="field-error">Ingresá el código de verificación.</p>
+                }
+
+                <div class="form-actions verification-actions">
+                  <button type="button" (click)="confirmAdminContactChange()" [disabled]="adminVerificationForm.invalid || isLoading() || isSaving() || isConfirming()">
+                    {{ isConfirming() ? 'Confirmando...' : 'Confirmar cambio' }}
+                  </button>
+                </div>
+              </div>
+            </div>
           }
+        </form>
+      } @else {
+        <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
+          <div class="section-heading">
+            <h2>Datos editables del perfil</h2>
+            <p>Actualizá solo tus datos de contacto y tu perfil deportivo para la actividad dentro del club.</p>
+          </div>
 
-          <label>
-            Apellidos
-            <input type="text" formControlName="lastName" autocomplete="family-name" />
-          </label>
-          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
-            <p class="field-error">Los apellidos son obligatorios.</p>
-          }
+          <div class="editing-note" aria-live="polite">
+            El correo, el DNI y los datos de licencia se mantienen verificados y no se editan desde esta pantalla.
+          </div>
 
-          <label>
-            Teléfono
-            <input type="tel" formControlName="phone" autocomplete="tel" />
-          </label>
-          @if (form.controls.phone.touched && form.controls.phone.invalid) {
-            <p class="field-error">El teléfono es obligatorio.</p>
-          }
+          <div class="form-grid">
+            <label>
+              Nombre
+              <input type="text" formControlName="firstName" autocomplete="given-name" />
+            </label>
+            @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+              <p class="field-error">El nombre es obligatorio.</p>
+            }
 
-          <label>
-            Tipo de arco
-            <select formControlName="bowType">
-              <option value="">No informado</option>
-              @for (option of bowTypeOptions; track option) {
-                <option [value]="option">{{ formatEnum(option) }}</option>
-              }
-            </select>
-          </label>
+            <label>
+              Apellidos
+              <input type="text" formControlName="lastName" autocomplete="family-name" />
+            </label>
+            @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+              <p class="field-error">Los apellidos son obligatorios.</p>
+            }
 
-          <label>
-            Categoría de arco
-            <select formControlName="bowCategory">
-              <option value="">No informada</option>
-              @for (option of bowCategoryOptions; track option) {
-                <option [value]="option">{{ formatEnum(option) }}</option>
-              }
-            </select>
-          </label>
+            <label>
+              Teléfono
+              <input type="tel" formControlName="phone" autocomplete="tel" />
+            </label>
+            @if (form.controls.phone.touched && form.controls.phone.invalid) {
+              <p class="field-error">El teléfono es obligatorio.</p>
+            }
 
-          <label>
-            Categoría de competición
-            <select formControlName="competitionCategory">
-              <option value="">No informada</option>
-              @for (option of competitionCategoryOptions; track option) {
-                <option [value]="option">{{ formatEnum(option) }}</option>
-              }
-            </select>
-          </label>
-        </div>
+            <label>
+              Tipo de arco
+              <select formControlName="bowType">
+                <option value="">No informado</option>
+                @for (option of bowTypeOptions; track option) {
+                  <option [value]="option">{{ formatEnum(option) }}</option>
+                }
+              </select>
+            </label>
 
-        <div class="form-actions">
-          <button type="button" class="secondary-button" (click)="loadProfile()" [disabled]="isLoading() || isSaving()">
-            {{ isLoading() ? 'Actualizando...' : 'Actualizar' }}
-          </button>
-          <button type="submit" [disabled]="form.invalid || isLoading() || isSaving()">
-            {{ isSaving() ? 'Guardando...' : 'Guardar cambios' }}
-          </button>
-        </div>
-      </form>
+            <label>
+              Categoría de arco
+              <select formControlName="bowCategory">
+                <option value="">No informada</option>
+                @for (option of bowCategoryOptions; track option) {
+                  <option [value]="option">{{ formatEnum(option) }}</option>
+                }
+              </select>
+            </label>
+
+            <label>
+              Categoría de competición
+              <select formControlName="competitionCategory">
+                <option value="">No informada</option>
+                @for (option of competitionCategoryOptions; track option) {
+                  <option [value]="option">{{ formatEnum(option) }}</option>
+                }
+              </select>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="secondary-button" (click)="loadProfile()" [disabled]="isLoading() || isSaving()">
+              {{ isLoading() ? 'Actualizando...' : 'Actualizar' }}
+            </button>
+            <button type="submit" [disabled]="form.invalid || isLoading() || isSaving()">
+              {{ isSaving() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      }
 
       <div class="read-only-panel">
         <div class="section-heading">
-          <h2>Datos verificados del miembro</h2>
-          <p>Correo, DNI y licencia quedan en solo lectura. Si necesitás corregirlos, gestioná el cambio con administración.</p>
+          <h2>{{ isAdmin() ? 'Resumen de cuenta administrativa' : 'Datos verificados del miembro' }}</h2>
+          <p>
+            {{
+              isAdmin()
+                ? 'Se muestra solo el resumen necesario para la cuenta administrativa.'
+                : 'Correo, DNI y licencia quedan en solo lectura. Si necesitás corregirlos, gestioná el cambio con administración.'
+            }}
+          </p>
         </div>
 
         <div class="profile-grid">
           <div class="detail-card">
             <span class="detail-label">Correo electrónico</span>
             <strong>{{ currentMember.email }}</strong>
-          </div>
-
-          <div class="detail-card">
-            <span class="detail-label">DNI</span>
-            <strong>{{ currentMember.dni }}</strong>
           </div>
 
           <div class="detail-card">
@@ -126,20 +202,27 @@
             <strong>{{ formatEnum(currentMember.memberType) }}</strong>
           </div>
 
-          <div class="detail-card">
-              <span class="detail-label">Fecha de nacimiento</span>
-            <strong>{{ formatDate(currentMember.birthDate) }}</strong>
-          </div>
+          @if (!isAdmin()) {
+            <div class="detail-card">
+              <span class="detail-label">DNI</span>
+              <strong>{{ currentMember.dni }}</strong>
+            </div>
 
-          <div class="detail-card">
-              <span class="detail-label">Número de licencia</span>
-            <strong>{{ formatValue(currentMember.licenseNumber) }}</strong>
-          </div>
+            <div class="detail-card">
+                <span class="detail-label">Fecha de nacimiento</span>
+              <strong>{{ formatDate(currentMember.birthDate) }}</strong>
+            </div>
 
-          <div class="detail-card">
-              <span class="detail-label">Vencimiento de la licencia</span>
-            <strong>{{ formatDate(currentMember.licenseExpiryDate) }}</strong>
-          </div>
+            <div class="detail-card">
+                <span class="detail-label">Número de licencia</span>
+              <strong>{{ formatValue(currentMember.licenseNumber) }}</strong>
+            </div>
+
+            <div class="detail-card">
+                <span class="detail-label">Vencimiento de la licencia</span>
+              <strong>{{ formatDate(currentMember.licenseExpiryDate) }}</strong>
+            </div>
+          }
 
         </div>
 

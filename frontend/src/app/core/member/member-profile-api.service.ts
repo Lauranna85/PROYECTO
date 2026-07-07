@@ -4,7 +4,13 @@ import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
 import { MemberProfile } from '../auth/auth.models';
-import { UpdateMemberProfileRequest } from './member-profile.models';
+import {
+  AdminContactChangeConfirmRequest,
+  AdminContactChangeConfirmResponse,
+  AdminContactChangeRequest,
+  AdminContactChangeRequestResponse,
+  UpdateMemberProfileRequest
+} from './member-profile.models';
 
 @Injectable({ providedIn: 'root' })
 export class MemberProfileApiService {
@@ -17,5 +23,19 @@ export class MemberProfileApiService {
 
   updateCurrentMemberProfile(request: UpdateMemberProfileRequest): Observable<MemberProfile> {
     return this.httpClient.put<MemberProfile>(`${this.environment.apiBaseUrl}/members/me`, request);
+  }
+
+  requestAdminContactChange(request: AdminContactChangeRequest): Observable<AdminContactChangeRequestResponse> {
+    return this.httpClient.post<AdminContactChangeRequestResponse>(
+      `${this.environment.apiBaseUrl}/admin/profile/contact-change/request`,
+      request
+    );
+  }
+
+  confirmAdminContactChange(request: AdminContactChangeConfirmRequest): Observable<AdminContactChangeConfirmResponse> {
+    return this.httpClient.post<AdminContactChangeConfirmResponse>(
+      `${this.environment.apiBaseUrl}/admin/profile/contact-change/confirm`,
+      request
+    );
   }
 }

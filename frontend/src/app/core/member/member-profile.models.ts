@@ -13,3 +13,24 @@ export type EditableMemberProfile = Pick<
   MemberProfile,
   'firstName' | 'lastName' | 'phone' | 'bowType' | 'bowCategory' | 'competitionCategory'
 >;
+
+export interface AdminContactChangeRequest {
+  email: string;
+  phone: string;
+}
+
+export interface AdminContactChangeRequestResponse {
+  deliveryMode: 'LOG_ONLY' | 'EMAIL';
+  destinationEmail: string;
+  expiresAt: string;
+  message: string;
+}
+
+export interface AdminContactChangeConfirmRequest {
+  code: string;
+}
+
+export interface AdminContactChangeConfirmResponse {
+  member: MemberProfile;
+  message: string;
+}

@@ -3,14 +3,17 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 
 import { MemberProfile } from '../../../core/auth/auth.models';
 import { AuthStateService } from '../../../core/auth/auth-state.service';
-import { UpdateMemberProfileRequest } from '../../../core/member/member-profile.models';
+import {
+  AdminContactChangeRequestResponse,
+  UpdateMemberProfileRequest
+} from '../../../core/member/member-profile.models';
 import { MemberProfileService } from '../../../core/member/member-profile.service';
 import {
   BOW_CATEGORY_OPTIONS,
   BOW_TYPE_OPTIONS,
   COMPETITION_CATEGORY_OPTIONS
 } from '../../../shared/constants/member-options';
-import { formatDate, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
+import { formatDate, formatDateTime, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
 interface ProfileForm {
@@ -20,6 +23,15 @@ interface ProfileForm {
   bowType: FormControl<string>;
   bowCategory: FormControl<string>;
   competitionCategory: FormControl<string>;
+}
+
+interface AdminContactForm {
+  email: FormControl<string>;
+  phone: FormControl<string>;
+}
+
+interface AdminVerificationForm {
+  code: FormControl<string>;
 }
 
 @Component({
@@ -34,6 +46,7 @@ export class ProfilePageComponent {
 
   protected readonly member = this.authState.member;
   protected readonly roles = computed(() => this.member()?.roles ?? []);
+  protected readonly isAdmin = computed(() => this.roles().includes('ROLE_ADMIN'));
   protected readonly fullName = computed(() => {
     const currentMember = this.member();
 
@@ -48,12 +61,15 @@ export class ProfilePageComponent {
   protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
   protected readonly competitionCategoryOptions = COMPETITION_CATEGORY_OPTIONS;
   protected readonly formatDate = formatDate;
+  protected readonly formatDateTime = formatDateTime;
   protected readonly formatEnum = formatEnum;
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
+  protected readonly isConfirming = signal(false);
   protected readonly loadErrorMessage = signal<string | null>(null);
   protected readonly saveErrorMessage = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
+  protected readonly pendingAdminRequest = signal<AdminContactChangeRequestResponse | null>(null);
   protected readonly form = new FormGroup<ProfileForm>({
     firstName: new FormControl('', {
       nonNullable: true,
@@ -75,6 +91,22 @@ export class ProfilePageComponent {
     }),
     competitionCategory: new FormControl('', {
       nonNullable: true
+    })
+  });
+  protected readonly adminContactForm = new FormGroup<AdminContactForm>({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email]
+    }),
+    phone: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    })
+  });
+  protected readonly adminVerificationForm = new FormGroup<AdminVerificationForm>({
+    code: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
     })
   });
 
@@ -108,6 +140,11 @@ export class ProfilePageComponent {
   }
 
   protected async saveProfile(): Promise<void> {
+    if (this.isAdmin()) {
+      await this.requestAdminContactChange();
+      return;
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -137,6 +174,44 @@ export class ProfilePageComponent {
     return value?.trim() ? value : 'No informado';
   }
 
+  protected async confirmAdminContactChange(): Promise<void> {
+    if (this.adminVerificationForm.invalid) {
+      this.adminVerificationForm.markAllAsTouched();
+      return;
+    }
+
+    this.isConfirming.set(true);
+    this.saveErrorMessage.set(null);
+    this.successMessage.set(null);
+
+    try {
+      const response = await this.memberProfileService.confirmAdminContactChange({
+        code: this.adminVerificationForm.controls.code.getRawValue().trim()
+      });
+      this.syncForm(response.member);
+      this.pendingAdminRequest.set(null);
+      this.adminVerificationForm.reset({ code: '' }, { emitEvent: false });
+      this.successMessage.set(response.message);
+    } catch (error) {
+      this.saveErrorMessage.set(
+        resolveErrorMessage(error, {
+          fallback: 'No se puede confirmar el cambio de contacto del administrador en este momento.',
+          offlineMessage: 'No se puede conectar con el backend mientras se confirma el cambio de contacto.'
+        })
+      );
+    } finally {
+      this.isConfirming.set(false);
+    }
+  }
+
+  protected isLogOnlyVerification(request: AdminContactChangeRequestResponse): boolean {
+    return request.deliveryMode === 'LOG_ONLY';
+  }
+
+  protected formatVerificationExpiry(expiresAt: string): string {
+    return `${formatDateTime(expiresAt, 'Pronto')} (10 minutos desde la solicitud)`;
+  }
+
   private buildRequest(): UpdateMemberProfileRequest {
     const rawValue = this.form.getRawValue();
 
@@ -162,6 +237,44 @@ export class ProfilePageComponent {
       },
       { emitEvent: false }
     );
+
+    this.adminContactForm.reset(
+      {
+        email: member.email,
+        phone: member.phone ?? ''
+      },
+      { emitEvent: false }
+    );
+  }
+
+  private async requestAdminContactChange(): Promise<void> {
+    if (this.adminContactForm.invalid) {
+      this.adminContactForm.markAllAsTouched();
+      return;
+    }
+
+    this.isSaving.set(true);
+    this.saveErrorMessage.set(null);
+    this.successMessage.set(null);
+
+    try {
+      const response = await this.memberProfileService.requestAdminContactChange({
+        email: this.adminContactForm.controls.email.getRawValue().trim(),
+        phone: this.adminContactForm.controls.phone.getRawValue().trim()
+      });
+      this.pendingAdminRequest.set(response);
+      this.adminVerificationForm.reset({ code: '' }, { emitEvent: false });
+      this.successMessage.set(response.message);
+    } catch (error) {
+      this.saveErrorMessage.set(
+        resolveErrorMessage(error, {
+          fallback: 'No se puede iniciar la verificación del cambio de contacto en este momento.',
+          offlineMessage: 'No se puede conectar con el backend mientras se solicita el código de verificación.'
+        })
+      );
+    } finally {
+      this.isSaving.set(false);
+    }
   }
 
 }

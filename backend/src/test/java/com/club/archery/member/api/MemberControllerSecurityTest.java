@@ -5,12 +5,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.member.api.dto.MemberProfileResponse;
+import com.club.archery.member.application.AdminContactChangeService;
 import com.club.archery.member.application.MemberService;
 import com.club.archery.reservation.api.ReservationAuthorizationService;
 import com.club.archery.security.AuthenticatedMemberPrincipal;
@@ -32,7 +34,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(controllers = {MemberController.class, AdminMemberController.class})
+@WebMvcTest(controllers = {MemberController.class, AdminMemberController.class, AdminProfileController.class})
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, RestAuthenticationEntryPoint.class, GlobalExceptionHandler.class})
 class MemberControllerSecurityTest {
 
@@ -41,6 +43,9 @@ class MemberControllerSecurityTest {
 
     @MockBean
     private MemberService memberService;
+
+    @MockBean
+    private AdminContactChangeService adminContactChangeService;
 
     @MockBean
     private JwtTokenService jwtTokenService;
@@ -233,6 +238,41 @@ class MemberControllerSecurityTest {
     }
 
     @Test
+    void updateAdminMemberShouldSurfaceConflictWhenAdminContactChangeBypassesVerificationFlow() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(memberService.updateMemberAsAdmin(org.mockito.ArgumentMatchers.eq(11L), org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "Los cambios de correo o telefono de administradores deben confirmarse desde el flujo de verificacion dedicado."
+                ));
+
+        mockMvc.perform(put("/api/v1/admin/members/11")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "Admin",
+                                  "lastName": "Principal",
+                                  "email": "admin.updated@example.com",
+                                  "phone": "699888777",
+                                  "dni": "12345678A",
+                                  "birthDate": "2000-01-01",
+                                  "licenseNumber": "LIC-9",
+                                  "licenseExpiryDate": "2030-06-01",
+                                  "memberType": "STUDENT",
+                                  "accountStatus": "ACTIVE",
+                                  "bowType": "RECURVE",
+                                  "bowCategory": "OLYMPIC",
+                                  "competitionCategory": "U21"
+                                }
+                                """))
+                .andExpect(status().isConflict());
+
+        verify(memberService).updateMemberAsAdmin(org.mockito.ArgumentMatchers.eq(11L), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
     void deleteAdminMemberShouldAllowAdmins() throws Exception {
         when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
         when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
@@ -246,6 +286,153 @@ class MemberControllerSecurityTest {
                 .andExpect(jsonPath("$.accountStatus").value("DISABLED"));
 
         verify(memberService).disableMemberAsAdmin(11L, 1L);
+    }
+
+    @Test
+    void requestAdminContactChangeShouldAllowAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(adminContactChangeService.requestContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new com.club.archery.member.api.dto.AdminContactChangeRequestResponse(
+                        "LOG_ONLY",
+                        "a***n@example.com",
+                        java.time.LocalDateTime.of(2026, 7, 2, 12, 10),
+                        "Codigo registrado en logs."
+                ));
+
+        mockMvc.perform(post("/api/v1/admin/profile/contact-change/request")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "admin.updated@example.com",
+                                  "phone": "699888777"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deliveryMode").value("LOG_ONLY"));
+    }
+
+    @Test
+    void requestAdminContactChangeShouldRejectNonAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("student-token")).thenReturn(7L);
+        when(memberAuthenticationService.loadActivePrincipal(7L)).thenReturn(java.util.Optional.of(principal()));
+
+        mockMvc.perform(post("/api/v1/admin/profile/contact-change/request")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer student-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "admin.updated@example.com",
+                                  "phone": "699888777"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void confirmAdminContactChangeShouldAllowAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(adminContactChangeService.confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new com.club.archery.member.api.dto.AdminContactChangeConfirmResponse(
+                        new MemberProfileResponse(
+                                1L,
+                                "Admin",
+                                "Principal",
+                                "admin.updated@example.com",
+                                "699888777",
+                                null,
+                                null,
+                                null,
+                                null,
+                                "ACTIVE",
+                                "STUDENT",
+                                null,
+                                null,
+                                null,
+                                Set.of("ROLE_ADMIN")
+                        ),
+                        "El cambio de contacto del administrador se aplico correctamente."
+                ));
+
+        mockMvc.perform(post("/api/v1/admin/profile/contact-change/confirm")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "123456"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.member.email").value("admin.updated@example.com"))
+                .andExpect(jsonPath("$.message").value("El cambio de contacto del administrador se aplico correctamente."));
+
+        verify(adminContactChangeService).confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void confirmAdminContactChangeShouldMapInvalidCodeToBadRequest() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(adminContactChangeService.confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.BAD_REQUEST,
+                        "El codigo de verificacion no es valido."
+                ));
+
+        mockMvc.perform(post("/api/v1/admin/profile/contact-change/confirm")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "999999"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("El codigo de verificacion no es valido."));
+
+        verify(adminContactChangeService).confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void confirmAdminContactChangeShouldMapExpiredCodeToConflict() throws Exception {
+        when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
+        when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(adminContactChangeService.confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "El codigo de verificacion vencio. Solicita uno nuevo para continuar."
+                ));
+
+        mockMvc.perform(post("/api/v1/admin/profile/contact-change/confirm")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "123456"
+                                }
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("El codigo de verificacion vencio. Solicita uno nuevo para continuar."));
+
+        verify(adminContactChangeService).confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void confirmAdminContactChangeShouldRejectNonAdmins() throws Exception {
+        when(jwtTokenService.extractMemberId("student-token")).thenReturn(7L);
+        when(memberAuthenticationService.loadActivePrincipal(7L)).thenReturn(java.util.Optional.of(principal()));
+
+        mockMvc.perform(post("/api/v1/admin/profile/contact-change/confirm")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer student-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "code": "123456"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
     }
 
     private AuthenticatedMemberPrincipal principal() {
