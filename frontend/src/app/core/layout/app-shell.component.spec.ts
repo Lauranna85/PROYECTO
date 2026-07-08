@@ -11,6 +11,7 @@ class DummyRouteComponent {}
 
 describe('AppShellComponent', () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     TestBed.resetTestingModule();
   });
 
@@ -207,19 +208,24 @@ describe('AppShellComponent', () => {
 
     const fixture = TestBed.createComponent(AppShellComponent);
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     const navText = fixture.nativeElement.querySelector('nav')?.textContent ?? '';
 
     expect(fixture.nativeElement.querySelector('.admin-shell')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.admin-banner')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.admin-body')).not.toBeNull();
     expect(navText).toContain('Panel');
     expect(navText).toContain('Miembros');
     expect(navText).toContain('Reservas de diana');
-    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
+    expect(fixture.nativeElement.querySelector('.admin-shell-menubar')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Sincronizar');
+    expect(fixture.nativeElement.textContent).not.toContain('Sincronizar FATA');
     expect(fixture.nativeElement.textContent).toContain('Perfil');
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
     expect(navText).not.toContain('Campeonatos');
     expect(navText).not.toContain('Próximos cursos');
-    expect(fixture.nativeElement.textContent).toContain('Accesos operativos complementarios');
     expect(fixture.nativeElement.textContent).toContain('Reservas de diana');
     expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
     expect(fixture.nativeElement.textContent).not.toContain('Palmarés');
@@ -274,6 +280,8 @@ describe('AppShellComponent', () => {
 
     const navText = fixture.nativeElement.querySelector('nav')?.textContent ?? '';
     expect(fixture.nativeElement.querySelector('.admin-shell')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.admin-banner')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.admin-body')).not.toBeNull();
     expect(navText).toContain('Panel');
     expect(navText).toContain('Miembros');
     expect(navText).toContain('Reservas de diana');
@@ -283,8 +291,9 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Accesos operativos complementarios');
     expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
-    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
-    expect(fixture.nativeElement.textContent).toContain('Gestioná tu cuenta sin salir del espacio administrativo.');
+    expect(fixture.nativeElement.querySelector('.admin-shell-menubar')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Sincronizar');
+    expect(fixture.nativeElement.textContent).not.toContain('Sincronizar FATA');
     expect(fixture.nativeElement.textContent).toContain('Perfil');
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
     expect(fixture.nativeElement.querySelector('.settings-trigger')).toBeNull();
@@ -336,10 +345,13 @@ describe('AppShellComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
+    expect(fixture.nativeElement.querySelector('.admin-banner')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Perfil');
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
-    expect(fixture.nativeElement.textContent).toContain('Accesos operativos complementarios');
+    expect(fixture.nativeElement.querySelector('.admin-shell-menubar')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Sincronizar');
+    expect(fixture.nativeElement.textContent).not.toContain('Sincronizar FATA');
+    expect(fixture.nativeElement.textContent).not.toContain('Accesos operativos complementarios');
     expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
   });
 
@@ -389,8 +401,130 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Perfil y sesión');
+    expect(fixture.nativeElement.querySelector('.admin-banner')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
+    expect(fixture.nativeElement.querySelector('.admin-shell-menubar')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Sincronizar');
+    expect(fixture.nativeElement.textContent).not.toContain('Sincronizar FATA');
+  });
+
+  it('links the admin sync shortcut to the dashboard content panel', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppShellComponent],
+      providers: [
+        provideRouter(appRoutes()),
+        {
+          provide: AuthStateService,
+          useValue: {
+            isAuthenticated: () => true,
+            member: () => ({
+              id: 21,
+              firstName: 'Ana',
+              lastName: 'Ruiz',
+              email: 'ana@example.com',
+              phone: null,
+              birthDate: null,
+              dni: '12345678',
+              licenseNumber: null,
+              licenseExpiryDate: null,
+              accountStatus: 'ACTIVE',
+              memberType: 'MEMBER',
+              bowType: null,
+              bowCategory: null,
+              competitionCategory: null,
+              roles: ['ROLE_ADMIN']
+            })
+          }
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            logout: async () => undefined
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AppShellComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const syncLink = fixture.nativeElement.querySelector('.admin-nav-link--sync-shortcut') as HTMLAnchorElement | null;
+
+    expect(syncLink?.textContent).toContain('Sincronizar');
+    expect(syncLink?.getAttribute('href')).toContain('/admin#admin-sync-panel');
+  });
+
+  it('navigates to and focuses the admin sync panel from the shortcut', async () => {
+    const fakeElement = document.createElement('section');
+    const focus = vi.fn();
+    const scrollIntoView = vi.fn();
+
+    Object.defineProperty(fakeElement, 'focus', {
+      value: focus,
+      configurable: true
+    });
+    Object.defineProperty(fakeElement, 'scrollIntoView', {
+      value: scrollIntoView,
+      configurable: true
+    });
+
+    await TestBed.configureTestingModule({
+      imports: [AppShellComponent],
+      providers: [
+        provideRouter(appRoutes()),
+        {
+          provide: AuthStateService,
+          useValue: {
+            isAuthenticated: () => true,
+            member: () => ({
+              id: 21,
+              firstName: 'Ana',
+              lastName: 'Ruiz',
+              email: 'ana@example.com',
+              phone: null,
+              birthDate: null,
+              dni: '12345678',
+              licenseNumber: null,
+              licenseExpiryDate: null,
+              accountStatus: 'ACTIVE',
+              memberType: 'MEMBER',
+              bowType: null,
+              bowCategory: null,
+              competitionCategory: null,
+              roles: ['ROLE_ADMIN']
+            })
+          }
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            logout: async () => undefined
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AppShellComponent);
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    const getElementByIdSpy = vi.spyOn(document, 'getElementById').mockReturnValue(fakeElement);
+
+    fixture.detectChanges();
+
+    const syncLink = fixture.nativeElement.querySelector('.admin-nav-link--sync-shortcut') as HTMLAnchorElement;
+
+    syncLink.click();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/admin'], {
+      fragment: 'admin-sync-panel'
+    });
+    expect(getElementByIdSpy).toHaveBeenCalledWith('admin-sync-panel');
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
   it('opens and closes the settings menu on hover without requiring a click', async () => {

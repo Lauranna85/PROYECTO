@@ -72,8 +72,9 @@ public class MemberServiceImpl implements MemberService {
     @Transactional(readOnly = true)
     public AdminMemberDirectorySummaryResponse getAdminMemberDirectorySummary() {
         return new AdminMemberDirectorySummaryResponse(
-                memberRepository.countByAccountStatusNot(AccountStatus.DISABLED),
-                memberRepository.countByAccountStatus(AccountStatus.ACTIVE)
+                memberRepository.count(),
+                memberRepository.countByAccountStatus(AccountStatus.ACTIVE),
+                memberRepository.countByAccountStatus(AccountStatus.DISABLED)
         );
     }
 

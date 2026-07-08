@@ -129,8 +129,14 @@ ul {
 
 .admin-shell {
   display: grid;
-  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   min-height: 100vh;
+}
+
+.admin-body {
+  display: grid;
+  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
+  min-height: 0;
 }
 
 .admin-sidebar {
@@ -241,7 +247,6 @@ ul {
 
 .admin-main {
   display: grid;
-  grid-template-rows: auto 1fr;
   min-width: 0;
 }
 
@@ -250,7 +255,7 @@ ul {
 }
 
 @media (max-width: 1080px) {
-  .admin-shell {
+  .admin-body {
     grid-template-columns: 1fr;
   }
 

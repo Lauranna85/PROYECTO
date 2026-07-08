@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AdminApiService } from './admin-api.service';
 import {
+  AdminFataSyncResponse,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
   AdminMemberSummary,
@@ -46,5 +47,9 @@ export class AdminService {
 
   rejectMemberRequest(memberId: number): Promise<MemberRequestDecisionResponse> {
     return firstValueFrom(this.adminApi.rejectMemberRequest(memberId));
+  }
+
+  syncFataSource(sourceCode: string): Promise<AdminFataSyncResponse> {
+    return firstValueFrom(this.adminApi.syncFataSource(sourceCode));
   }
 }

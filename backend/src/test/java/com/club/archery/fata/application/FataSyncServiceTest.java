@@ -1,12 +1,14 @@
 package com.club.archery.fata.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import com.club.archery.fata.api.dto.FataSyncResponse;
 import com.club.archery.fata.client.FataHttpClient;
+import com.club.archery.fata.domain.FataSource;
 import com.club.archery.fata.infrastructure.FataRankingEntryRepository;
 import com.club.archery.fata.infrastructure.FataRankingSnapshotRepository;
 import com.club.archery.fata.infrastructure.FataSourceRepository;
@@ -93,6 +95,74 @@ class FataSyncServiceTest {
                         org.assertj.core.groups.Tuple.tuple("JUAN NAVARRETE MUÑOZ", "2752", new BigDecimal("1714"))
                 );
         assertThat(fataSourceRepository.findByCode("FATA_SALA_2025_2026")).isPresent();
+    }
+
+    @Test
+    void syncSourceShouldKeepLatestSnapshotVisibleWhenLaterSyncFails() {
+        when(fataParser.supports(eq("https://resultados.fatarco.es/2026/raus.php"))).thenReturn(true);
+        when(fataHttpClient.fetch(any())).thenReturn("<html></html>");
+        when(fataParser.parseOverview(any(), any())).thenReturn(new FataParsedDocument(
+                "Liga Andaluza de Sala",
+                List.of(new FataParsedGroup("CM", "COMPUESTO", "CM", "https://resultados.fatarco.es/2026/raus.php?categoria=CM", List.of()))
+        ));
+        when(fataParser.parseRankingGroup(any(), any())).thenReturn(new FataParsedGroup(
+                "CM",
+                "COMPUESTO",
+                "CM",
+                "https://resultados.fatarco.es/2026/raus.php?categoria=CM",
+                List.of(new FataParsedEntry(1, "AGUSTIN RODRIGUEZ GUTIERREZ", "CLUB ASIRIO", new BigDecimal("1716"), null))
+        ));
+
+        FataSyncResponse firstResponse = fataSyncService.syncSource("FATA_SALA_2025_2026");
+
+        when(fataHttpClient.fetch(any())).thenThrow(new IllegalStateException("FATA site unavailable"));
+
+        assertThatThrownBy(() -> fataSyncService.syncSource("FATA_SALA_2025_2026"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("FATA site unavailable");
+
+        Long sourceId = fataSourceRepository.findByCode("FATA_SALA_2025_2026").orElseThrow().getId();
+        var latestSnapshot = fataRankingSnapshotRepository.findTopBySource_IdOrderByFetchedAtDescIdDesc(sourceId).orElseThrow();
+        var latestRun = fataSyncRunRepository.findTopBySource_IdOrderByStartedAtDescIdDesc(sourceId).orElseThrow();
+
+        assertThat(latestSnapshot.getId()).isEqualTo(firstResponse.snapshotId());
+        assertThat(latestRun.getStatus().name()).isEqualTo("FAILED");
+        assertThat(latestRun.getErrorMessage()).isEqualTo("FATA site unavailable");
+    }
+
+    @Test
+    void syncActiveSourcesShouldSkipInactiveOrUnsupportedSources() {
+        FataSource inactiveSource = new FataSource();
+        inactiveSource.setCode("FATA_TEST_INACTIVE");
+        inactiveSource.setSourceUrl("https://resultados.fatarco.es/test/inactive.php");
+        inactiveSource.setActive(false);
+        fataSourceRepository.saveAndFlush(inactiveSource);
+
+        when(fataParser.supports(eq("https://resultados.fatarco.es/2026/raus.php"))).thenReturn(true);
+        when(fataParser.supports(eq("https://resultados.fatarco.es/2025/ranking.php"))).thenReturn(false);
+        when(fataParser.supports(eq("https://resultados.fatarco.es/2026/resultados.php?competicion=LANDAL26"))).thenReturn(false);
+        when(fataHttpClient.fetch(any())).thenReturn("<html></html>");
+        when(fataParser.parseOverview(any(), any())).thenReturn(new FataParsedDocument(
+                "Liga Andaluza de Sala",
+                List.of(new FataParsedGroup("CM", "COMPUESTO", "CM", "https://resultados.fatarco.es/2026/raus.php?categoria=CM", List.of()))
+        ));
+        when(fataParser.parseRankingGroup(any(), any())).thenReturn(new FataParsedGroup(
+                "CM",
+                "COMPUESTO",
+                "CM",
+                "https://resultados.fatarco.es/2026/raus.php?categoria=CM",
+                List.of(new FataParsedEntry(1, "AGUSTIN RODRIGUEZ GUTIERREZ", "CLUB ASIRIO", new BigDecimal("1716"), null))
+        ));
+
+        List<FataSyncResponse> responses = fataSyncService.syncActiveSources();
+
+        assertThat(responses)
+                .hasSize(1)
+                .extracting(FataSyncResponse::sourceCode)
+                .containsExactly("FATA_SALA_2025_2026");
+        assertThat(fataSyncRunRepository.findAll())
+                .extracting(run -> run.getSource().getCode())
+                .containsExactly("FATA_SALA_2025_2026");
     }
 
     @TestConfiguration

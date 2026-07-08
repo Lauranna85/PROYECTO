@@ -20,19 +20,37 @@
   border-bottom: 1px solid rgba(251, 191, 36, 0.18);
 }
 
+.admin-banner {
+  display: flex;
+  padding: 1.35rem 1.75rem 1.15rem;
+  background:
+    linear-gradient(125deg, rgba(251, 191, 36, 0.12), transparent 24%),
+    linear-gradient(135deg, #0f172a 0%, #14345d 48%, #1c4a84 100%);
+  color: #eff6ff;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.18);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
+}
+
 .brand-row,
 .brand-block,
 .header-actions,
 .nav-entry__main,
-.admin-sidebar__brand {
+.admin-sidebar__brand,
+.admin-banner__brand {
   display: flex;
 }
 
 .brand-row,
 .brand-block,
-.admin-sidebar__brand {
+.admin-sidebar__brand,
+.admin-banner__brand {
   gap: 1.15rem;
   align-items: center;
+}
+
+.brand-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .brand-block {
@@ -65,12 +83,14 @@
 }
 
 .brand-block h1,
-.admin-sidebar__brand h1 {
+.admin-sidebar__brand h1,
+.admin-banner__brand h1 {
   margin: 0;
 }
 
 .brand-block h1,
-.admin-sidebar__brand h1 {
+.admin-sidebar__brand h1,
+.admin-banner__brand h1 {
   font-size: clamp(2rem, 3.4vw, 3rem);
   line-height: 1.02;
 }
@@ -99,9 +119,14 @@
 }
 
 .header-actions,
+.account-controls,
 .member-pill {
   display: inline-flex;
   align-items: center;
+}
+
+.header-actions,
+.member-pill {
   min-height: 3.15rem;
   padding: 0.7rem 1rem;
   border-radius: 999px;
@@ -110,6 +135,18 @@
   color: #f8fafc;
   font-weight: 600;
   backdrop-filter: blur(10px);
+}
+
+.header-actions {
+  margin-left: auto;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.account-controls {
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .mode-pill {
@@ -125,21 +162,20 @@
   font-weight: 700;
 }
 
-.admin-operations-panel,
-.admin-account-panel {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem;
-  border-radius: 1.25rem;
-  background: rgba(15, 23, 42, 0.58);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-}
-
-.admin-operations-panel__copy,
-.admin-account-panel__copy,
-.admin-account-panel__actions {
+.admin-shell-panel__copy,
+.admin-shell-panel__actions,
+.admin-sidebar-actions {
   display: grid;
   gap: 0.5rem;
+}
+
+.admin-shell-panel__empty {
+  margin: 0;
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.admin-sidebar-actions {
+  margin-top: 1rem;
 }
 
 .nav-list {
@@ -176,6 +212,35 @@
   border: 1px solid rgba(148, 163, 184, 0.18);
   cursor: pointer;
   text-align: left;
+}
+
+.admin-nav-link--account {
+  width: 100%;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+}
+
+.admin-nav-link--button.admin-nav-link--account {
+  background: rgba(148, 163, 184, 0.08);
+  color: #dbeafe;
+}
+
+.admin-nav-link--button.admin-nav-link--account:hover:not(:disabled) {
+  border-color: rgba(251, 191, 36, 0.24);
+  background: rgba(30, 41, 59, 0.72);
+  transform: translateY(-1px);
+}
+
+.admin-nav-link--button.admin-nav-link--account:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.admin-nav-link--sync-shortcut {
+  border-color: rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fef3c7;
 }
 
 .nav-link {
@@ -313,8 +378,25 @@
   border-color: rgba(248, 250, 252, 0.16);
 }
 
-.settings-entry {
-  margin-left: auto;
+.admin-nav-link--minimal {
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  text-align: center;
+}
+
+.admin-nav-link--icon-only {
+  min-width: 3rem;
+  padding-inline: 0.85rem;
+}
+
+.admin-nav-link__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 .settings-trigger {
@@ -353,6 +435,7 @@
 }
 
 @media (max-width: 960px) {
+  .admin-banner,
   .shell-header,
   .page-content {
     padding-inline: 1.25rem;
@@ -360,15 +443,21 @@
 
   .brand-row,
   .brand-block,
-  .header-actions {
+  .header-actions,
+  .admin-banner__brand {
     flex-direction: column;
     align-items: flex-start;
   }
 
   .header-actions,
+  .account-controls,
   .primary-action,
   .nav-list {
     width: 100%;
+  }
+
+  .account-controls {
+    justify-content: flex-start;
   }
 
   .member-pill {
@@ -378,6 +467,7 @@
 }
 
 @media (max-width: 640px) {
+  .admin-banner,
   .shell-header {
     padding: 1.25rem 1rem 1rem;
   }
@@ -398,6 +488,10 @@
 
   .header-actions {
     align-items: stretch;
+  }
+
+  .account-controls {
+    justify-content: center;
   }
 
   .nav-entry,

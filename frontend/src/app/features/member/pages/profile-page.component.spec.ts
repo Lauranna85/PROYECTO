@@ -124,6 +124,7 @@ describe('ProfilePageComponent', () => {
     expect(text).toContain('Si la integración real de correo todavía no está disponible');
     expect(text).not.toContain('DNI');
     expect(text).not.toContain('Número de licencia');
+    expect(fixture.nativeElement.querySelector('.profile-layout')?.classList.contains('profile-layout--admin')).toBe(true);
   });
 
   it('keeps the confirm step honest when verification delivery is log-only', async () => {

@@ -132,13 +132,15 @@ class MemberServiceImplTest {
 
     @Test
     void getAdminMemberDirectorySummaryShouldReturnAggregatedCounts() {
-        when(memberRepository.countByAccountStatusNot(AccountStatus.DISABLED)).thenReturn(18L);
+        when(memberRepository.count()).thenReturn(21L);
         when(memberRepository.countByAccountStatus(AccountStatus.ACTIVE)).thenReturn(12L);
+        when(memberRepository.countByAccountStatus(AccountStatus.DISABLED)).thenReturn(3L);
 
         AdminMemberDirectorySummaryResponse response = memberService.getAdminMemberDirectorySummary();
 
-        assertThat(response.totalMembers()).isEqualTo(18L);
+        assertThat(response.totalMembers()).isEqualTo(21L);
         assertThat(response.activeMembers()).isEqualTo(12L);
+        assertThat(response.disabledMembers()).isEqualTo(3L);
     }
 
     @Test

@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
 import {
+  AdminFataSyncResponse,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
   AdminMemberSummary,
@@ -54,5 +55,9 @@ export class AdminApiService {
 
   rejectMemberRequest(memberId: number): Observable<MemberRequestDecisionResponse> {
     return this.httpClient.post<MemberRequestDecisionResponse>(`${this.environment.apiBaseUrl}/admin/member-requests/${memberId}/reject`, {});
+  }
+
+  syncFataSource(sourceCode: string): Observable<AdminFataSyncResponse> {
+    return this.httpClient.post<AdminFataSyncResponse>(`${this.environment.apiBaseUrl}/admin/fata/sync/${sourceCode}`, {});
   }
 }

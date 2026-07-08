@@ -22,7 +22,7 @@
   </div>
 
   @if (member(); as currentMember) {
-    <div class="profile-layout">
+    <div class="profile-layout" [class.profile-layout--admin]="isAdmin()">
       @if (isAdmin()) {
         <form class="profile-form" [formGroup]="adminContactForm" (ngSubmit)="saveProfile()">
           <div class="section-heading">

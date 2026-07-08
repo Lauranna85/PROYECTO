@@ -1,45 +1,47 @@
 <ng-template #authenticatedHeaderControls>
-  <span class="member-pill">{{ memberLabel() }}</span>
+  <div class="account-controls" aria-label="Accesos de cuenta">
+    <span class="member-pill">{{ memberLabel() }}</span>
 
-  <div
-    class="nav-entry settings-entry"
-    [class.nav-entry--open]="isSettingsMenuOpen()"
-    (mouseenter)="handleMenuHover('settings-menu')"
-    (mouseleave)="closeSubmenu()"
-    (focusin)="handleMenuFocusIn('settings-menu')"
-    (focusout)="handleMenuFocusOut($event)"
-  >
-    <div class="nav-entry__main">
-      <button
-        type="button"
-        class="nav-link nav-link--toggle settings-trigger"
-        [class.active]="isSettingsMenuOpen()"
-        [attr.aria-expanded]="isSettingsMenuOpen()"
-        aria-controls="settings-menu"
-        aria-label="Abrir configuración"
-        (click)="toggleSettingsMenu()"
-      >
-        <span class="settings-trigger__icon" aria-hidden="true">⚙</span>
-      </button>
-    </div>
-
-    <div class="nav-submenu settings-menu" id="settings-menu" role="menu">
-      @for (item of settingsMenuItems; track item.route) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="nav-submenu__item"
-          role="menuitem"
-          (click)="closeSubmenu()"
+    <div
+      class="nav-entry settings-entry"
+      [class.nav-entry--open]="isSettingsMenuOpen()"
+      (mouseenter)="handleMenuHover('settings-menu')"
+      (mouseleave)="closeSubmenu()"
+      (focusin)="handleMenuFocusIn('settings-menu')"
+      (focusout)="handleMenuFocusOut($event)"
+    >
+      <div class="nav-entry__main">
+        <button
+          type="button"
+          class="nav-link nav-link--toggle settings-trigger"
+          [class.active]="isSettingsMenuOpen()"
+          [attr.aria-expanded]="isSettingsMenuOpen()"
+          aria-controls="settings-menu"
+          aria-label="Abrir configuración"
+          (click)="toggleSettingsMenu()"
         >
-          <span class="nav-submenu__label">{{ item.label }}</span>
-        </a>
-      }
+          <span class="settings-trigger__icon" aria-hidden="true">⚙</span>
+        </button>
+      </div>
 
-      <button type="button" class="nav-submenu__item nav-submenu__action" role="menuitem" (click)="logout()">
-        <span class="nav-submenu__label">Cerrar sesión</span>
-      </button>
+      <div class="nav-submenu settings-menu" id="settings-menu" role="menu">
+        @for (item of settingsMenuItems; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-submenu__item"
+            role="menuitem"
+            (click)="closeSubmenu()"
+          >
+            <span class="nav-submenu__label">{{ item.label }}</span>
+          </a>
+        }
+
+        <button type="button" class="nav-submenu__item nav-submenu__action" role="menuitem" (click)="logout()">
+          <span class="nav-submenu__label">Cerrar sesión</span>
+        </button>
+      </div>
     </div>
   </div>
 </ng-template>
@@ -47,8 +49,8 @@
 <div class="shell" [class.shell--admin]="isAdminLayout()">
   @if (isAdminLayout()) {
     <div class="admin-shell">
-      <aside class="admin-sidebar">
-        <div class="admin-sidebar__brand">
+      <header class="admin-banner">
+        <div class="admin-banner__brand">
           <div class="brand-mark" aria-hidden="true">
             <img src="/assets/home/club-mark.svg" alt="" />
           </div>
@@ -60,50 +62,26 @@
             <span class="mode-pill">Modo administración</span>
           </div>
         </div>
+      </header>
 
-        <nav [attr.aria-label]="navigationAriaLabel()" class="admin-nav-list">
-          @for (item of navigationItems(); track item.route) {
-            <a
-              [routerLink]="item.route"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              class="admin-nav-link"
-            >
-              <span class="admin-nav-link__label">{{ item.label }}</span>
-            </a>
-          }
-        </nav>
+      <div class="admin-body">
+        <aside class="admin-sidebar">
 
-        @if (!isAdminHomeRoute()) {
-          <section class="admin-operations-panel" aria-label="Accesos operativos complementarios">
-            <div class="admin-operations-panel__copy">
-              <span class="summary-label">Accesos operativos complementarios</span>
-              <p>La operatoria diaria de reservas sigue disponible por acceso directo, sin mover el foco del panel administrativo.</p>
-            </div>
+          <nav [attr.aria-label]="navigationAriaLabel()" class="admin-nav-list">
+            @for (item of navigationItems(); track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                class="admin-nav-link"
+              >
+                <span class="admin-nav-link__label">{{ item.label }}</span>
+              </a>
+            }
+          </nav>
 
-            <div class="admin-operations-panel__links">
-              @for (link of adminOperationalLinks; track link.route) {
-                <a
-                  [routerLink]="link.route"
-                  routerLinkActive="active"
-                  [routerLinkActiveOptions]="{ exact: true }"
-                  class="admin-operations-link"
-                >
-                  {{ link.label }}
-                </a>
-              }
-            </div>
-          </section>
-        }
-
-        @if (isAuthenticated()) {
-          <section class="admin-account-panel" aria-label="Accesos de perfil y sesión">
-            <div class="admin-account-panel__copy">
-              <span class="summary-label">Perfil y sesión</span>
-              <p>Gestioná tu cuenta sin salir del espacio administrativo.</p>
-            </div>
-
-            <div class="admin-account-panel__actions">
+          @if (isAuthenticated()) {
+            <div class="admin-sidebar-actions" aria-label="Accesos administrativos rápidos">
               @for (link of adminAccountLinks; track link.route) {
                 <a
                   [routerLink]="link.route"
@@ -112,23 +90,33 @@
                   class="admin-nav-link admin-nav-link--account"
                 >
                   <span class="admin-nav-link__label">{{ link.label }}</span>
-                  <span class="admin-nav-link__description">{{ link.description }}</span>
                 </a>
               }
 
-              <button type="button" class="admin-nav-link admin-nav-link--account admin-nav-link--button" (click)="logout()">
+              <a
+                [attr.href]="adminSyncShortcutHref"
+                class="admin-nav-link admin-nav-link--account admin-nav-link--sync-shortcut"
+                (click)="handleAdminSyncShortcut($event)"
+              >
+                <span class="admin-nav-link__label">Sincronizar</span>
+              </a>
+
+              <button
+                type="button"
+                class="admin-nav-link admin-nav-link--account admin-nav-link--button"
+                (click)="logout()"
+              >
                 <span class="admin-nav-link__label">Cerrar sesión</span>
-                <span class="admin-nav-link__description">Finalizá tu sesión administrativa de forma segura.</span>
               </button>
             </div>
-          </section>
-        }
-      </aside>
+          }
+        </aside>
 
-      <div class="admin-main">
-        <main class="page-content page-content--admin">
-          <router-outlet />
-        </main>
+        <div class="admin-main">
+          <main class="page-content page-content--admin">
+            <router-outlet />
+          </main>
+        </div>
       </div>
     </div>
   } @else {

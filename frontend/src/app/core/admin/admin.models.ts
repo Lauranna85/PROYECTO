@@ -59,6 +59,7 @@ export interface AdminMemberActionResponse {
 export interface AdminMemberDirectorySummary {
   totalMembers: number;
   activeMembers: number;
+  disabledMembers: number;
 }
 
 export interface AdminReservationSummary {
@@ -76,6 +77,16 @@ export interface AdminReservationSummary {
   notes: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AdminFataSyncResponse {
+  syncRunId: number;
+  snapshotId: number;
+  sourceCode: string;
+  status: string;
+  startedAt: string;
+  finishedAt: string | null;
+  entriesImported: number;
 }
 
 export interface MemberRequestDecisionResponse {

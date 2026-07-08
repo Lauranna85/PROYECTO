@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -47,13 +47,6 @@ const adminNavigationItems: readonly NavigationItem[] = [
   }
 ];
 
-const adminOperationalLinks = [
-  {
-    label: 'Reservas de diana',
-    route: '/reservations'
-  }
-] as const;
-
 const adminAccountLinks = [
   {
     label: 'Perfil',
@@ -69,11 +62,11 @@ const adminAccountLinks = [
   styleUrl: './app-shell.component.scss'
 })
 export class AppShellComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly authState = inject(AuthStateService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly openMenuKey = signal<string | null>(null);
-  private readonly currentUrl = signal(this.router.url);
 
   protected readonly isAuthenticated = this.authState.isAuthenticated;
   protected readonly currentMember = this.authState.member;
@@ -107,8 +100,8 @@ export class AppShellComponent {
   protected readonly navigationAriaLabel = computed(() =>
     this.isAdminLayout() ? 'Navegación administrativa principal' : 'Navegación principal'
   );
-  protected readonly isAdminHomeRoute = computed(() => normalizeUrl(this.currentUrl()) === '/admin');
-  protected readonly adminOperationalLinks = adminOperationalLinks;
+  protected readonly adminSyncPanelFragment = 'admin-sync-panel';
+  protected readonly adminSyncShortcutHref = `/admin#${this.adminSyncPanelFragment}`;
   protected readonly adminAccountLinks = adminAccountLinks;
   protected readonly navigationItems = computed(() =>
     this.isAdminLayout()
@@ -123,7 +116,6 @@ export class AppShellComponent {
   constructor() {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.currentUrl.set(event.urlAfterRedirects);
         this.closeSubmenu();
       }
     });
@@ -181,10 +173,36 @@ export class AppShellComponent {
   protected async logout(): Promise<void> {
     await this.authService.logout();
   }
-}
 
-function normalizeUrl(url: string): string {
-  return url.split('?')[0]?.split('#')[0] ?? url;
+  protected async handleAdminSyncShortcut(event: MouseEvent): Promise<void> {
+    event.preventDefault();
+
+    const isAlreadyOnAdminDashboard = this.router.url === `/admin#${this.adminSyncPanelFragment}` || this.router.url === '/admin';
+
+    if (!isAlreadyOnAdminDashboard) {
+      await this.router.navigate(['/admin'], {
+        fragment: this.adminSyncPanelFragment
+      });
+    }
+
+    this.focusAdminSyncPanel();
+  }
+
+  private focusAdminSyncPanel(): void {
+    setTimeout(() => {
+      const syncPanel = this.document.getElementById(this.adminSyncPanelFragment);
+
+      if (!(syncPanel instanceof HTMLElement)) {
+        return;
+      }
+
+      if (typeof syncPanel.scrollIntoView === 'function') {
+        syncPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      syncPanel.focus({ preventScroll: true });
+    });
+  }
 }
 
 function filterVisibleNavigationItems(

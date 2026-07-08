@@ -19,6 +19,8 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -27,6 +29,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FataSyncService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(FataSyncService.class);
 
     private final FataSourceRepository fataSourceRepository;
     private final FataSyncRunRepository fataSyncRunRepository;
@@ -60,6 +64,29 @@ public class FataSyncService {
     public FataSyncResponse syncSource(String sourceCode) {
         FataSource source = fataSourceRepository.findByCode(sourceCode)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "FATA source was not found."));
+        return syncSource(source);
+    }
+
+    public List<FataSyncResponse> syncActiveSources() {
+        List<FataSyncResponse> responses = new ArrayList<>();
+
+        for (FataSource source : fataSourceRepository.findAllByActiveTrueOrderByCodeAsc()) {
+            if (!isSupported(source)) {
+                LOGGER.warn("Skipping unsupported active FATA source {} during automatic sync.", source.getCode());
+                continue;
+            }
+
+            try {
+                responses.add(syncSource(source));
+            } catch (RuntimeException exception) {
+                LOGGER.warn("Automatic FATA sync failed for source {}: {}", source.getCode(), resolveErrorMessage(exception));
+            }
+        }
+
+        return List.copyOf(responses);
+    }
+
+    private FataSyncResponse syncSource(FataSource source) {
         FataParser parser = fataParsers.stream()
                 .filter(candidate -> candidate.supports(source.getSourceUrl()))
                 .findFirst()
@@ -188,6 +215,10 @@ public class FataSyncService {
             return responseStatusException.getReason();
         }
         return exception.getMessage();
+    }
+
+    private boolean isSupported(FataSource source) {
+        return fataParsers.stream().anyMatch(parser -> parser.supports(source.getSourceUrl()));
     }
 
     private record FataEntryDraft(

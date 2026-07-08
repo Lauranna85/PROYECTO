@@ -87,9 +87,9 @@ describe('AdminService', () => {
 
     const summaryRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/members/summary');
     expect(summaryRequest.request.method).toBe('GET');
-    summaryRequest.flush({ totalMembers: 14, activeMembers: 11 });
+    summaryRequest.flush({ totalMembers: 14, activeMembers: 11, disabledMembers: 2 });
 
-    await expect(summaryPromise).resolves.toMatchObject({ totalMembers: 14, activeMembers: 11 });
+    await expect(summaryPromise).resolves.toMatchObject({ totalMembers: 14, activeMembers: 11, disabledMembers: 2 });
 
     const membersPromise = adminService.listMembers('Alice Archer');
 
@@ -203,5 +203,25 @@ describe('AdminService', () => {
     expect(rejectRequest.request.body).toEqual({});
     rejectRequest.flush({ memberId: 22, accountStatus: 'REJECTED', memberType: 'STUDENT', roles: ['ROLE_STUDENT'], approvedAt: null, message: 'Rejected.' });
     await expect(rejectPromise).resolves.toMatchObject({ accountStatus: 'REJECTED' });
+  });
+
+  it('posts manual FATA sync actions to the admin endpoint', async () => {
+    const promise = adminService.syncFataSource('FATA_SALA_2025_2026');
+
+    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sync/FATA_SALA_2025_2026');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
+    request.flush({
+      syncRunId: 9,
+      snapshotId: 10,
+      sourceCode: 'FATA_SALA_2025_2026',
+      status: 'SUCCEEDED',
+      startedAt: '2026-07-08T10:00:00',
+      finishedAt: '2026-07-08T10:02:00',
+      entriesImported: 24
+    });
+
+    await expect(promise).resolves.toMatchObject({ sourceCode: 'FATA_SALA_2025_2026', status: 'SUCCEEDED' });
   });
 });

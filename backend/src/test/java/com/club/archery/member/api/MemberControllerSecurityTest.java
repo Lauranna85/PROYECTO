@@ -163,13 +163,14 @@ class MemberControllerSecurityTest {
     void getAdminMemberSummaryShouldAllowAdmins() throws Exception {
         when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
         when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
-        when(memberService.getAdminMemberDirectorySummary()).thenReturn(new com.club.archery.member.api.dto.AdminMemberDirectorySummaryResponse(18, 12));
+        when(memberService.getAdminMemberDirectorySummary()).thenReturn(new com.club.archery.member.api.dto.AdminMemberDirectorySummaryResponse(18, 12, 3));
 
         mockMvc.perform(get("/api/v1/admin/members/summary")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalMembers").value(18))
-                .andExpect(jsonPath("$.activeMembers").value(12));
+                .andExpect(jsonPath("$.activeMembers").value(12))
+                .andExpect(jsonPath("$.disabledMembers").value(3));
 
         verify(memberService).getAdminMemberDirectorySummary();
     }

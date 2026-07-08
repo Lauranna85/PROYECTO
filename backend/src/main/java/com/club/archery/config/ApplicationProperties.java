@@ -3,6 +3,7 @@ package com.club.archery.config;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.Valid;
+import java.time.Duration;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -16,6 +17,9 @@ public class ApplicationProperties {
 
     @Valid
     private final Security security = new Security();
+
+    @Valid
+    private final Fata fata = new Fata();
 
     @Getter
     @Setter
@@ -47,5 +51,24 @@ public class ApplicationProperties {
                     && !EXAMPLE_SECRET.equals(secret)
                     && !LEGACY_FALLBACK_SECRET.equals(secret);
         }
+    }
+
+    @Getter
+    @Setter
+    public static class Fata {
+
+        @Valid
+        private final AutoSync autoSync = new AutoSync();
+    }
+
+    @Getter
+    @Setter
+    public static class AutoSync {
+
+        private boolean enabled = true;
+
+        private Duration fixedDelay = Duration.ofHours(48);
+
+        private Duration initialDelay = Duration.ofMinutes(10);
     }
 }

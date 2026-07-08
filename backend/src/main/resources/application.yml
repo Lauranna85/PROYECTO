@@ -39,3 +39,8 @@ app:
       secret: ${APP_SECURITY_JWT_SECRET}
       access-token-minutes: ${APP_SECURITY_JWT_ACCESS_MINUTES:15}
       refresh-token-days: ${APP_SECURITY_JWT_REFRESH_DAYS:30}
+  fata:
+    auto-sync:
+      enabled: ${APP_FATA_AUTO_SYNC_ENABLED:true}
+      fixed-delay: ${APP_FATA_AUTO_SYNC_FIXED_DELAY:PT48H}
+      initial-delay: ${APP_FATA_AUTO_SYNC_INITIAL_DELAY:PT10M}

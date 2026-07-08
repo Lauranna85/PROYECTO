@@ -1,6 +1,7 @@
 package com.club.archery.fata.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -152,6 +153,115 @@ class FataRausIntegrationTest {
         mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Todavía no hay un palmarés sincronizado para esta fuente."));
+    }
+
+    @Test
+    void latestRankingShouldKeepPreviousSnapshotAfterLaterSyncFailure() throws Exception {
+        String overviewFixture = readFixture("fixtures/fata/raus-index-integration.html");
+        String categoryFixture = readFixture("fixtures/fata/raus-category-cm-integration.html");
+        String detailFixture = readFixture("fixtures/fata/raus-detail-4776.html");
+
+        when(clock.instant()).thenReturn(
+                Instant.parse("2026-07-03T12:00:00Z"),
+                Instant.parse("2026-07-03T12:00:00Z"),
+                Instant.parse("2026-07-03T12:00:00Z"),
+                Instant.parse("2026-07-04T18:30:00Z"),
+                Instant.parse("2026-07-04T18:30:00Z")
+        );
+        when(fataHttpClient.fetch(SOURCE_URL)).thenReturn(overviewFixture, overviewFixture);
+        when(fataHttpClient.fetch(CATEGORY_URL))
+                .thenReturn(categoryFixture)
+                .thenThrow(new IllegalStateException("Failed to fetch first FATA category ranking."));
+        when(fataHttpClient.fetch(DETAIL_URL)).thenReturn(detailFixture);
+
+        mockMvc.perform(post("/api/v1/admin/fata/sync/{sourceCode}", SOURCE_CODE)
+                        .with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sourceCode").value(SOURCE_CODE))
+                .andExpect(jsonPath("$.status").value("SUCCEEDED"))
+                .andExpect(jsonPath("$.entriesImported").value(2));
+
+        var source = fataSourceRepository.findByCode(SOURCE_CODE).orElseThrow();
+        var firstSnapshot = fataRankingSnapshotRepository.findTopBySource_IdOrderByFetchedAtDescIdDesc(source.getId()).orElseThrow();
+
+        mockMvc.perform(post("/api/v1/admin/fata/sync/{sourceCode}", SOURCE_CODE)
+                        .with(user("admin").roles("ADMIN")))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.message").value("Se produjo un error interno del servidor."))
+                .andExpect(jsonPath("$.path").value("/api/v1/admin/fata/sync/" + SOURCE_CODE));
+
+        var syncRuns = fataSyncRunRepository.findAllBySource_IdOrderByStartedAtDescIdDesc(source.getId());
+        var snapshots = fataRankingSnapshotRepository.findAllBySource_IdOrderByFetchedAtDescIdDesc(source.getId());
+
+        assertThat(syncRuns)
+                .hasSize(2)
+                .extracting(run -> run.getStatus().name(), run -> run.getErrorMessage())
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("FAILED", "Failed to fetch first FATA category ranking."),
+                        org.assertj.core.groups.Tuple.tuple("SUCCEEDED", null)
+                );
+        assertThat(snapshots).hasSize(1);
+        assertThat(snapshots.get(0).getId()).isEqualTo(firstSnapshot.getId());
+        assertThat(fataRankingEntryRepository.findAllBySnapshot_IdOrderByRankingPositionAscIdAsc(firstSnapshot.getId())).hasSize(2);
+
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sourceCode").value(SOURCE_CODE))
+                .andExpect(jsonPath("$.fetchedAt").value("2026-07-03T12:00:00"))
+                .andExpect(jsonPath("$.totalEntries").value(2))
+                .andExpect(jsonPath("$.groups.length()").value(1))
+                .andExpect(jsonPath("$.groups[0].category").value("CM"))
+                .andExpect(jsonPath("$.groups[0].entries.length()").value(2))
+                .andExpect(jsonPath("$.groups[0].entries[0].athleteName").value("AGUSTIN RODRIGUEZ GUTIERREZ"))
+                .andExpect(jsonPath("$.groups[0].entries[0].clubName").value("CLUB ASIRIO DE TIRO CON ARCO"))
+                .andExpect(jsonPath("$.groups[0].entries[1].athleteName").value("JUAN NAVARRETE MUÑOZ"));
+    }
+
+    @Test
+    void sourcesShouldExposeLatestFailureWhileKeepingPreviousVisibleSnapshotSummary() throws Exception {
+        String overviewFixture = readFixture("fixtures/fata/raus-index-integration.html");
+        String categoryFixture = readFixture("fixtures/fata/raus-category-cm-integration.html");
+        String detailFixture = readFixture("fixtures/fata/raus-detail-4776.html");
+
+        when(clock.instant()).thenReturn(
+                Instant.parse("2026-07-03T12:00:00Z"),
+                Instant.parse("2026-07-03T12:00:00Z"),
+                Instant.parse("2026-07-03T12:00:00Z"),
+                Instant.parse("2026-07-04T18:30:00Z"),
+                Instant.parse("2026-07-04T18:30:00Z")
+        );
+        when(fataHttpClient.fetch(SOURCE_URL)).thenReturn(overviewFixture, overviewFixture);
+        when(fataHttpClient.fetch(CATEGORY_URL))
+                .thenReturn(categoryFixture)
+                .thenThrow(new IllegalStateException("Failed to fetch first FATA category ranking."));
+        when(fataHttpClient.fetch(DETAIL_URL)).thenReturn(detailFixture);
+
+        mockMvc.perform(post("/api/v1/admin/fata/sync/{sourceCode}", SOURCE_CODE)
+                        .with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUCCEEDED"))
+                .andExpect(jsonPath("$.entriesImported").value(2));
+
+        mockMvc.perform(post("/api/v1/admin/fata/sync/{sourceCode}", SOURCE_CODE)
+                        .with(user("admin").roles("ADMIN")))
+                .andExpect(status().isInternalServerError());
+
+        var source = fataSourceRepository.findByCode(SOURCE_CODE).orElseThrow();
+        var snapshots = fataRankingSnapshotRepository.findAllBySource_IdOrderByFetchedAtDescIdDesc(source.getId());
+
+        assertThat(snapshots).hasSize(1);
+        assertThat(fataRankingEntryRepository.findAllBySnapshot_IdOrderByRankingPositionAscIdAsc(snapshots.get(0).getId())).hasSize(2);
+
+        mockMvc.perform(get("/api/v1/fata/sources"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].sourceCode").value(hasItem(SOURCE_CODE)))
+                .andExpect(jsonPath("$[?(@.sourceCode == '" + SOURCE_CODE + "')].active").value(hasItem(true)))
+                .andExpect(jsonPath("$[?(@.sourceCode == '" + SOURCE_CODE + "')].syncSupported").value(hasItem(true)))
+                .andExpect(jsonPath("$[?(@.sourceCode == '" + SOURCE_CODE + "')].latestSyncStatus").value(hasItem("FAILED")))
+                .andExpect(jsonPath("$[?(@.sourceCode == '" + SOURCE_CODE + "')].latestSyncStartedAt").value(hasItem("2026-07-04T18:30:00")))
+                .andExpect(jsonPath("$[?(@.sourceCode == '" + SOURCE_CODE + "')].latestSyncFinishedAt").value(hasItem("2026-07-04T18:30:00")))
+                .andExpect(jsonPath("$[?(@.sourceCode == '" + SOURCE_CODE + "')].latestEntryCount").value(hasItem(2)));
     }
 
     private String readFixture(String classpathLocation) throws IOException {

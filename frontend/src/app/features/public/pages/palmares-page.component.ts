@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { AuthStateService } from '../../../core/auth/auth-state.service';
+import { formatFataSourceLabel } from '../../../core/fata/fata-source-labels';
 import { FataLatestRanking, FataRankingGroup, FataSourceSummary } from '../../../core/fata/fata.models';
 import { FataService } from '../../../core/fata/fata.service';
 import { formatDate, formatDateTime, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
@@ -43,7 +44,7 @@ export class PalmaresPageComponent implements OnInit {
   }
 
   protected sourceLabel(sourceCode: string): string {
-    return SOURCE_LABELS[sourceCode] ?? sourceCode.replace(/^FATA_/, '').replaceAll('_', ' ');
+    return formatFataSourceLabel(sourceCode);
   }
 
   protected sourceSummary(source: FataSourceSummary): string {
@@ -110,9 +111,3 @@ export class PalmaresPageComponent implements OnInit {
     return this.formatEnum(status);
   }
 }
-
-const SOURCE_LABELS: Record<string, string> = {
-  FATA_SALA_2025_2026: 'Sala 2025-2026',
-  FATA_AIRE_LIBRE_2026: 'Aire libre 2026',
-  FATA_AIRE_LIBRE_2024_2025: 'Aire libre 2024-2025'
-};

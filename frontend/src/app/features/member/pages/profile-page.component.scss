@@ -11,6 +11,14 @@
   align-items: start;
 }
 
+.profile-layout--admin {
+  grid-template-columns: 1fr;
+}
+
+.profile-layout--admin .profile-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
 .profile-form,
 .read-only-panel {
   padding: 1.25rem;
