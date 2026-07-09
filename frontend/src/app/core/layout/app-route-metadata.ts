@@ -166,6 +166,11 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [adminGuard],
     loadComponent: () => import('../../features/admin/pages/member-approvals-page.component').then((m) => m.MemberApprovalsPageComponent)
   },
+  {
+    path: 'admin/fata',
+    canActivate: [adminGuard],
+    loadComponent: () => import('../../features/admin/pages/admin-fata-page.component').then((m) => m.AdminFataPageComponent)
+  },
 ];
 
 const standaloneRouteDefinitions: RouteMetadata[] = [

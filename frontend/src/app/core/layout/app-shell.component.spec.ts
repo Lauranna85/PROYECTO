@@ -20,6 +20,7 @@ describe('AppShellComponent', () => {
       { path: '', component: DummyRouteComponent },
       { path: 'palmares', component: DummyRouteComponent },
       { path: 'admin', component: DummyRouteComponent },
+      { path: 'admin/fata', component: DummyRouteComponent },
       { path: 'admin/reservations', component: DummyRouteComponent },
       { path: 'member/profile', component: DummyRouteComponent },
       { path: 'classes', component: DummyRouteComponent }
@@ -355,6 +356,55 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
   });
 
+  it('keeps sync before the final profile and logout sidebar actions', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppShellComponent],
+      providers: [
+        provideRouter(appRoutes()),
+        {
+          provide: AuthStateService,
+          useValue: {
+            isAuthenticated: () => true,
+            member: () => ({
+              id: 21,
+              firstName: 'Ana',
+              lastName: 'Ruiz',
+              email: 'ana@example.com',
+              phone: null,
+              birthDate: null,
+              dni: '12345678',
+              licenseNumber: null,
+              licenseExpiryDate: null,
+              accountStatus: 'ACTIVE',
+              memberType: 'MEMBER',
+              bowType: null,
+              bowCategory: null,
+              competitionCategory: null,
+              roles: ['ROLE_ADMIN']
+            })
+          }
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            logout: async () => undefined
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(AppShellComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const actionLabels = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.admin-sidebar-actions > *')).map(
+      (element) => (element.textContent ?? '').trim()
+    );
+
+    expect(actionLabels).toEqual(['Sincronizar', 'Perfil', 'Cerrar sesión']);
+  });
+
   it('keeps the admin shell focused on content on the profile route', async () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
@@ -408,7 +458,7 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Sincronizar FATA');
   });
 
-  it('links the admin sync shortcut to the dashboard content panel', async () => {
+  it('links the admin sync shortcut to the dedicated FATA route', async () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
@@ -453,23 +503,11 @@ describe('AppShellComponent', () => {
     const syncLink = fixture.nativeElement.querySelector('.admin-nav-link--sync-shortcut') as HTMLAnchorElement | null;
 
     expect(syncLink?.textContent).toContain('Sincronizar');
-    expect(syncLink?.getAttribute('href')).toContain('/admin#admin-sync-panel');
+    expect(syncLink?.getAttribute('href')).toContain('/admin/fata');
+    expect(syncLink?.classList.contains('active')).toBe(false);
   });
 
-  it('navigates to and focuses the admin sync panel from the shortcut', async () => {
-    const fakeElement = document.createElement('section');
-    const focus = vi.fn();
-    const scrollIntoView = vi.fn();
-
-    Object.defineProperty(fakeElement, 'focus', {
-      value: focus,
-      configurable: true
-    });
-    Object.defineProperty(fakeElement, 'scrollIntoView', {
-      value: scrollIntoView,
-      configurable: true
-    });
-
+  it('navigates to the dedicated admin fata route from the shortcut', async () => {
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
@@ -508,23 +546,18 @@ describe('AppShellComponent', () => {
 
     const fixture = TestBed.createComponent(AppShellComponent);
     const router = TestBed.inject(Router);
-    const navigateSpy = vi.spyOn(router, 'navigate');
-    const getElementByIdSpy = vi.spyOn(document, 'getElementById').mockReturnValue(fakeElement);
 
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const syncLink = fixture.nativeElement.querySelector('.admin-nav-link--sync-shortcut') as HTMLAnchorElement;
 
     syncLink.click();
     await fixture.whenStable();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
 
-    expect(navigateSpy).toHaveBeenCalledWith(['/admin'], {
-      fragment: 'admin-sync-panel'
-    });
-    expect(getElementByIdSpy).toHaveBeenCalledWith('admin-sync-panel');
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
-    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(router.url).toBe('/admin/fata');
   });
 
   it('opens and closes the settings menu on hover without requiring a click', async () => {

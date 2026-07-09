@@ -52,6 +52,13 @@ describe('app route metadata', () => {
     expect(createRoute?.canActivate?.length).toBe(1);
   });
 
+  it('registers the dedicated admin fata route behind admin access', () => {
+    const fataRoute = shellChildRoutes.find((route) => route.path === 'admin/fata');
+
+    expect(fataRoute).toBeDefined();
+    expect(fataRoute?.canActivate?.length).toBe(1);
+  });
+
   it('exposes training navigation with a privileged submenu', () => {
     const trainingNavigation = primaryNavigationItems.find((item) => item.route === '/classes');
 

@@ -127,30 +127,6 @@ ul {
   color: #162033;
 }
 
-.admin-shell {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-height: 100vh;
-}
-
-.admin-body {
-  display: grid;
-  grid-template-columns: minmax(270px, 320px) minmax(0, 1fr);
-  min-height: 0;
-}
-
-.admin-sidebar {
-  display: grid;
-  align-content: start;
-  gap: 1.5rem;
-  padding: 1.75rem 1.35rem;
-  background:
-    linear-gradient(180deg, rgba(251, 191, 36, 0.08), transparent 18%),
-    linear-gradient(180deg, #0f172a 0%, #122740 100%);
-  color: #eff6ff;
-  border-right: 1px solid rgba(148, 163, 184, 0.14);
-}
-
 .admin-operations-panel__links {
   display: flex;
 }
@@ -245,47 +221,8 @@ ul {
   background: rgba(251, 191, 36, 0.14);
 }
 
-.admin-main {
-  display: grid;
-  min-width: 0;
-}
-
-.page-content--admin {
-  padding: 1.25rem 1.75rem 1.75rem;
-}
-
-@media (max-width: 1080px) {
-  .admin-body {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-sidebar {
-    border-right: 0;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-  }
-}
-
-@media (max-width: 960px) {
-  .page-content--admin,
-  .admin-sidebar {
-    padding-inline: 1.25rem;
-  }
-
-  .admin-sidebar__brand {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
 
 @media (max-width: 640px) {
-  .admin-sidebar {
-    padding: 1.25rem 1rem 1rem;
-  }
-
-  .page-content--admin {
-    padding: 1rem;
-  }
-
   .admin-operations-link,
   .admin-nav-link {
     width: 100%;

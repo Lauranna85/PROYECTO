@@ -82,6 +82,15 @@
 
           @if (isAuthenticated()) {
             <div class="admin-sidebar-actions" aria-label="Accesos administrativos rápidos">
+              <a
+                [routerLink]="adminSyncShortcutRoute"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="admin-nav-link admin-nav-link--account admin-nav-link--sync-shortcut"
+              >
+                <span class="admin-nav-link__label">Sincronizar</span>
+              </a>
+
               @for (link of adminAccountLinks; track link.route) {
                 <a
                   [routerLink]="link.route"
@@ -92,14 +101,6 @@
                   <span class="admin-nav-link__label">{{ link.label }}</span>
                 </a>
               }
-
-              <a
-                [attr.href]="adminSyncShortcutHref"
-                class="admin-nav-link admin-nav-link--account admin-nav-link--sync-shortcut"
-                (click)="handleAdminSyncShortcut($event)"
-              >
-                <span class="admin-nav-link__label">Sincronizar</span>
-              </a>
 
               <button
                 type="button"

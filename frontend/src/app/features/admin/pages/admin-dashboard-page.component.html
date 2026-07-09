@@ -9,7 +9,7 @@
   </div>
 
   <div class="dashboard-actions">
-    <button type="button" class="secondary-button" [disabled]="isLoading() || isFataLoading()" (click)="refreshDashboard()">
+    <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="refreshDashboard()">
       {{ isLoading() ? 'Actualizando panel...' : 'Actualizar panel' }}
     </button>
   </div>
@@ -44,53 +44,4 @@
     }
   </section>
 
-  <section id="admin-sync-panel" class="sync-panel" aria-label="Sincronización FATA" tabindex="-1">
-    <div class="sync-panel__header">
-      <div>
-        <span class="summary-label">Sincronización</span>
-        <h2>Fuentes FATA</h2>
-        <p>Gestioná desde acá las sincronizaciones manuales sin recargar la barra lateral.</p>
-      </div>
-    </div>
-
-    <div class="status-stack sync-panel__status">
-      @if (fataErrorMessage(); as message) {
-        <div class="status-box status-box--error" role="alert">{{ message }}</div>
-      }
-
-      @if (fataSuccessMessage(); as message) {
-        <div class="status-box status-box--success" role="status">{{ message }}</div>
-      }
-
-      @if (isFataLoading()) {
-        <div class="status-box status-box--info" aria-live="polite">Cargando fuentes FATA...</div>
-      }
-    </div>
-
-    @if (!isFataLoading() && syncableFataSources().length === 0) {
-      <p class="sync-panel__empty">No hay fuentes FATA disponibles para sincronización manual.</p>
-    } @else {
-      <div class="sync-grid">
-        @for (source of syncableFataSources(); track source.sourceCode) {
-          <article class="sync-card">
-            <div class="sync-card__content">
-              <span class="summary-label">Fuente</span>
-              <h3>{{ formatFataSourceLabel(source.sourceCode) }}</h3>
-              <p>{{ buildSyncStatus(source) }}</p>
-              <p>{{ buildEntriesSummary(source) }}</p>
-            </div>
-
-            <button
-              type="button"
-              class="secondary-button sync-card__action"
-              [disabled]="syncingSourceCode() === source.sourceCode || isFataLoading()"
-              (click)="syncFataSource(source.sourceCode)"
-            >
-              {{ syncingSourceCode() === source.sourceCode ? 'Sincronizando...' : 'Sincronizar ahora' }}
-            </button>
-          </article>
-        }
-      </div>
-    }
-  </section>
 </app-section-card>

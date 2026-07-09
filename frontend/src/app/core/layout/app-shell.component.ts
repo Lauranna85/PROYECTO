@@ -1,4 +1,4 @@
-import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -62,7 +62,6 @@ const adminAccountLinks = [
   styleUrl: './app-shell.component.scss'
 })
 export class AppShellComponent {
-  private readonly document = inject(DOCUMENT);
   private readonly authState = inject(AuthStateService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
@@ -100,8 +99,7 @@ export class AppShellComponent {
   protected readonly navigationAriaLabel = computed(() =>
     this.isAdminLayout() ? 'Navegación administrativa principal' : 'Navegación principal'
   );
-  protected readonly adminSyncPanelFragment = 'admin-sync-panel';
-  protected readonly adminSyncShortcutHref = `/admin#${this.adminSyncPanelFragment}`;
+  protected readonly adminSyncShortcutRoute = '/admin/fata';
   protected readonly adminAccountLinks = adminAccountLinks;
   protected readonly navigationItems = computed(() =>
     this.isAdminLayout()
@@ -172,36 +170,6 @@ export class AppShellComponent {
 
   protected async logout(): Promise<void> {
     await this.authService.logout();
-  }
-
-  protected async handleAdminSyncShortcut(event: MouseEvent): Promise<void> {
-    event.preventDefault();
-
-    const isAlreadyOnAdminDashboard = this.router.url === `/admin#${this.adminSyncPanelFragment}` || this.router.url === '/admin';
-
-    if (!isAlreadyOnAdminDashboard) {
-      await this.router.navigate(['/admin'], {
-        fragment: this.adminSyncPanelFragment
-      });
-    }
-
-    this.focusAdminSyncPanel();
-  }
-
-  private focusAdminSyncPanel(): void {
-    setTimeout(() => {
-      const syncPanel = this.document.getElementById(this.adminSyncPanelFragment);
-
-      if (!(syncPanel instanceof HTMLElement)) {
-        return;
-      }
-
-      if (typeof syncPanel.scrollIntoView === 'function') {
-        syncPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-
-      syncPanel.focus({ preventScroll: true });
-    });
   }
 }
 

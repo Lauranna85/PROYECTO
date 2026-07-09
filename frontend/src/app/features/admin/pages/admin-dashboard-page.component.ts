@@ -1,9 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { FataSourceSummary } from '../../../core/fata/fata.models';
-import { FataService } from '../../../core/fata/fata.service';
-import { formatFataSourceLabel } from '../../../core/fata/fata-source-labels';
 import { AdminMemberDirectorySummary } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
@@ -32,23 +29,14 @@ interface AdminQuickAction {
 })
 export class AdminDashboardPageComponent implements OnInit {
   private readonly adminService = inject(AdminService);
-  private readonly fataService = inject(FataService);
 
   protected readonly memberSummary = signal<AdminMemberDirectorySummary>({ totalMembers: 0, activeMembers: 0, disabledMembers: 0 });
   protected readonly pendingMemberRequests = signal(0);
   protected readonly reservationStatusTotals = signal<Record<string, number>>({});
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly fataSources = signal<FataSourceSummary[]>([]);
-  protected readonly isFataLoading = signal(false);
-  protected readonly syncingSourceCode = signal<string | null>(null);
-  protected readonly fataErrorMessage = signal<string | null>(null);
-  protected readonly fataSuccessMessage = signal<string | null>(null);
   protected readonly pendingReservations = computed(() => this.reservationStatusTotals()['PENDING'] ?? 0);
   protected readonly clubMembers = computed(() => this.memberSummary().totalMembers);
-  protected readonly syncableFataSources = computed(() =>
-    this.fataSources().filter((source) => source.active && source.syncSupported)
-  );
   protected readonly dashboardMetrics = computed<readonly AdminMetricCard[]>(() => {
     const summary = this.memberSummary();
     const totalClubMembers = this.clubMembers();
@@ -97,7 +85,7 @@ export class AdminDashboardPageComponent implements OnInit {
   ]);
 
   async ngOnInit(): Promise<void> {
-    await Promise.all([this.loadWorkspaceSnapshot(), this.loadFataSources()]);
+    await this.loadWorkspaceSnapshot();
   }
 
   protected async loadWorkspaceSnapshot(): Promise<void> {
@@ -130,76 +118,11 @@ export class AdminDashboardPageComponent implements OnInit {
   }
 
   protected async refreshDashboard(): Promise<void> {
-    await Promise.all([this.loadWorkspaceSnapshot(), this.loadFataSources()]);
-  }
-
-  protected formatFataSourceLabel(sourceCode: string): string {
-    return formatFataSourceLabel(sourceCode);
-  }
-
-  protected buildSyncStatus(source: FataSourceSummary): string {
-    if (source.latestSyncFinishedAt) {
-      return `Última sincronización: ${this.formatDateTime(source.latestSyncFinishedAt)}`;
-    }
-
-    if (source.latestSyncStartedAt) {
-      return `Sincronización iniciada: ${this.formatDateTime(source.latestSyncStartedAt)}`;
-    }
-
-    return 'Sin historial de sincronización disponible.';
-  }
-
-  protected buildEntriesSummary(source: FataSourceSummary): string {
-    if (source.latestEntryCount === null) {
-      return 'Entradas importadas pendientes de registro.';
-    }
-
-    return source.latestEntryCount === 1
-      ? '1 entrada importada en la última sincronización.'
-      : `${source.latestEntryCount} entradas importadas en la última sincronización.`;
-  }
-
-  protected async syncFataSource(sourceCode: string): Promise<void> {
-    this.syncingSourceCode.set(sourceCode);
-    this.fataErrorMessage.set(null);
-    this.fataSuccessMessage.set(null);
-
-    try {
-      const response = await this.adminService.syncFataSource(sourceCode);
-      this.fataSuccessMessage.set(
-        `Sincronización completada para ${this.formatFataSourceLabel(sourceCode)} con ${response.entriesImported} entradas importadas.`
-      );
-    } catch {
-      this.fataErrorMessage.set('No se pudo lanzar la sincronización manual de FATA.');
-    } finally {
-      this.syncingSourceCode.set(null);
-      await this.loadFataSources();
-    }
+    await this.loadWorkspaceSnapshot();
   }
 
   protected buildMetricTrack(progress: number, accent: string): string {
     return `conic-gradient(${accent} 0deg ${progress * 3.6}deg, #e2e8f0 ${progress * 3.6}deg 360deg)`;
-  }
-
-  private async loadFataSources(): Promise<void> {
-    this.isFataLoading.set(true);
-    this.fataErrorMessage.set(null);
-
-    try {
-      this.fataSources.set(await this.fataService.listSources());
-    } catch {
-      this.fataSources.set([]);
-      this.fataErrorMessage.set('No se puede cargar el estado de sincronización de FATA ahora mismo.');
-    } finally {
-      this.isFataLoading.set(false);
-    }
-  }
-
-  private formatDateTime(value: string): string {
-    return new Intl.DateTimeFormat('es-ES', {
-      dateStyle: 'short',
-      timeStyle: 'short'
-    }).format(new Date(value));
   }
 
   private calculateProgress(value: number, total: number): number {
