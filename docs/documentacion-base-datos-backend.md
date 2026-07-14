@@ -11,7 +11,7 @@ Este documento describe la estructura actual de la base de datos del backend, la
   - autenticación
   - clases
   - reservas de dianas
-  - campeonatos
+  - palmar�s
 - Migraciones actuales:
   - `V1__initial_schema.sql`
   - `V2__enforce_member_registration_fields.sql`
@@ -37,8 +37,8 @@ Este documento describe la estructura actual de la base de datos del backend, la
 | `class_enrollments` | Inscripciones de alumnos en clases |
 | `targets` | Dianas disponibles para reserva |
 | `target_reservations` | Reservas de dianas |
-| `championships` | Campeonatos |
-| `championship_participation_notices` | Avisos de participación en campeonatos |
+| `championships` | Palmar�s |
+| `championship_participation_notices` | Avisos de participación en palmar�s |
 | `championship_results` | Resultados y puntuaciones |
 
 ## Relaciones principales
@@ -285,7 +285,7 @@ Eso se implementa con la columna generada `active_reservation_blocker`.
 
 ## 9. `championships`
 
-Catálogo de campeonatos.
+Catálogo de palmar�s.
 
 ### Columnas
 
@@ -306,7 +306,7 @@ Catálogo de campeonatos.
 
 ## 10. `championship_participation_notices`
 
-Avisos de participación de miembros en campeonatos.
+Avisos de participación de miembros en palmar�s.
 
 ### Columnas
 
@@ -327,7 +327,7 @@ Avisos de participación de miembros en campeonatos.
 
 ## 11. `championship_results`
 
-Resultados deportivos de miembros en campeonatos.
+Resultados deportivos de miembros en palmar�s.
 
 ### Columnas
 
@@ -409,7 +409,7 @@ Además:
 - solo 4 dianas seed iniciales
 - unicidad real solo para reservas activas
 
-### Campeonatos
+### Palmar�s
 
 - unicidad de aviso por miembro/campeonato
 - unicidad de resultado por miembro/campeonato

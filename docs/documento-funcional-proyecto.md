@@ -21,8 +21,8 @@ Centralizar la gestión básica del club para que sus miembros puedan:
 - gestionar su perfil deportivo
 - reservar dianas para entrenar
 - inscribirse en clases publicadas por monitores
-- consultar información de campeonatos y resultados
-- informar al club de campeonatos externos en los que van a participar
+- consultar información de palmar�s y resultados
+- informar al club de palmar�s externos en los que van a participar
 
 ## 3. Alcance inicial
 
@@ -34,7 +34,7 @@ La primera fase del proyecto incluye:
 - base de datos MySQL
 - despliegue local con Docker
 
-La aplicación móvil y la integración automática con fuentes externas de campeonatos quedan para fases posteriores.
+La aplicación móvil y la integración automática con fuentes externas de palmar�s quedan para fases posteriores.
 
 ## 4. Tipos de usuario y permisos
 
@@ -146,7 +146,7 @@ Categorías relacionadas definidas por el negocio:
 El perfil deberá mostrar también:
 
 - ranking del miembro
-- campeonatos ganados
+- palmar�s ganados
 - puntuaciones obtenidas
 
 ## 7. Gestión de clases
@@ -202,16 +202,16 @@ La reserva de dianas se realiza por:
 - rechazada
 - cancelada
 
-## 9. Campeonatos y resultados
+## 9. Palmar�s y resultados
 
 ### 9.1 Alcance funcional
 
-El sistema no gestionará la inscripción oficial a campeonatos.
+El sistema no gestionará la inscripción oficial a palmar�s.
 Los miembros se apuntan por su cuenta en webs externas.
 
 ### 9.2 Lo que sí debe permitir el sistema
 
-- consultar campeonatos
+- consultar palmar�s
 - consultar puntuaciones y resultados
 - disponer de filtros de búsqueda
 - permitir que un miembro informe que está inscrito en un campeonato externo
@@ -257,7 +257,7 @@ Situación actual:
 - panel de perfil
 - gestión de reservas
 - gestión de clases
-- consulta de campeonatos
+- consulta de palmar�s
 
 ### 10.3 Base de datos
 
@@ -275,8 +275,8 @@ Situación actual:
 3. gestión de miembros y perfiles
 4. gestión de clases
 5. reserva de dianas
-6. consulta de campeonatos y resultados
-7. aviso de participación en campeonatos externos
+6. consulta de palmar�s y resultados
+7. aviso de participación en palmar�s externos
 
 ## 12. Casos de uso iniciales
 
@@ -344,7 +344,7 @@ Situación actual:
 
 1. el miembro accede a su perfil
 2. consulta datos personales, licencia, roles y datos deportivos
-3. consulta ranking, campeonatos y puntuaciones
+3. consulta ranking, palmar�s y puntuaciones
 4. actualiza los campos permitidos
 
 **Postcondición:** perfil visualizado o actualizado.
@@ -466,17 +466,17 @@ Situación actual:
 
 **Postcondición:** participación informada sin necesidad de validación.
 
-### CU-12 - Consultar campeonatos y resultados
+### CU-12 - Consultar palmar�s y resultados
 
 **Actor principal:** miembro
 
-**Descripción:** el miembro consulta campeonatos, resultados y puntuaciones mediante filtros.
+**Descripción:** el miembro consulta palmar�s, resultados y puntuaciones mediante filtros.
 
 **Precondiciones:** información cargada en el sistema.
 
 **Flujo principal:**
 
-1. el miembro accede al listado de campeonatos
+1. el miembro accede al listado de palmar�s
 2. aplica filtros de búsqueda
 3. consulta resultados y puntuaciones
 
@@ -488,7 +488,7 @@ Pendientes de definir en próximas iteraciones:
 
 - modelo exacto entre tipo de arco y categoría de arco
 - campos editables y no editables del perfil
-- origen e importación real de campeonatos y puntuaciones
+- origen e importación real de palmar�s y puntuaciones
 - reglas de cancelación de reservas
 - reglas de cancelación de clases
 - notificaciones por email
@@ -513,7 +513,7 @@ Pendientes de definir en próximas iteraciones:
 
 ### Fase 3
 
-- módulo de campeonatos y resultados
+- módulo de palmar�s y resultados
 - mejoras de filtros
 - investigación de integración externa
 

@@ -12,7 +12,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.club.archery.classschedule.api.dto.ClassEnrollmentReviewResponse;
+import com.club.archery.classschedule.api.dto.ClassSessionStudentEnrollmentResponse;
 import com.club.archery.classschedule.api.dto.ClassSessionSummaryResponse;
+import com.club.archery.classschedule.application.ClassScheduleAccessDeniedException;
 import com.club.archery.classschedule.application.ClassScheduleService;
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.reservation.api.ReservationAuthorizationService;
@@ -69,6 +71,40 @@ class ClassScheduleControllerSecurityTest {
         mockMvc.perform(get("/api/v1/classes")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
                 .andExpect(status().isOk());
+
+        verify(classScheduleService).listSessions(eq(7L), any());
+    }
+
+    @Test
+    void listSessionsShouldReturnMonitorScopedData() throws Exception {
+        authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
+        when(classScheduleService.listSessions(eq(7L), any())).thenReturn(List.of(new ClassSessionSummaryResponse(
+                15L,
+                LocalDate.of(2026, 7, 7),
+                "MORNING",
+                "RECURVE",
+                "OLYMPIC",
+                "PUBLISHED",
+                7L,
+                "Monitor Member",
+                "Monitor-only class",
+                null,
+                null,
+                1,
+                1,
+                0,
+                null,
+                null,
+                List.of(new ClassSessionStudentEnrollmentResponse(31L, 22L, "Student Monitor", "CONFIRMED"))
+        )));
+
+        mockMvc.perform(get("/api/v1/classes")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer monitor-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(15))
+                .andExpect(jsonPath("$[0].createdByMonitorId").value(7))
+                .andExpect(jsonPath("$[0].createdByMonitorName").value("Monitor Member"))
+                .andExpect(jsonPath("$[0].studentEnrollments[0].studentName").value("Student Monitor"));
 
         verify(classScheduleService).listSessions(eq(7L), any());
     }
@@ -160,6 +196,33 @@ class ClassScheduleControllerSecurityTest {
     }
 
     @Test
+    void pendingEnrollmentsShouldReturnOnlyOwnMonitorItems() throws Exception {
+        authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
+        when(classScheduleService.listPendingEnrollments(eq(7L), any())).thenReturn(List.of(new ClassEnrollmentReviewResponse(
+                19L,
+                8L,
+                LocalDate.of(2026, 7, 8),
+                "AFTERNOON",
+                "COMPOUND",
+                "OPEN",
+                18L,
+                "Own Student",
+                "REQUESTED",
+                LocalDateTime.of(2026, 7, 6, 18, 15),
+                "Pending own monitor"
+        )));
+
+        mockMvc.perform(get("/api/v1/classes/pending-enrollments")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer monitor-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].enrollmentId").value(19))
+                .andExpect(jsonPath("$[0].classSessionId").value(8))
+                .andExpect(jsonPath("$[0].studentName").value("Own Student"));
+
+        verify(classScheduleService).listPendingEnrollments(eq(7L), any());
+    }
+
+    @Test
     void enrollShouldRequireStudentRole() throws Exception {
         authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
 
@@ -184,6 +247,20 @@ class ClassScheduleControllerSecurityTest {
         mockMvc.perform(post("/api/v1/classes/5/enrollments/9/confirm")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void confirmEnrollmentShouldReturnForbiddenForOtherMonitorClass() throws Exception {
+        authenticate("monitor-token", principalWithRoles("ROLE_MONITOR"));
+        when(classScheduleService.confirmEnrollment(eq(5L), eq(9L), eq(7L), any()))
+                .thenThrow(new ClassScheduleAccessDeniedException());
+
+        mockMvc.perform(post("/api/v1/classes/5/enrollments/9/confirm")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer monitor-token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("CLASS_FORBIDDEN"));
+
+        verify(classScheduleService).confirmEnrollment(eq(5L), eq(9L), eq(7L), any());
     }
 
     @Test

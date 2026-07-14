@@ -20,7 +20,7 @@ src/
 │  │  └─ layout/
 │  ├─ features/
 │  │  ├─ auth/
-│  │  ├─ championships/
+│  │  ├─ palmares/
 │  │  ├─ classes/
 │  │  ├─ dashboard/
 │  │  ├─ member/

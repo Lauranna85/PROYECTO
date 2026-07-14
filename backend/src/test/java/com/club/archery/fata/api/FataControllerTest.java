@@ -51,19 +51,27 @@ class FataControllerTest {
         when(fataQueryService.listSources()).thenReturn(List.of(
                 new FataSourceSummaryResponse(
                         "FATA_SALA_2025_2026",
+                        "Sala",
+                        "2025-2026",
+                        "SALA",
                         "https://resultados.fatarco.es/2026/raus.php",
                         true,
                         true,
+                        9L,
                         "SUCCEEDED",
                         LocalDateTime.of(2026, 7, 2, 12, 0),
                         LocalDateTime.of(2026, 7, 2, 12, 0),
-                        2L
+                        LocalDateTime.of(2026, 7, 2, 12, 0),
+                        LocalDateTime.of(2026, 7, 2, 12, 0),
+                        2L,
+                        null
                 )
         ));
 
         mockMvc.perform(get("/api/v1/fata/sources"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].sourceCode").value("FATA_SALA_2025_2026"))
+                .andExpect(jsonPath("$[0].sourceName").value("Sala"))
                 .andExpect(jsonPath("$[0].syncSupported").value(true))
                 .andExpect(jsonPath("$[0].latestEntryCount").value(2));
     }

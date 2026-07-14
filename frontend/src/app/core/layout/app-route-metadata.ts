@@ -36,19 +36,19 @@ const shellRouteDefinitions: RouteMetadata[] = [
       import('../../features/public/pages/initiation-courses-page.component').then((m) => m.InitiationCoursesPageComponent)
   },
   {
-    path: 'palmares',
+    path: 'clasificaciones-fata',
     navigation: {
-      label: 'Palmarés',
-      description: 'Clasificaciones públicas FATA visibles desde la web del club.',
+      label: 'Clasificaciones FATA',
+      description: 'Clasificaciones FATA visibles desde la web pública del club.',
       iconKey: 'championships'
     },
     dashboardCard: {
       eyebrow: 'Consulta pública',
-      title: 'Palmarés',
-      description: 'Acceso directo a las clasificaciones FATA ya sincronizadas por temporada.',
-      actionLabel: 'Ver palmarés'
+      title: 'Clasificaciones FATA',
+      description: 'Acceso directo a las clasificaciones FATA publicadas por temporada.',
+      actionLabel: 'Ver clasificaciones FATA'
     },
-    loadComponent: () => import('../../features/public/pages/palmares-page.component').then((m) => m.PalmaresPageComponent)
+    loadComponent: () => import('../../features/public/pages/fata-rankings-page.component').then((m) => m.FataRankingsPageComponent)
   },
   {
     path: 'member/profile',
@@ -118,20 +118,20 @@ const shellRouteDefinitions: RouteMetadata[] = [
     loadComponent: () => import('../../features/classes/pages/create-class-page.component').then((m) => m.CreateClassPageComponent)
   },
   {
-    path: 'championships',
+    path: 'palmares',
     canActivate: [authGuard],
     navigation: {
-      label: 'Campeonatos',
-      description: 'Calendario competitivo, resultados y avisos del club.',
+      label: 'Palmarés',
+      description: 'Circuito deportivo, resultados y avisos vinculados al palmarés del club.',
       iconKey: 'championships'
     },
     dashboardCard: {
       eyebrow: 'Flujo operativo',
-      title: 'Campeonatos',
-      description: 'Seguimiento de competiciones, resultados publicados y participación.',
-      actionLabel: 'Ver campeonatos'
+      title: 'Palmarés',
+      description: 'Seguimiento del palmarés deportivo, resultados publicados y participación.',
+      actionLabel: 'Ver palmarés'
     },
-    loadComponent: () => import('../../features/championships/pages/championships-page.component').then((m) => m.ChampionshipsPageComponent)
+    loadComponent: () => import('../../features/palmares/pages/palmares-page.component').then((m) => m.MemberPalmaresPageComponent)
   },
   {
     path: 'admin',

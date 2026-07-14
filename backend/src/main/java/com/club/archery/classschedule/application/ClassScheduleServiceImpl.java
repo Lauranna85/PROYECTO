@@ -58,7 +58,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
     @Override
     @Transactional(readOnly = true)
     public List<ClassSessionSummaryResponse> listSessions(Long memberId, List<String> authorities) {
-        List<ClassSession> sessions = classSessionRepository.findAllByOrderByClassDateAscCreatedAtAscIdAsc().stream()
+        List<ClassSession> sessions = findVisibleSessions(memberId, authorities).stream()
                 .sorted((left, right) -> compareSessions(left, right))
                 .toList();
 
@@ -141,7 +141,12 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
     @Transactional(readOnly = true)
     public List<ClassEnrollmentReviewResponse> listPendingEnrollments(Long actorMemberId, List<String> authorities) {
         ensurePrivileged(authorities);
-        List<ClassEnrollment> enrollments = classEnrollmentRepository.findAllByStatusOrderByCreatedAtAsc(ClassEnrollmentStatus.REQUESTED);
+        List<ClassEnrollment> enrollments = isAdmin(authorities)
+                ? classEnrollmentRepository.findAllByStatusOrderByCreatedAtAsc(ClassEnrollmentStatus.REQUESTED)
+                : classEnrollmentRepository.findAllByStatusAndMonitorScopeOrderByCreatedAtAsc(
+                        ClassEnrollmentStatus.REQUESTED,
+                        actorMemberId
+                );
         if (enrollments.isEmpty()) {
             return List.of();
         }
@@ -169,6 +174,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
     public ClassEnrollmentResponse confirmEnrollment(Long classSessionId, Long enrollmentId, Long actorMemberId, List<String> authorities) {
         ensurePrivileged(authorities);
         ClassSession session = findSession(classSessionId);
+        ensureCanManageSession(session, actorMemberId, authorities);
         ensureSessionPublished(session);
         ClassEnrollment enrollment = findEnrollment(classSessionId, enrollmentId);
         if (enrollment.getStatus() != ClassEnrollmentStatus.REQUESTED) {
@@ -188,6 +194,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
     public ClassEnrollmentResponse rejectEnrollment(Long classSessionId, Long enrollmentId, Long actorMemberId, List<String> authorities) {
         ensurePrivileged(authorities);
         ClassSession session = findSession(classSessionId);
+        ensureCanManageSession(session, actorMemberId, authorities);
         ensureSessionPublished(session);
         ClassEnrollment enrollment = findEnrollment(classSessionId, enrollmentId);
         if (enrollment.getStatus() != ClassEnrollmentStatus.REQUESTED) {
@@ -426,12 +433,30 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
     }
 
     private void ensureCanCancelSession(ClassSession session, Long actorMemberId, List<String> authorities) {
-        if (authorities.contains("ROLE_ADMIN")) {
+        ensureCanManageSession(session, actorMemberId, authorities);
+    }
+
+    private void ensureCanManageSession(ClassSession session, Long actorMemberId, List<String> authorities) {
+        if (isAdmin(authorities)) {
             return;
         }
         if (!session.getCreatedByMonitorId().equals(actorMemberId)) {
             throw new ClassScheduleAccessDeniedException();
         }
+    }
+
+    private List<ClassSession> findVisibleSessions(Long memberId, List<String> authorities) {
+        if (isAdmin(authorities)) {
+            return classSessionRepository.findAllByOrderByClassDateAscCreatedAtAscIdAsc();
+        }
+        if (authorities.contains("ROLE_MONITOR")) {
+            return classSessionRepository.findAllByCreatedByMonitorIdOrderByClassDateAscCreatedAtAscIdAsc(memberId);
+        }
+        return classSessionRepository.findAllByOrderByClassDateAscCreatedAtAscIdAsc();
+    }
+
+    private boolean isAdmin(List<String> authorities) {
+        return authorities.contains("ROLE_ADMIN");
     }
 
     private ClassSession findSession(Long classSessionId) {

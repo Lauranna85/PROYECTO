@@ -60,9 +60,6 @@ export class ClassesPageComponent {
           classSession.status === 'PUBLISHED' ||
           (classSession.status === 'CANCELLED' && classSession.currentUserEnrollmentStatus === 'CONFIRMED')
       );
-    } else if (this.isMonitor()) {
-      const currentMemberId = this.member()?.id;
-      filteredClasses = filteredClasses.filter((classSession) => classSession.createdByMonitorId === currentMemberId);
     }
 
     return [...filteredClasses].sort((left: ClassSessionSummary, right: ClassSessionSummary) =>

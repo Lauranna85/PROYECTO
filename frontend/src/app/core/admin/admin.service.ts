@@ -3,6 +3,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { AdminApiService } from './admin-api.service';
 import {
+  AdminCreateFataSourceRequest,
+  AdminFataSourceSummary,
   AdminFataSyncResponse,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
@@ -51,5 +53,17 @@ export class AdminService {
 
   syncFataSource(sourceCode: string): Promise<AdminFataSyncResponse> {
     return firstValueFrom(this.adminApi.syncFataSource(sourceCode));
+  }
+
+  listFataSources(): Promise<AdminFataSourceSummary[]> {
+    return firstValueFrom(this.adminApi.listFataSources());
+  }
+
+  createFataSource(request: AdminCreateFataSourceRequest): Promise<AdminFataSourceSummary> {
+    return firstValueFrom(this.adminApi.createFataSource(request));
+  }
+
+  updateFataSourceActivation(sourceCode: string, active: boolean): Promise<AdminFataSourceSummary> {
+    return firstValueFrom(this.adminApi.updateFataSourceActivation(sourceCode, active));
   }
 }

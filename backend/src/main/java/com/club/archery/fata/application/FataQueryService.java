@@ -1,9 +1,11 @@
 package com.club.archery.fata.application;
 
+import com.club.archery.fata.api.dto.AdminFataSourceResponse;
 import com.club.archery.fata.api.dto.FataLatestRankingResponse;
 import com.club.archery.fata.api.dto.FataRankingEntryResponse;
 import com.club.archery.fata.api.dto.FataRankingGroupResponse;
 import com.club.archery.fata.api.dto.FataSourceSummaryResponse;
+import com.club.archery.fata.api.dto.FataSyncRunSummaryResponse;
 import com.club.archery.fata.domain.FataRankingEntry;
 import com.club.archery.fata.domain.FataRankingSnapshot;
 import com.club.archery.fata.domain.FataSource;
@@ -13,6 +15,7 @@ import com.club.archery.fata.infrastructure.FataRankingSnapshotRepository;
 import com.club.archery.fata.infrastructure.FataSourceRepository;
 import com.club.archery.fata.infrastructure.FataSyncRunRepository;
 import com.club.archery.fata.parser.FataParser;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,14 +49,28 @@ public class FataQueryService {
 
     @Transactional(readOnly = true)
     public List<FataSourceSummaryResponse> listSources() {
-        return fataSourceRepository.findAllByActiveTrueOrderByCodeAsc().stream()
+        return fataSourceRepository.findAllByActiveTrueOrderByCompetitionTypeAscSeasonLabelDescNameAsc().stream()
                 .map(this::toSourceSummary)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public FataLatestRankingResponse getLatestRanking(String sourceCode) {
+    public List<AdminFataSourceResponse> listAdminSources() {
+        return fataSourceRepository.findAllByOrderByActiveDescCompetitionTypeAscSeasonLabelDescNameAsc().stream()
+                .map(this::toAdminSourceSummary)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AdminFataSourceResponse getAdminSource(String sourceCode) {
         FataSource source = fataSourceRepository.findByCode(sourceCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La fuente FATA indicada no existe."));
+        return toAdminSourceSummary(source);
+    }
+
+    @Transactional(readOnly = true)
+    public FataLatestRankingResponse getLatestRanking(String sourceCode) {
+        FataSource source = fataSourceRepository.findByCodeAndActiveTrue(sourceCode)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La fuente de palmarés solicitada no existe."));
 
         FataRankingSnapshot snapshot = fataRankingSnapshotRepository.findTopBySource_IdOrderByFetchedAtDescIdDesc(source.getId())
@@ -103,23 +120,102 @@ public class FataQueryService {
     }
 
     private FataSourceSummaryResponse toSourceSummary(FataSource source) {
-        FataSyncRun latestRun = fataSyncRunRepository.findTopBySource_IdOrderByStartedAtDescIdDesc(source.getId()).orElse(null);
-        FataRankingSnapshot latestSnapshot = fataRankingSnapshotRepository.findTopBySource_IdOrderByFetchedAtDescIdDesc(source.getId()).orElse(null);
-        Long latestEntryCount = latestSnapshot == null ? null : fataRankingEntryRepository.countBySnapshot_Id(latestSnapshot.getId());
+        SourceStatusSnapshot sourceStatus = loadSourceStatus(source);
 
         return new FataSourceSummaryResponse(
                 source.getCode(),
+                source.getName(),
+                source.getSeasonLabel(),
+                source.getCompetitionType().name(),
                 source.getSourceUrl(),
                 source.isActive(),
                 isSupported(source),
+                sourceStatus.latestSyncRunId(),
+                sourceStatus.latestSyncStatus(),
+                sourceStatus.latestSyncStartedAt(),
+                sourceStatus.latestSyncFinishedAt(),
+                sourceStatus.latestSuccessfulSyncFinishedAt(),
+                sourceStatus.latestSnapshotFetchedAt(),
+                sourceStatus.latestEntryCount(),
+                sourceStatus.latestSyncErrorMessage()
+        );
+    }
+
+    private AdminFataSourceResponse toAdminSourceSummary(FataSource source) {
+        SourceStatusSnapshot sourceStatus = loadSourceStatus(source);
+
+        List<FataSyncRunSummaryResponse> recentRuns = fataSyncRunRepository.findAllBySource_IdOrderByStartedAtDescIdDesc(source.getId()).stream()
+                .limit(5)
+                .map(this::toSyncRunSummary)
+                .toList();
+
+        return new AdminFataSourceResponse(
+                source.getCode(),
+                source.getName(),
+                source.getSeasonLabel(),
+                source.getCompetitionType().name(),
+                source.getSourceUrl(),
+                source.isActive(),
+                isSupported(source),
+                sourceStatus.latestSyncRunId(),
+                sourceStatus.latestSyncStatus(),
+                sourceStatus.latestSyncStartedAt(),
+                sourceStatus.latestSyncFinishedAt(),
+                sourceStatus.latestSuccessfulSyncFinishedAt(),
+                sourceStatus.latestSnapshotFetchedAt(),
+                sourceStatus.latestEntryCount(),
+                sourceStatus.latestSyncErrorMessage(),
+                recentRuns
+        );
+    }
+
+    private SourceStatusSnapshot loadSourceStatus(FataSource source) {
+        FataSyncRun latestRun = fataSyncRunRepository.findTopBySource_IdOrderByStartedAtDescIdDesc(source.getId()).orElse(null);
+        FataRankingSnapshot latestSnapshot = fataRankingSnapshotRepository.findTopBySource_IdOrderByFetchedAtDescIdDesc(source.getId()).orElse(null);
+        Long latestEntryCount = latestSnapshot == null ? null : fataRankingEntryRepository.countBySnapshot_Id(latestSnapshot.getId());
+        LocalDateTime latestSuccessfulSyncFinishedAt = latestSnapshot != null && latestSnapshot.getSyncRun() != null
+                ? latestSnapshot.getSyncRun().getFinishedAt()
+                : null;
+
+        return new SourceStatusSnapshot(
+                latestRun != null ? latestRun.getId() : null,
                 latestRun != null ? latestRun.getStatus().name() : null,
                 latestRun != null ? latestRun.getStartedAt() : null,
                 latestRun != null ? latestRun.getFinishedAt() : null,
-                latestEntryCount
+                latestSuccessfulSyncFinishedAt,
+                latestSnapshot != null ? latestSnapshot.getFetchedAt() : null,
+                latestEntryCount,
+                latestRun != null ? latestRun.getErrorMessage() : null
+        );
+    }
+
+    private FataSyncRunSummaryResponse toSyncRunSummary(FataSyncRun syncRun) {
+        FataRankingSnapshot snapshot = fataRankingSnapshotRepository.findBySyncRun_Id(syncRun.getId()).orElse(null);
+        Long entriesImported = snapshot == null ? null : fataRankingEntryRepository.countBySnapshot_Id(snapshot.getId());
+
+        return new FataSyncRunSummaryResponse(
+                syncRun.getId(),
+                syncRun.getStatus().name(),
+                syncRun.getStartedAt(),
+                syncRun.getFinishedAt(),
+                entriesImported,
+                syncRun.getErrorMessage()
         );
     }
 
     private boolean isSupported(FataSource source) {
         return fataParsers.stream().anyMatch(parser -> parser.supports(source.getSourceUrl()));
+    }
+
+    private record SourceStatusSnapshot(
+            Long latestSyncRunId,
+            String latestSyncStatus,
+            LocalDateTime latestSyncStartedAt,
+            LocalDateTime latestSyncFinishedAt,
+            LocalDateTime latestSuccessfulSyncFinishedAt,
+            LocalDateTime latestSnapshotFetchedAt,
+            Long latestEntryCount,
+            String latestSyncErrorMessage
+    ) {
     }
 }

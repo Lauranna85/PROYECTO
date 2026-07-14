@@ -9,12 +9,12 @@ import { formatDate, formatDateTime, formatEnum, resolveErrorMessage } from '../
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
 @Component({
-  selector: 'app-palmares-page',
+  selector: 'app-fata-rankings-page',
   imports: [SectionCardComponent],
-  templateUrl: './palmares-page.component.html',
-  styleUrl: './palmares-page.component.scss'
+  templateUrl: './fata-rankings-page.component.html',
+  styleUrl: './fata-rankings-page.component.scss'
 })
-export class PalmaresPageComponent implements OnInit {
+export class FataRankingsPageComponent implements OnInit {
   private readonly fataService = inject(FataService);
   private readonly authState = inject(AuthStateService);
 
@@ -43,13 +43,33 @@ export class PalmaresPageComponent implements OnInit {
     await this.loadLatestRanking(sourceCode);
   }
 
-  protected sourceLabel(sourceCode: string): string {
-    return formatFataSourceLabel(sourceCode);
+  protected sourceLabel(source: FataSourceSummary): string {
+    return formatFataSourceLabel(source);
   }
 
   protected sourceSummary(source: FataSourceSummary): string {
     const latestCount = source.latestEntryCount ?? 0;
-    return `${latestCount} entradas · ${this.formatSyncStatus(source.latestSyncStatus)}`;
+    const freshness = source.latestSnapshotFetchedAt
+      ? `Snapshot ${formatDateTime(source.latestSnapshotFetchedAt)}`
+      : 'Sin snapshot';
+    return `${latestCount} entradas · ${this.formatSyncStatus(source.latestSyncStatus)} · ${freshness}`;
+  }
+
+  protected sourceOperationalNote(source: FataSourceSummary): string {
+    if (source.latestSyncErrorMessage) {
+      return `Último fallo: ${source.latestSyncErrorMessage}`;
+    }
+
+    if (source.latestSuccessfulSyncFinishedAt) {
+      return `Última sincronización válida: ${formatDateTime(source.latestSuccessfulSyncFinishedAt)}`;
+    }
+
+    return 'Todavía no hay una sincronización válida publicada.';
+  }
+
+  protected selectedSourceLabel(sourceCode: string): string {
+    const source = this.selectedSource();
+    return source ? this.sourceLabel(source) : sourceCode;
   }
 
   protected groupTitle(group: FataRankingGroup): string {
@@ -77,7 +97,7 @@ export class PalmaresPageComponent implements OnInit {
       this.sources.set([]);
       this.selectedSourceCode.set(null);
       this.latestRanking.set(null);
-      this.listErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar las fuentes del palmarés en este momento.' }));
+      this.listErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar las clasificaciones FATA en este momento.' }));
     } finally {
       this.isSourcesLoading.set(false);
     }
@@ -94,9 +114,9 @@ export class PalmaresPageComponent implements OnInit {
       this.latestRanking.set(null);
 
       if (error instanceof HttpErrorResponse && error.status === 404) {
-        this.emptyRankingMessage.set('Todavía no hay un palmarés disponible para la fuente seleccionada.');
+        this.emptyRankingMessage.set('Todavía no hay una clasificación disponible para la fuente seleccionada.');
       } else {
-        this.rankingErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar el palmarés seleccionado en este momento.' }));
+        this.rankingErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar la clasificación seleccionada en este momento.' }));
       }
     } finally {
       this.isRankingLoading.set(false);

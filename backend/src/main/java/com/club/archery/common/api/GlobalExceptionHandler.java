@@ -1,7 +1,7 @@
 package com.club.archery.common.api;
 
-import com.club.archery.championship.application.ChampionshipConflictException;
-import com.club.archery.championship.application.ChampionshipNotFoundException;
+import com.club.archery.palmares.application.PalmaresConflictException;
+import com.club.archery.palmares.application.PalmaresNotFoundException;
 import com.club.archery.classschedule.application.ClassEnrollmentNotFoundException;
 import com.club.archery.classschedule.application.ClassEnrollmentStateException;
 import com.club.archery.classschedule.application.ClassScheduleAccessDeniedException;
@@ -127,17 +127,17 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.CONFLICT, "CLASS_CONFLICT", exception.getMessage(), request);
     }
 
-    @ExceptionHandler(ChampionshipNotFoundException.class)
+    @ExceptionHandler(PalmaresNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleChampionshipNotFound(
-            ChampionshipNotFoundException exception,
+            PalmaresNotFoundException exception,
             HttpServletRequest request
     ) {
         return buildResponse(HttpStatus.NOT_FOUND, "CHAMPIONSHIP_NOT_FOUND", exception.getMessage(), request);
     }
 
-    @ExceptionHandler(ChampionshipConflictException.class)
+    @ExceptionHandler(PalmaresConflictException.class)
     public ResponseEntity<ApiErrorResponse> handleChampionshipConflict(
-            ChampionshipConflictException exception,
+            PalmaresConflictException exception,
             HttpServletRequest request
     ) {
         return buildResponse(HttpStatus.CONFLICT, "CHAMPIONSHIP_CONFLICT", exception.getMessage(), request);

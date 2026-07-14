@@ -30,6 +30,7 @@ describe('HomePageComponent', () => {
     const text = fixture.nativeElement.textContent;
 
     expect(text).toContain('Tiro con arco, formación y vida de club en un mismo lugar');
+    expect(text).toContain('Descubrí entrenamientos, clasificaciones FATA y todo lo necesario para sumarte a la comunidad del club.');
     expect(text).toContain('Cursos de iniciación');
     expect(text).toContain('Acceso de socios');
     expect(text).toContain('Entrenamientos con foco y continuidad');

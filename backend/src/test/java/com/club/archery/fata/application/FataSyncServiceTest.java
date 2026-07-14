@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.club.archery.fata.api.dto.FataSyncResponse;
 import com.club.archery.fata.client.FataHttpClient;
+import com.club.archery.fata.domain.FataCompetitionType;
 import com.club.archery.fata.domain.FataSource;
 import com.club.archery.fata.infrastructure.FataRankingEntryRepository;
 import com.club.archery.fata.infrastructure.FataRankingSnapshotRepository;
@@ -134,6 +135,9 @@ class FataSyncServiceTest {
     void syncActiveSourcesShouldSkipInactiveOrUnsupportedSources() {
         FataSource inactiveSource = new FataSource();
         inactiveSource.setCode("FATA_TEST_INACTIVE");
+        inactiveSource.setName("Test inactive");
+        inactiveSource.setSeasonLabel("2026");
+        inactiveSource.setCompetitionType(FataCompetitionType.SALA);
         inactiveSource.setSourceUrl("https://resultados.fatarco.es/test/inactive.php");
         inactiveSource.setActive(false);
         fataSourceRepository.saveAndFlush(inactiveSource);

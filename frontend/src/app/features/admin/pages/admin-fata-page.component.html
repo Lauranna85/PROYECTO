@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Administración"
   title="Sincronización FATA"
-  description="Gestioná las sincronizaciones manuales dentro del área administrativa sin salir del panel principal."
+  description="Gestioná las fuentes, el historial y la frescura de snapshots FATA desde el panel administrativo."
 >
   <div class="dashboard-actions">
     <button type="button" class="secondary-button" [disabled]="isFataLoading()" (click)="refreshSources()">
@@ -9,50 +9,152 @@
     </button>
   </div>
 
-  <section class="sync-panel" aria-label="Sincronización FATA">
-    <div class="sync-panel__header">
+  <div class="status-stack">
+    @if (fataErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (fataSuccessMessage(); as message) {
+      <div class="status-box status-box--success" role="status">{{ message }}</div>
+    }
+  </div>
+
+  <section class="panel">
+    <div class="panel__header">
       <div>
-        <span class="summary-label">Sincronización</span>
-        <h2>Fuentes FATA</h2>
-        <p>Gestioná desde acá las sincronizaciones manuales sin recargar la barra lateral.</p>
+        <span class="summary-label">Alta administrativa</span>
+        <h2>Nueva fuente FATA</h2>
+        <p>Cargá temporada, tipo y URL para evitar depender de cambios de código cuando aparezcan nuevas ediciones compatibles.</p>
       </div>
     </div>
 
-    <div class="status-stack sync-panel__status">
-      @if (fataErrorMessage(); as message) {
-        <div class="status-box status-box--error" role="alert">{{ message }}</div>
-      }
+    <form class="source-form" [formGroup]="sourceForm" (ngSubmit)="createSource()">
+      <label>
+        <span>Nombre</span>
+        <input type="text" formControlName="name" maxlength="150" />
+      </label>
 
-      @if (fataSuccessMessage(); as message) {
-        <div class="status-box status-box--success" role="status">{{ message }}</div>
-      }
+      <label>
+        <span>Temporada</span>
+        <input type="text" formControlName="seasonLabel" maxlength="64" placeholder="2026-2027" />
+      </label>
 
-      @if (isFataLoading()) {
-        <div class="status-box status-box--info" aria-live="polite">Cargando fuentes FATA...</div>
-      }
+      <label>
+        <span>Tipo</span>
+        <select formControlName="competitionType">
+          @for (type of competitionTypes; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="source-form__full">
+        <span>URL HTTPS</span>
+        <input type="url" formControlName="sourceUrl" maxlength="512" placeholder="https://resultados.fatarco.es/..." />
+      </label>
+
+      <label class="source-form__checkbox">
+        <input type="checkbox" formControlName="active" />
+        <span>Crear la fuente como activa</span>
+      </label>
+
+      <div class="source-form__actions">
+        <button type="submit" class="primary-button" [disabled]="isCreatingSource()">
+          {{ isCreatingSource() ? 'Guardando fuente...' : 'Guardar fuente' }}
+        </button>
+      </div>
+    </form>
+
+    @if (hasFieldError('name') || hasFieldError('seasonLabel') || hasFieldError('competitionType') || hasFieldError('sourceUrl')) {
+      <p class="form-hint">Completá todos los campos obligatorios antes de guardar.</p>
+    }
+  </section>
+
+  <section class="panel" aria-label="Estado operativo FATA">
+    <div class="panel__header">
+      <div>
+        <span class="summary-label">Operación</span>
+        <h2>Fuentes FATA</h2>
+        <p>Revisá actividad, snapshots, fallos recientes y acciones administrativas por fuente.</p>
+      </div>
     </div>
 
-    @if (!isFataLoading() && syncableFataSources().length === 0) {
-      <p class="sync-panel__empty">No hay fuentes FATA disponibles para sincronización manual.</p>
+    @if (isFataLoading()) {
+      <div class="status-box status-box--info" aria-live="polite">Cargando fuentes FATA...</div>
+    } @else if (fataSources().length === 0) {
+      <p class="panel__empty">No hay fuentes FATA cargadas todavía.</p>
     } @else {
       <div class="sync-grid">
-        @for (source of syncableFataSources(); track source.sourceCode) {
+        @for (source of fataSources(); track source.sourceCode) {
           <article class="sync-card">
             <div class="sync-card__content">
-              <span class="summary-label">Fuente</span>
-              <h3>{{ formatFataSourceLabel(source.sourceCode) }}</h3>
+              <div class="sync-card__header">
+                <div>
+                  <span class="summary-label">Fuente</span>
+                  <h3>{{ formatFataSourceLabel(source) }}</h3>
+                  <p>{{ source.sourceCode }}</p>
+                </div>
+
+                <div class="pill-stack">
+                  <span class="status-pill" [class.status-pill--success]="source.active" [class.status-pill--muted]="!source.active">
+                    {{ source.active ? 'Activa' : 'Inactiva' }}
+                  </span>
+                  <span class="status-pill" [class.status-pill--success]="source.syncSupported" [class.status-pill--warning]="!source.syncSupported">
+                    {{ source.syncSupported ? 'Compatible' : 'Pendiente de soporte' }}
+                  </span>
+                </div>
+              </div>
+
+              <p>{{ buildFreshnessSummary(source) }}</p>
               <p>{{ buildSyncStatus(source) }}</p>
               <p>{{ buildEntriesSummary(source) }}</p>
+
+              @if (source.latestSyncErrorMessage) {
+                <div class="inline-alert inline-alert--error">{{ source.latestSyncErrorMessage }}</div>
+              }
+
+              <div class="info-row">
+                <span>URL</span>
+                <a [href]="source.sourceUrl" target="_blank" rel="noreferrer noopener">Abrir fuente original</a>
+              </div>
             </div>
 
-            <button
-              type="button"
-              class="secondary-button sync-card__action"
-              [disabled]="syncingSourceCode() === source.sourceCode || isFataLoading()"
-              (click)="syncFataSource(source.sourceCode)"
-            >
-              {{ syncingSourceCode() === source.sourceCode ? 'Sincronizando...' : 'Sincronizar ahora' }}
-            </button>
+            <div class="sync-card__actions">
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="!canSync(source) || syncingSourceCode() === source.sourceCode || isFataLoading()"
+                (click)="syncFataSource(source.sourceCode)"
+              >
+                {{ syncingSourceCode() === source.sourceCode ? 'Sincronizando...' : 'Sincronizar ahora' }}
+              </button>
+
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="togglingSourceCode() === source.sourceCode"
+                (click)="toggleSourceActivation(source)"
+              >
+                {{ togglingSourceCode() === source.sourceCode ? 'Guardando...' : (source.active ? 'Desactivar' : 'Activar') }}
+              </button>
+            </div>
+
+            <div class="history-block">
+              <span class="summary-label">Historial reciente</span>
+
+              @if (source.recentRuns.length === 0) {
+                <p class="history-block__empty">Sin ejecuciones registradas todavía.</p>
+              } @else {
+                <ul class="history-list">
+                  @for (run of source.recentRuns; track run.syncRunId) {
+                    <li>
+                      <strong>#{{ run.syncRunId }}</strong>
+                      <span>{{ buildRunSummary(run) }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
           </article>
         }
       </div>

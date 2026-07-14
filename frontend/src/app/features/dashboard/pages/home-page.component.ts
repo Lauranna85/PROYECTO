@@ -43,7 +43,7 @@ export class HomePageComponent {
   protected readonly heroDescription = computed(() =>
     this.isAuthenticated()
       ? 'Entrá a tu próxima reserva, seguí tu agenda deportiva y mantené a mano las secciones clave del club.'
-      : 'Descubrí entrenamientos, campeonatos y todo lo necesario para sumarte a la comunidad del club.'
+      : 'Descubrí entrenamientos, clasificaciones FATA y todo lo necesario para sumarte a la comunidad del club.'
   );
   protected readonly heroActions = computed<HeroAction[]>(() =>
     this.isAuthenticated()
@@ -115,7 +115,7 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     eyebrow: 'Calendario competitivo',
-    title: 'Campeonatos y seguimiento en el mismo entorno',
+    title: 'Palmarés y seguimiento en el mismo entorno',
     description: 'Resultados, noticias internas y actividad deportiva reunidos en una experiencia sobria.',
     accent: 'crimson',
     imageUrl: 'https://www.worldarchery.sport/sites/default/files/styles/full_desktop/public/2026-06/Group%202_5.jpg.webp',
@@ -127,8 +127,8 @@ const HERO_SLIDES: HeroSlide[] = [
 const CARD_THEME_BY_ROUTE: Record<string, 'gold' | 'blue' | 'green' | 'slate' | 'crimson' | 'violet'> = {
   '/reservations': 'gold',
   '/classes': 'blue',
+  '/clasificaciones-fata': 'crimson',
   '/palmares': 'crimson',
-  '/championships': 'crimson',
   '/member/profile': 'green',
   '/admin': 'violet'
 };

@@ -22,25 +22,26 @@ describe('app route metadata', () => {
     }
   });
 
-  it('keeps the member championships metadata separate from admin management', () => {
-    const championshipsNavigation = primaryNavigationItems.find((item) => item.route === '/championships');
-    const championshipsCard = dashboardCards.find((card) => card.route === '/championships');
-    const adminChampionshipRoute = shellChildRoutes.find((route) => route.path === 'admin/championships');
-
-    expect(championshipsNavigation?.description).toBe('Calendario competitivo, resultados y avisos del club.');
-    expect(championshipsCard?.description).toBe('Seguimiento de competiciones, resultados publicados y participación.');
-    expect(adminChampionshipRoute).toBeUndefined();
-  });
-
-  it('registers palmares as a public navigation route', () => {
+  it('keeps the member palmares metadata separate from admin management', () => {
     const palmaresNavigation = primaryNavigationItems.find((item) => item.route === '/palmares');
     const palmaresCard = dashboardCards.find((card) => card.route === '/palmares');
-    const palmaresRoute = shellChildRoutes.find((route) => route.path === 'palmares');
+    const adminPalmaresRoute = shellChildRoutes.find((route) => route.path === 'admin/palmares');
 
-    expect(palmaresRoute?.canActivate).toBeUndefined();
-    expect(palmaresNavigation?.label).toBe('Palmarés');
-    expect(palmaresNavigation?.requiresAuthentication).toBe(false);
-    expect(palmaresCard?.actionLabel).toBe('Ver palmarés');
+    expect(palmaresNavigation?.description).toBe('Circuito deportivo, resultados y avisos vinculados al palmarés del club.');
+    expect(palmaresCard?.description).toBe('Seguimiento del palmarés deportivo, resultados publicados y participación.');
+    expect(adminPalmaresRoute).toBeUndefined();
+  });
+
+  it('registers fata rankings as a public navigation route', () => {
+    const fataNavigation = primaryNavigationItems.find((item) => item.route === '/clasificaciones-fata');
+    const fataCard = dashboardCards.find((card) => card.route === '/clasificaciones-fata');
+    const fataRoute = shellChildRoutes.find((route) => route.path === 'clasificaciones-fata');
+
+    expect(fataRoute?.canActivate).toBeUndefined();
+    expect(fataNavigation?.label).toBe('Clasificaciones FATA');
+    expect(fataNavigation?.description).toBe('Clasificaciones FATA visibles desde la web pública del club.');
+    expect(fataNavigation?.requiresAuthentication).toBe(false);
+    expect(fataCard?.actionLabel).toBe('Ver clasificaciones FATA');
   });
 
   it('registers a dedicated privileged classes creation route', () => {

@@ -9,5 +9,11 @@ public interface FataSourceRepository extends JpaRepository<FataSource, Long> {
 
     Optional<FataSource> findByCode(String code);
 
-    List<FataSource> findAllByActiveTrueOrderByCodeAsc();
+    Optional<FataSource> findByCodeAndActiveTrue(String code);
+
+    boolean existsByCode(String code);
+
+    List<FataSource> findAllByActiveTrueOrderByCompetitionTypeAscSeasonLabelDescNameAsc();
+
+    List<FataSource> findAllByOrderByActiveDescCompetitionTypeAscSeasonLabelDescNameAsc();
 }

@@ -34,7 +34,7 @@ This backend includes:
 - member registration, approval, login, refresh, logout, and profile endpoints
 - class scheduling and enrollment workflows
 - target reservation availability, request, review, and cancellation workflows
-- championship administration, participation notices, and results workflows
+- palmares administration, participation notices, and results workflows
 - JPA repositories and Flyway-managed schema/seeds
 - local Docker Compose support and a lightweight Dockerfile
 
@@ -161,7 +161,7 @@ Expected generated files:
 - The backend can now resolve datasource settings either from a full `DB_URL` or from split `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_OPTIONS` variables, which keeps Docker Compose and host-based startup aligned.
 - Sensitive local configuration no longer ships with runtime fallback credentials in `application.yml` or `compose.yaml`; copy `.env.example`, keep those values local-only, and do not reuse them outside dev.
 - Class cancellation currently updates confirmed students in the app/web immediately, but email delivery is not live yet; the default notification provider is `log`, which only records the composed notice in backend logs. `brevo` is reserved for the future real integration and should not be enabled yet.
-- Route protection now covers classes, reservations, and championships endpoints so privileged writes are no longer publicly reachable.
+- Route protection now covers classes, reservations, and palmares endpoints so privileged writes are no longer publicly reachable.
 - Flyway seeds the initial security roles, the four reservable targets, and one initial application admin account.
 - Target reservations now use the real backend workflow: exactly four seeded targets, reservation by date plus `MORNING`/`AFTERNOON`, student requests requiring monitor/admin approval, and direct booking for monitors/admins.
 
@@ -231,22 +231,22 @@ Expected generated files:
   - reservation creation and availability require authentication
   - pending reservation review plus approve/reject require `ROLE_MONITOR` or `ROLE_ADMIN`
   - reservation cancel requires the reservation owner, `ROLE_MONITOR`, or `ROLE_ADMIN`
-- championship listing, detail, results, and participation notices require authentication
+- palmares listing, detail, results, and participation notices require authentication
 
 ### Explicitly deferred beyond v1
 
 - class capacity limits, waitlists, and attendance tracking
 - reservation pricing, payments, and multi-target booking flows
-- championship ingestion/sync from external providers
+- palmares ingestion/sync from external providers
 - broader member self-service editing for admin-controlled identity/security fields
 - committed Maven Wrapper files
 
-### Admin championship setup flow for clean deployments
+### Admin palmares setup flow for clean deployments
 
 - Log in with the seeded application admin account created by Flyway.
-- Create each championship through `POST /api/v1/admin/championships`.
-- Publish or correct member results through `PUT /api/v1/admin/championships/{championshipId}/results/{memberId}`.
-- Once a championship exists, members can use the existing authenticated list/detail/results/participation-notice endpoints directly.
+- Create each palmares entry through `POST /api/v1/admin/palmares`.
+- Publish or correct member results through `PUT /api/v1/admin/palmares/{palmaresId}/results/{memberId}`.
+- Once a palmares entry exists, members can use the existing authenticated list/detail/results/participation-notice endpoints directly.
 
 ## Class Schedule API
 
@@ -293,19 +293,19 @@ Expected generated files:
 - `403 Forbidden`: class action not allowed for the current actor
 - `409 Conflict`: duplicate enrollment, duplicate class slot, or invalid enrollment/class state
 
-## Championship API
+## Palmares API
 
-### List championships
+### List palmares entries
 
-- `GET /api/v1/championships`
+- `GET /api/v1/palmares`
 - Requires authentication.
 - Optional query params:
   - `q`: case-insensitive search by name, location, modality, or environment type
   - `active`: filter by active state
 
-### Create a championship
+### Create a palmares entry
 
-- `POST /api/v1/admin/championships`
+- `POST /api/v1/admin/palmares`
 - Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_ADMIN`.
 - Request body:
 
@@ -322,18 +322,18 @@ Expected generated files:
 }
 ```
 
-- The backend stores admin-created championships with `sourceType = MANUAL`.
+- The backend stores admin-created palmares entries with `sourceType = MANUAL`.
 - Returns `409 Conflict` if the date range is invalid.
 
-### Read a championship
+### Read a palmares entry
 
-- `GET /api/v1/championships/{id}`
+- `GET /api/v1/palmares/{id}`
 - Requires authentication.
-- Returns championship metadata plus participation-notice counters for the current member context.
+- Returns palmares metadata plus participation-notice counters for the current member context.
 
 ### Create a participation notice
 
-- `POST /api/v1/championships/{id}/participation-notices`
+- `POST /api/v1/palmares/{id}/participation-notices`
 - Requires authentication.
 - Request body:
 
@@ -343,21 +343,21 @@ Expected generated files:
 }
 ```
 
-- Allows one notice per member and championship.
+- Allows one notice per member and palmares entry.
 - Returns `409 Conflict` if the member already submitted a notice or the championship is inactive.
 
-### List championship results
+### List palmares results
 
-- `GET /api/v1/championships/results`
+- `GET /api/v1/palmares/results`
 - Requires authentication.
 - Optional query params:
-  - `championshipId`
+  - `palmaresId`
   - `memberId`
-- Returns stored result rows with championship and member context.
+- Returns stored result rows with palmares and member context.
 
-### Create or update a championship result
+### Create or update a palmares result
 
-- `PUT /api/v1/admin/championships/{championshipId}/results/{memberId}`
+- `PUT /api/v1/admin/palmares/{palmaresId}/results/{memberId}`
 - Requires `Authorization: Bearer <accessToken>` for a member with `ROLE_ADMIN`.
 - Request body:
 
@@ -371,8 +371,8 @@ Expected generated files:
 ```
 
 - Creates the result row if it does not exist yet.
-- Updates the same championship/member result row if it already exists.
-- Returns `404 Not Found` when the championship or member does not exist.
+- Updates the same palmares/member result row if it already exists.
+- Returns `404 Not Found` when the palmares entry or member does not exist.
 
 ## Target Reservation API
 

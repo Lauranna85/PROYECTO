@@ -53,7 +53,25 @@ describe('FataService', () => {
     const request = httpTestingController.expectOne('http://localhost:8080/api/v1/fata/sources');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.has('Authorization')).toBe(false);
-    request.flush([{ sourceCode: 'FATA_SALA_2025_2026', active: true }]);
+    request.flush([
+      {
+        sourceCode: 'FATA_SALA_2025_2026',
+        sourceName: 'Sala',
+        seasonLabel: '2025-2026',
+        competitionType: 'SALA',
+        sourceUrl: 'https://resultados.fatarco.es/2026/raus.php',
+        active: true,
+        syncSupported: true,
+        latestSyncRunId: 9,
+        latestSyncStatus: 'SUCCEEDED',
+        latestSyncStartedAt: '2026-07-08T10:00:00',
+        latestSyncFinishedAt: '2026-07-08T10:02:00',
+        latestSuccessfulSyncFinishedAt: '2026-07-08T10:02:00',
+        latestSnapshotFetchedAt: '2026-07-08T10:02:00',
+        latestEntryCount: 24,
+        latestSyncErrorMessage: null
+      }
+    ]);
 
     await expect(promise).resolves.toHaveLength(1);
   });

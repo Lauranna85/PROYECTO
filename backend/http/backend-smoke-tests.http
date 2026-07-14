@@ -30,9 +30,9 @@ Content-Type: application/json
   "refreshToken": "{{refreshToken}}"
 }
 
-### Create championship as admin
-# @name createChampionship
-POST {{baseUrl}}/api/v1/admin/championships
+### Create palmares entry as admin
+# @name createPalmares
+POST {{baseUrl}}/api/v1/admin/palmares
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
@@ -48,10 +48,10 @@ Content-Type: application/json
 }
 
 ### Championship id from create response
-@championshipId = {{createChampionship.response.body.id}}
+@palmaresId = {{createPalmares.response.body.id}}
 
 ### Upsert championship result as admin
-PUT {{baseUrl}}/api/v1/admin/championships/{{championshipId}}/results/1
+PUT {{baseUrl}}/api/v1/admin/palmares/{{palmaresId}}/results/1
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 

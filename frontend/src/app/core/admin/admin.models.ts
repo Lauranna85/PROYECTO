@@ -89,6 +89,44 @@ export interface AdminFataSyncResponse {
   entriesImported: number;
 }
 
+export interface AdminFataSyncRunSummary {
+  syncRunId: number;
+  status: string;
+  startedAt: string;
+  finishedAt: string | null;
+  entriesImported: number | null;
+  errorMessage: string | null;
+}
+
+export interface AdminFataSourceSummary {
+  sourceCode: string;
+  sourceName: string;
+  seasonLabel: string;
+  competitionType: string;
+  sourceUrl: string;
+  active: boolean;
+  syncSupported: boolean;
+  latestSyncRunId: number | null;
+  latestSyncStatus: string | null;
+  latestSyncStartedAt: string | null;
+  latestSyncFinishedAt: string | null;
+  latestSuccessfulSyncFinishedAt: string | null;
+  latestSnapshotFetchedAt: string | null;
+  latestEntryCount: number | null;
+  latestSyncErrorMessage: string | null;
+  recentRuns: AdminFataSyncRunSummary[];
+}
+
+export type AdminFataCompetitionType = 'SALA' | 'AIRE_LIBRE';
+
+export interface AdminCreateFataSourceRequest {
+  name: string;
+  seasonLabel: string;
+  competitionType: AdminFataCompetitionType;
+  sourceUrl: string;
+  active: boolean;
+}
+
 export interface MemberRequestDecisionResponse {
   memberId: number;
   accountStatus: string;

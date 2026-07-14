@@ -9,7 +9,7 @@ Definir la base técnica del backend para la primera fase del proyecto:
 - gestión de miembros
 - clases
 - reservas de dianas
-- base preparada para campeonatos y resultados
+- base preparada para palmar�s y resultados
 
 ## 2. Stack propuesto
 
@@ -105,7 +105,7 @@ Responsabilidades:
 
 Responsabilidades iniciales:
 
-- catálogo interno de campeonatos
+- catálogo interno de palmar�s
 - resultados y puntuaciones
 - aviso de participación externa
 
@@ -515,7 +515,7 @@ Esto alimenta el perfil deportivo.
 - no superar disponibilidad de 4 dianas por franja y día
 - no permitir doble reserva de una misma diana en la misma fecha y franja
 
-## 9.5 Campeonatos
+## 9.5 Palmar�s
 
 - el aviso de participación no requiere validación
 - resultados y puntuaciones deben poder alimentar estadísticas del perfil
@@ -557,12 +557,12 @@ Esto alimenta el perfil deportivo.
 - `POST /api/v1/reservations/{id}/reject`
 - `POST /api/v1/reservations/{id}/cancel`
 
-## 10.6 Campeonatos
+## 10.6 Palmar�s
 
-- `GET /api/v1/championships`
-- `GET /api/v1/championships/{id}`
-- `POST /api/v1/championships/{id}/participation-notices`
-- `GET /api/v1/championships/results`
+- `GET /api/v1/palmares`
+- `GET /api/v1/palmares/{id}`
+- `POST /api/v1/palmares/{id}/participation-notices`
+- `GET /api/v1/palmares/results`
 
 ## 11. Respuesta API recomendada
 
@@ -613,7 +613,7 @@ Esto es importante para que Angular y la futura app móvil reaccionen bien.
 
 ### Iteración 4
 
-- campeonatos
+- palmar�s
 - resultados
 - aviso de participación
 
@@ -651,4 +651,4 @@ Para un backend con web y futura app móvil, esto te da más control que trabaja
 - definir reglas de cancelación tardía
 - definir ranking exacto del perfil
 - definir si habrá auditoría de acciones administrativas
-- definir estrategia de importación futura de campeonatos
+- definir estrategia de importación futura de palmar�s

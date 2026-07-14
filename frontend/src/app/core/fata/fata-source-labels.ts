@@ -1,5 +1,16 @@
-export function formatFataSourceLabel(sourceCode: string): string {
-  return SOURCE_LABELS[sourceCode] ?? sourceCode.replace(/^FATA_/, '').replaceAll('_', ' ');
+interface FataSourceLabelInput {
+  sourceCode: string;
+  sourceName?: string | null;
+  seasonLabel?: string | null;
+}
+
+export function formatFataSourceLabel(source: string | FataSourceLabelInput): string {
+  if (typeof source === 'string') {
+    return SOURCE_LABELS[source] ?? source.replace(/^FATA_/, '').replaceAll('_', ' ');
+  }
+
+  const label = [source.sourceName?.trim(), source.seasonLabel?.trim()].filter(Boolean).join(' ');
+  return label || formatFataSourceLabel(source.sourceCode);
 }
 
 const SOURCE_LABELS: Record<string, string> = {

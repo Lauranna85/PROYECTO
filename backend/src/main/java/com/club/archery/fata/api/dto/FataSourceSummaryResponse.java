@@ -4,12 +4,19 @@ import java.time.LocalDateTime;
 
 public record FataSourceSummaryResponse(
         String sourceCode,
+        String sourceName,
+        String seasonLabel,
+        String competitionType,
         String sourceUrl,
         boolean active,
         boolean syncSupported,
+        Long latestSyncRunId,
         String latestSyncStatus,
         LocalDateTime latestSyncStartedAt,
         LocalDateTime latestSyncFinishedAt,
-        Long latestEntryCount
+        LocalDateTime latestSuccessfulSyncFinishedAt,
+        LocalDateTime latestSnapshotFetchedAt,
+        Long latestEntryCount,
+        String latestSyncErrorMessage
 ) {
 }

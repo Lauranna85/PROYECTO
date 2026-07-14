@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 
 import { APP_ENVIRONMENT } from '../config/app-environment.token';
 import {
+  AdminCreateFataSourceRequest,
+  AdminFataSourceSummary,
   AdminFataSyncResponse,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
@@ -59,5 +61,19 @@ export class AdminApiService {
 
   syncFataSource(sourceCode: string): Observable<AdminFataSyncResponse> {
     return this.httpClient.post<AdminFataSyncResponse>(`${this.environment.apiBaseUrl}/admin/fata/sync/${sourceCode}`, {});
+  }
+
+  listFataSources(): Observable<AdminFataSourceSummary[]> {
+    return this.httpClient.get<AdminFataSourceSummary[]>(`${this.environment.apiBaseUrl}/admin/fata/sources`);
+  }
+
+  createFataSource(request: AdminCreateFataSourceRequest): Observable<AdminFataSourceSummary> {
+    return this.httpClient.post<AdminFataSourceSummary>(`${this.environment.apiBaseUrl}/admin/fata/sources`, request);
+  }
+
+  updateFataSourceActivation(sourceCode: string, active: boolean): Observable<AdminFataSourceSummary> {
+    return this.httpClient.patch<AdminFataSourceSummary>(`${this.environment.apiBaseUrl}/admin/fata/sources/${sourceCode}/activation`, {
+      active
+    });
   }
 }

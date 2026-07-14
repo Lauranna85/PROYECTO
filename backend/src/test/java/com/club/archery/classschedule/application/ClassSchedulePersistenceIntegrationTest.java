@@ -115,6 +115,38 @@ class ClassSchedulePersistenceIntegrationTest {
     }
 
     @Test
+    void pendingReviewShouldBeScopedToOwningMonitorWhileAdminSeesEverything() {
+        Member firstMonitor = saveMember("monitor-scope-a@example.com", "8304", MemberType.MONITOR);
+        Member secondMonitor = saveMember("monitor-scope-b@example.com", "8305", MemberType.MONITOR);
+        Member student = saveMember("student-scope@example.com", "8306", MemberType.STUDENT);
+        Member admin = saveMember("admin-scope@example.com", "8307", MemberType.MONITOR);
+
+        Long firstClassId = classScheduleService.createSession(
+                firstMonitor.getId(),
+                List.of("ROLE_MONITOR"),
+                request(LocalDate.of(2026, 7, 3), TimeSlot.AFTERNOON)
+        ).id();
+        Long secondClassId = classScheduleService.createSession(
+                secondMonitor.getId(),
+                List.of("ROLE_MONITOR"),
+                request(LocalDate.of(2026, 7, 4), TimeSlot.MORNING)
+        ).id();
+
+        classScheduleService.enroll(firstClassId, student.getId(), List.of("ROLE_STUDENT"));
+        classScheduleService.enroll(secondClassId, student.getId(), List.of("ROLE_STUDENT"));
+
+        assertThat(classScheduleService.listPendingEnrollments(firstMonitor.getId(), List.of("ROLE_MONITOR")))
+                .extracting(review -> review.classSessionId())
+                .containsExactly(firstClassId);
+        assertThat(classScheduleService.listPendingEnrollments(secondMonitor.getId(), List.of("ROLE_MONITOR")))
+                .extracting(review -> review.classSessionId())
+                .containsExactly(secondClassId);
+        assertThat(classScheduleService.listPendingEnrollments(admin.getId(), List.of("ROLE_ADMIN")))
+                .extracting(review -> review.classSessionId())
+                .containsExactly(firstClassId, secondClassId);
+    }
+
+    @Test
     void cancelSessionShouldNotifyConfirmedStudentsAndHidePendingOnStudentListing() {
         Member monitor = saveMember("monitor-cancel@example.com", "8401", MemberType.MONITOR);
         Member confirmedStudent = saveMember("confirmed@example.com", "8402", MemberType.STUDENT);
@@ -164,6 +196,22 @@ class ClassSchedulePersistenceIntegrationTest {
     }
 
     @Test
+    void enrollmentDecisionsShouldRejectOtherMonitorClasses() {
+        Member ownerMonitor = saveMember("monitor-review-owner@example.com", "8503", MemberType.MONITOR);
+        Member otherMonitor = saveMember("monitor-review-other@example.com", "8504", MemberType.MONITOR);
+        Member student = saveMember("student-review-owner@example.com", "8505", MemberType.STUDENT);
+        Long classId = classScheduleService.createSession(ownerMonitor.getId(), List.of("ROLE_MONITOR"), request(LocalDate.of(2026, 7, 5), TimeSlot.MORNING)).id();
+        Long enrollmentId = classScheduleService.enroll(classId, student.getId(), List.of("ROLE_STUDENT")).enrollmentId();
+
+        assertThatThrownBy(() -> classScheduleService.confirmEnrollment(
+                classId,
+                enrollmentId,
+                otherMonitor.getId(),
+                List.of("ROLE_MONITOR")
+        )).isInstanceOf(ClassScheduleAccessDeniedException.class);
+    }
+
+    @Test
     void listSessionsShouldExposeStudentNamesOnlyToPrivilegedRoles() {
         Member monitor = saveMember("monitor-roster@example.com", "8601", MemberType.MONITOR);
         Member confirmedStudent = saveMember("confirmed-roster@example.com", "8602", MemberType.STUDENT);
@@ -191,6 +239,38 @@ class ClassSchedulePersistenceIntegrationTest {
 
         assertThat(studentSessions).hasSize(1);
         assertThat(studentSessions.getFirst().studentEnrollments()).isEmpty();
+    }
+
+    @Test
+    void listSessionsShouldBeScopedToOwningMonitorWhileAdminSeesAllClasses() {
+        Member firstMonitor = saveMember("monitor-list-a@example.com", "8604", MemberType.MONITOR);
+        Member secondMonitor = saveMember("monitor-list-b@example.com", "8605", MemberType.MONITOR);
+        Member student = saveMember("student-list@example.com", "8606", MemberType.STUDENT);
+        Member admin = saveMember("admin-list@example.com", "8607", MemberType.MONITOR);
+
+        Long firstClassId = classScheduleService.createSession(
+                firstMonitor.getId(),
+                List.of("ROLE_MONITOR"),
+                request(LocalDate.of(2026, 7, 7), TimeSlot.MORNING)
+        ).id();
+        Long secondClassId = classScheduleService.createSession(
+                secondMonitor.getId(),
+                List.of("ROLE_MONITOR"),
+                request(LocalDate.of(2026, 7, 7), TimeSlot.AFTERNOON)
+        ).id();
+
+        classScheduleService.enroll(firstClassId, student.getId(), List.of("ROLE_STUDENT"));
+        classScheduleService.enroll(secondClassId, student.getId(), List.of("ROLE_STUDENT"));
+
+        assertThat(classScheduleService.listSessions(firstMonitor.getId(), List.of("ROLE_MONITOR")))
+                .extracting(session -> session.id())
+                .containsExactly(firstClassId);
+        assertThat(classScheduleService.listSessions(secondMonitor.getId(), List.of("ROLE_MONITOR")))
+                .extracting(session -> session.id())
+                .containsExactly(secondClassId);
+        assertThat(classScheduleService.listSessions(admin.getId(), List.of("ROLE_ADMIN")))
+                .extracting(session -> session.id())
+                .containsExactly(firstClassId, secondClassId);
     }
 
     private CreateClassSessionRequest request(LocalDate date, TimeSlot timeSlot) {

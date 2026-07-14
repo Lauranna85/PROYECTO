@@ -1,6 +1,6 @@
 <app-section-card
   eyebrow="Consulta pública"
-  title="Palmarés"
+  title="Clasificaciones FATA"
   description="Clasificaciones FATA publicadas por temporada para consulta abierta desde la web del club."
 >
   <div class="status-stack">
@@ -28,10 +28,10 @@
       </div>
 
       @if (isSourcesLoading()) {
-        <div class="status-box status-box--info" aria-live="polite">Cargando fuentes del palmarés...</div>
+        <div class="status-box status-box--info" aria-live="polite">Cargando clasificaciones FATA...</div>
       } @else if (sources().length === 0) {
         <div class="empty-state">
-          <p>No hay fuentes activas de palmarés para mostrar.</p>
+          <p>No hay clasificaciones FATA publicadas para mostrar.</p>
         </div>
       } @else {
         <div class="source-list">
@@ -45,7 +45,7 @@
               <div class="source-card__header">
                 <div>
                   <span class="summary-label">{{ source.sourceCode }}</span>
-                  <h3>{{ sourceLabel(source.sourceCode) }}</h3>
+                  <h3>{{ sourceLabel(source) }}</h3>
                 </div>
 
                 <span class="status-pill" [class.status-pill--success]="source.latestEntryCount" [class.status-pill--muted]="!source.latestEntryCount">
@@ -54,6 +54,7 @@
               </div>
 
               <p class="card-meta">{{ sourceSummary(source) }}</p>
+              <p class="card-meta">{{ sourceOperationalNote(source) }}</p>
             </button>
           }
         </div>
@@ -66,6 +67,13 @@
         <p>Lectura directa del último snapshot sincronizado por el backend FATA existente.</p>
       </div>
 
+      @if (selectedSource(); as source) {
+        <div class="info-box">
+          <strong>Frescura publicada</strong>
+          <p>{{ sourceOperationalNote(source) }}</p>
+        </div>
+      }
+
       @if (isRankingLoading()) {
         <div class="status-box status-box--info" aria-live="polite">Cargando clasificación...</div>
       } @else if (emptyRankingMessage(); as message) {
@@ -76,7 +84,7 @@
         <div class="summary-strip">
           <div class="summary-card">
             <span class="summary-label">Fuente</span>
-            <strong>{{ sourceLabel(ranking.sourceCode) }}</strong>
+            <strong>{{ selectedSourceLabel(ranking.sourceCode) }}</strong>
           </div>
           <div class="summary-card">
             <span class="summary-label">Fecha del ranking</span>

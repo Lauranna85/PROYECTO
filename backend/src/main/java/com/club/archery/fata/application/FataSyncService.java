@@ -70,7 +70,7 @@ public class FataSyncService {
     public List<FataSyncResponse> syncActiveSources() {
         List<FataSyncResponse> responses = new ArrayList<>();
 
-        for (FataSource source : fataSourceRepository.findAllByActiveTrueOrderByCodeAsc()) {
+        for (FataSource source : fataSourceRepository.findAllByActiveTrueOrderByCompetitionTypeAscSeasonLabelDescNameAsc()) {
             if (!isSupported(source)) {
                 LOGGER.warn("Skipping unsupported active FATA source {} during automatic sync.", source.getCode());
                 continue;

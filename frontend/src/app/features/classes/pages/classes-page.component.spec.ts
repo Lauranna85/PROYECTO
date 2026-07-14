@@ -21,11 +21,11 @@ describe('ClassesPageComponent', () => {
     return offsetDate.toISOString().slice(0, 10);
   }
 
-  beforeEach(() => {
+  function allClassesFixture() {
     const today = isoDatePlusDays(0);
     const tomorrow = isoDatePlusDays(1);
 
-    listClasses.mockResolvedValue([
+    return [
       {
         id: 10,
         classDate: today,
@@ -89,7 +89,15 @@ describe('ClassesPageComponent', () => {
         currentUserEnrollmentStatus: 'CONFIRMED',
         studentEnrollments: [{ enrollmentId: 103, studentMemberId: 7, studentName: 'Alex Member', status: 'CONFIRMED' }]
       }
-    ]);
+    ];
+  }
+
+  function monitorScopedClassesFixture() {
+    return allClassesFixture().filter((classSession) => classSession.createdByMonitorId === 7);
+  }
+
+  beforeEach(() => {
+    listClasses.mockResolvedValue(allClassesFixture());
     createClassSession.mockResolvedValue({});
     cancelClassSession.mockResolvedValue({ id: 11, status: 'CANCELLED', cancellationReason: 'Motivo' });
     enrollInClass.mockResolvedValue({});
@@ -104,6 +112,7 @@ describe('ClassesPageComponent', () => {
   });
 
   it('shows the schedule and pending sections for monitor roles', async () => {
+    listClasses.mockResolvedValue(monitorScopedClassesFixture());
     await configureTestingModule(['ROLE_MONITOR']);
 
     const fixture = TestBed.createComponent(ClassesPageComponent);
@@ -148,7 +157,8 @@ describe('ClassesPageComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Next day session');
   });
 
-  it('shows monitors only the classes they teach on the selected date', async () => {
+  it('shows monitor classes based on the backend-scoped response', async () => {
+    listClasses.mockResolvedValue(monitorScopedClassesFixture());
     await configureTestingModule(['ROLE_MONITOR']);
 
     const fixture = TestBed.createComponent(ClassesPageComponent);
@@ -162,11 +172,10 @@ describe('ClassesPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Monitor session');
     expect(fixture.nativeElement.textContent).toContain('Lucía Alumna');
     expect(fixture.nativeElement.textContent).not.toContain('Next day session');
-    expect(fixture.nativeElement.textContent).not.toContain('Morgan Coach');
-    expect(fixture.nativeElement.textContent).not.toContain('Intro class');
   });
 
   it('shows monitor rosters grouped by confirmed and pending students', async () => {
+    listClasses.mockResolvedValue(monitorScopedClassesFixture());
     await configureTestingModule(['ROLE_MONITOR']);
 
     const fixture = TestBed.createComponent(ClassesPageComponent);
@@ -198,6 +207,7 @@ describe('ClassesPageComponent', () => {
   });
 
   it('lets monitors open the cancellation form for their published class', async () => {
+    listClasses.mockResolvedValue(monitorScopedClassesFixture());
     await configureTestingModule(['ROLE_MONITOR']);
 
     const fixture = TestBed.createComponent(ClassesPageComponent);

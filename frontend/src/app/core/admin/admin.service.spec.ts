@@ -224,4 +224,94 @@ describe('AdminService', () => {
 
     await expect(promise).resolves.toMatchObject({ sourceCode: 'FATA_SALA_2025_2026', status: 'SUCCEEDED' });
   });
+
+  it('manages FATA source administration endpoints', async () => {
+    const listPromise = adminService.listFataSources();
+
+    const listRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sources');
+    expect(listRequest.request.method).toBe('GET');
+    listRequest.flush([
+      {
+        sourceCode: 'FATA_SALA_2025_2026',
+        sourceName: 'Sala',
+        seasonLabel: '2025-2026',
+        competitionType: 'SALA',
+        sourceUrl: 'https://resultados.fatarco.es/2026/raus.php',
+        active: true,
+        syncSupported: true,
+        latestSyncRunId: 11,
+        latestSyncStatus: 'SUCCEEDED',
+        latestSyncStartedAt: '2026-07-08T10:00:00',
+        latestSyncFinishedAt: '2026-07-08T10:02:00',
+        latestSuccessfulSyncFinishedAt: '2026-07-08T10:02:00',
+        latestSnapshotFetchedAt: '2026-07-08T10:02:00',
+        latestEntryCount: 24,
+        latestSyncErrorMessage: null,
+        recentRuns: []
+      }
+    ]);
+    await expect(listPromise).resolves.toHaveLength(1);
+
+    const createPromise = adminService.createFataSource({
+      name: 'Liga andaluza',
+      seasonLabel: '2027',
+      competitionType: 'AIRE_LIBRE',
+      sourceUrl: 'https://resultados.fatarco.es/2027/resultados.php',
+      active: true
+    });
+
+    const createRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sources');
+    expect(createRequest.request.method).toBe('POST');
+    expect(createRequest.request.body).toEqual({
+      name: 'Liga andaluza',
+      seasonLabel: '2027',
+      competitionType: 'AIRE_LIBRE',
+      sourceUrl: 'https://resultados.fatarco.es/2027/resultados.php',
+      active: true
+    });
+    createRequest.flush({
+      sourceCode: 'FATA_AIRE_LIBRE_2027_LIGA_ANDALUZA',
+      sourceName: 'Liga andaluza',
+      seasonLabel: '2027',
+      competitionType: 'AIRE_LIBRE',
+      sourceUrl: 'https://resultados.fatarco.es/2027/resultados.php',
+      active: true,
+      syncSupported: true,
+      latestSyncRunId: null,
+      latestSyncStatus: null,
+      latestSyncStartedAt: null,
+      latestSyncFinishedAt: null,
+      latestSuccessfulSyncFinishedAt: null,
+      latestSnapshotFetchedAt: null,
+      latestEntryCount: null,
+      latestSyncErrorMessage: null,
+      recentRuns: []
+    });
+    await expect(createPromise).resolves.toMatchObject({ sourceCode: 'FATA_AIRE_LIBRE_2027_LIGA_ANDALUZA' });
+
+    const togglePromise = adminService.updateFataSourceActivation('FATA_SALA_2025_2026', false);
+
+    const toggleRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sources/FATA_SALA_2025_2026/activation');
+    expect(toggleRequest.request.method).toBe('PATCH');
+    expect(toggleRequest.request.body).toEqual({ active: false });
+    toggleRequest.flush({
+      sourceCode: 'FATA_SALA_2025_2026',
+      sourceName: 'Sala',
+      seasonLabel: '2025-2026',
+      competitionType: 'SALA',
+      sourceUrl: 'https://resultados.fatarco.es/2026/raus.php',
+      active: false,
+      syncSupported: true,
+      latestSyncRunId: 11,
+      latestSyncStatus: 'SUCCEEDED',
+      latestSyncStartedAt: '2026-07-08T10:00:00',
+      latestSyncFinishedAt: '2026-07-08T10:02:00',
+      latestSuccessfulSyncFinishedAt: '2026-07-08T10:02:00',
+      latestSnapshotFetchedAt: '2026-07-08T10:02:00',
+      latestEntryCount: 24,
+      latestSyncErrorMessage: null,
+      recentRuns: []
+    });
+    await expect(togglePromise).resolves.toMatchObject({ active: false });
+  });
 });
