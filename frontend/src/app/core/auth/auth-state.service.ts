@@ -14,6 +14,7 @@ export class AuthStateService {
   readonly member = computed(() => this.sessionSignal()?.member ?? null);
   readonly isAuthenticated = computed(() => this.tokens() !== null);
   readonly accessToken = computed(() => this.tokens()?.accessToken ?? null);
+  readonly refreshToken = computed(() => this.tokens()?.refreshToken ?? null);
 
   constructor(private readonly storage: AuthStorageService) {}
 

@@ -44,9 +44,13 @@ describe('AuthService', () => {
   let authService: AuthService;
   let authState: AuthStateService;
   let httpTestingController: HttpTestingController;
+  let router: { navigateByUrl: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     localStorage.clear();
+    router = {
+      navigateByUrl: vi.fn().mockResolvedValue(true)
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -64,9 +68,7 @@ describe('AuthService', () => {
         },
         {
           provide: Router,
-          useValue: {
-            navigateByUrl: vi.fn()
-          }
+          useValue: router
         }
       ]
     });
@@ -177,6 +179,19 @@ describe('AuthService', () => {
       }
     );
 
+    const refreshRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/refresh');
+    expect(refreshRequest.request.method).toBe('POST');
+    expect(refreshRequest.request.body).toEqual({ refreshToken: 'persisted-refresh-token' });
+    refreshRequest.flush(
+      {
+        message: 'Refresh token invalid.'
+      },
+      {
+        status: 401,
+        statusText: 'Unauthorized'
+      }
+    );
+
     await initializePromise;
 
     expect(authState.isAuthenticated()).toBe(false);
@@ -239,6 +254,21 @@ describe('AuthService', () => {
         }
       );
 
+      if (status === 401) {
+        const refreshRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/refresh');
+        expect(refreshRequest.request.method).toBe('POST');
+        expect(refreshRequest.request.body).toEqual({ refreshToken: 'refresh-token' });
+        refreshRequest.flush(
+          {
+            message: 'Refresh token invalid.'
+          },
+          {
+            status: 401,
+            statusText: 'Unauthorized'
+          }
+        );
+      }
+
       await expect(loginPromise).rejects.toMatchObject({ status });
 
       expect(authState.isAuthenticated()).toBe(false);
@@ -246,6 +276,59 @@ describe('AuthService', () => {
       expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
     }
   );
+
+  it('calls backend logout before clearing the local session', async () => {
+    authState.setTokens({
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      tokenType: 'Bearer',
+      expiresIn: 900,
+      accountStatus: 'ACTIVE'
+    });
+
+    const logoutPromise = authService.logout();
+
+    const logoutRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/logout');
+    expect(logoutRequest.request.method).toBe('POST');
+    expect(logoutRequest.request.body).toEqual({ refreshToken: 'refresh-token' });
+    expect(logoutRequest.request.headers.has('Authorization')).toBe(false);
+    logoutRequest.flush(null, { status: 204, statusText: 'No Content' });
+
+    await expect(logoutPromise).resolves.toBeUndefined();
+
+    expect(authState.isAuthenticated()).toBe(false);
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+  });
+
+  it('clears the local session even when backend logout fails', async () => {
+    authState.setTokens({
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      tokenType: 'Bearer',
+      expiresIn: 900,
+      accountStatus: 'ACTIVE'
+    });
+
+    const logoutPromise = authService.logout();
+
+    const logoutRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/logout');
+    logoutRequest.flush(
+      {
+        message: 'Temporary outage.'
+      },
+      {
+        status: 503,
+        statusText: 'Service Unavailable'
+      }
+    );
+
+    await expect(logoutPromise).resolves.toBeUndefined();
+
+    expect(authState.isAuthenticated()).toBe(false);
+    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+  });
 
   it('keeps the authenticated session when profile bootstrap fails after a successful login for a transient reason', async () => {
     const loginPromise = authService.login({

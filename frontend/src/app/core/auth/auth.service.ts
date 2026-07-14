@@ -10,6 +10,8 @@ import { AuthStateService } from './auth-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private refreshSessionPromise: Promise<boolean> | null = null;
+
   constructor(
     private readonly authApi: AuthApiService,
     private readonly authState: AuthStateService,
@@ -52,8 +54,39 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
-    this.authState.clear();
-    await this.router.navigateByUrl('/login');
+    const refreshToken = this.authState.refreshToken();
+
+    if (refreshToken) {
+      try {
+        await firstValueFrom(this.authApi.logout({ refreshToken }));
+      } catch {
+        // Local logout still completes even if backend token revocation fails.
+      }
+    }
+
+    await this.clearSessionAndRedirect();
+  }
+
+  async refreshSession(previousAccessToken?: string | null): Promise<boolean> {
+    if (this.hasRotatedAccessToken(previousAccessToken)) {
+      return true;
+    }
+
+    if (this.refreshSessionPromise) {
+      return this.refreshSessionPromise;
+    }
+
+    this.refreshSessionPromise = this.performRefreshSession();
+
+    try {
+      return await this.refreshSessionPromise;
+    } finally {
+      this.refreshSessionPromise = null;
+    }
+  }
+
+  async handleExpiredSession(): Promise<void> {
+    await this.clearSessionAndRedirect();
   }
 
   private mapTokens(response: AuthResponse): AuthTokens {
@@ -72,6 +105,39 @@ export class AuthService {
     }
 
     this.authState.clear();
+  }
+
+  private async performRefreshSession(): Promise<boolean> {
+    const refreshToken = this.authState.refreshToken();
+
+    if (!refreshToken) {
+      this.authState.clear();
+      return false;
+    }
+
+    try {
+      const response = await firstValueFrom(this.authApi.refresh({ refreshToken }));
+      this.authState.setTokens(this.mapTokens(response));
+      return true;
+    } catch (error) {
+      if (this.isInvalidSessionError(error)) {
+        this.authState.clear();
+        return false;
+      }
+
+      throw error;
+    }
+  }
+
+  private hasRotatedAccessToken(previousAccessToken?: string | null): boolean {
+    const currentAccessToken = this.authState.accessToken();
+
+    return Boolean(previousAccessToken && currentAccessToken && previousAccessToken !== currentAccessToken);
+  }
+
+  private async clearSessionAndRedirect(): Promise<void> {
+    this.authState.clear();
+    await this.router.navigateByUrl('/login');
   }
 
   private isInvalidSessionError(error: unknown): boolean {

@@ -37,6 +37,10 @@ export interface AuthResponse {
   message: string;
 }
 
+export interface RefreshTokenRequest {
+  refreshToken: string;
+}
+
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
