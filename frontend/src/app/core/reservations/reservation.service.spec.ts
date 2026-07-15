@@ -27,7 +27,7 @@ describe('ReservationService', () => {
           provide: APP_ENVIRONMENT,
           useValue: {
             production: false,
-            apiBaseUrl: 'http://localhost:8080/api/v1'
+            apiBaseUrl: '/api/v1'
           }
         }
       ]
@@ -59,7 +59,7 @@ describe('ReservationService', () => {
     const availabilityPromise = reservationService.loadAvailability('2026-06-26', 'MORNING');
 
     const request = httpTestingController.expectOne(
-      'http://localhost:8080/api/v1/reservations/availability?date=2026-06-26&timeSlot=MORNING'
+      '/api/v1/reservations/availability?date=2026-06-26&timeSlot=MORNING'
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
@@ -93,7 +93,7 @@ describe('ReservationService', () => {
       notes: 'Need tuning practice'
     });
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/reservations');
+    const request = httpTestingController.expectOne('/api/v1/reservations');
     expect(request.request.method).toBe('POST');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     expect(request.request.body).toEqual({
@@ -127,7 +127,7 @@ describe('ReservationService', () => {
   it('loads pending reservations for reviewers', async () => {
     const pendingPromise = reservationService.loadPendingReservations();
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/reservations/pending');
+    const request = httpTestingController.expectOne('/api/v1/reservations/pending');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     request.flush([
@@ -149,21 +149,21 @@ describe('ReservationService', () => {
 
   it('posts reviewer actions and cancellation to the backend', async () => {
     const approvePromise = reservationService.approveReservation(77);
-    const approveRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/reservations/77/approve');
+    const approveRequest = httpTestingController.expectOne('/api/v1/reservations/77/approve');
     expect(approveRequest.request.method).toBe('POST');
     expect(approveRequest.request.body).toEqual({});
     approveRequest.flush({ reservationId: 77, status: 'APPROVED' });
     await expect(approvePromise).resolves.toMatchObject({ status: 'APPROVED' });
 
     const rejectPromise = reservationService.rejectReservation(78);
-    const rejectRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/reservations/78/reject');
+    const rejectRequest = httpTestingController.expectOne('/api/v1/reservations/78/reject');
     expect(rejectRequest.request.method).toBe('POST');
     expect(rejectRequest.request.body).toEqual({});
     rejectRequest.flush({ reservationId: 78, status: 'REJECTED' });
     await expect(rejectPromise).resolves.toMatchObject({ status: 'REJECTED' });
 
     const cancelPromise = reservationService.cancelReservation(79);
-    const cancelRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/reservations/79/cancel');
+    const cancelRequest = httpTestingController.expectOne('/api/v1/reservations/79/cancel');
     expect(cancelRequest.request.method).toBe('POST');
     expect(cancelRequest.request.body).toEqual({});
     cancelRequest.flush({ reservationId: 79, status: 'CANCELLED' });

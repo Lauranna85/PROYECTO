@@ -42,6 +42,23 @@ Backend v1 is complete for the currently agreed product scope. Anything not list
 
 ## Local Setup
 
+### Preferred for the full project: root Docker Compose
+
+The repository root now includes `compose.yaml` for the full local stack:
+
+- MySQL
+- backend
+- frontend web
+
+From the repository root:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Frontend traffic at `http://localhost:4200` proxies `/api` to the backend container.
+
 ### Preferred: Docker Compose
 
 Verification status in this environment:
@@ -49,7 +66,7 @@ Verification status in this environment:
 - Verified: `docker compose config` static validation succeeded for `compose.yaml`.
 - Not verified here: `docker compose up --build`, because the Docker daemon was unavailable in this environment.
 
-`compose.yaml` now provides a local MySQL container and a backend container wired against it.
+`backend/compose.yaml` still provides a backend-only local MySQL + backend stack wired for work scoped just to `backend/`.
 
 1. From `backend/`, copy the example environment file:
 

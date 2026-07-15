@@ -46,7 +46,7 @@ describe('MemberProfileService', () => {
           provide: APP_ENVIRONMENT,
           useValue: {
             production: false,
-            apiBaseUrl: 'http://localhost:8080/api/v1'
+            apiBaseUrl: '/api/v1'
           }
         }
       ]
@@ -77,7 +77,7 @@ describe('MemberProfileService', () => {
   it('loads the current member profile and syncs auth state', async () => {
     const profilePromise = memberProfileService.loadProfile();
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/members/me');
+    const request = httpTestingController.expectOne('/api/v1/members/me');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     request.flush(memberProfile);
@@ -104,7 +104,7 @@ describe('MemberProfileService', () => {
       competitionCategory: 'NOVICE'
     });
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/members/me');
+    const request = httpTestingController.expectOne('/api/v1/members/me');
     expect(request.request.method).toBe('PUT');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     expect(request.request.body).toEqual({
@@ -139,7 +139,7 @@ describe('MemberProfileService', () => {
       phone: '555-0199'
     });
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/profile/contact-change/request');
+    const request = httpTestingController.expectOne('/api/v1/admin/profile/contact-change/request');
     expect(request.request.method).toBe('POST');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     expect(request.request.body).toEqual({
@@ -179,7 +179,7 @@ describe('MemberProfileService', () => {
 
     const confirmPromise = memberProfileService.confirmAdminContactChange({ code: '123456' });
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/profile/contact-change/confirm');
+    const request = httpTestingController.expectOne('/api/v1/admin/profile/contact-change/confirm');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ code: '123456' });
     request.flush({

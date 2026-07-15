@@ -162,6 +162,11 @@ const shellRouteDefinitions: RouteMetadata[] = [
     loadComponent: () => import('../../features/admin/pages/admin-reservations-page.component').then((m) => m.AdminReservationsPageComponent)
   },
   {
+    path: 'admin/trainings',
+    canActivate: [adminGuard],
+    loadComponent: () => import('../../features/admin/pages/admin-training-page.component').then((m) => m.AdminTrainingPageComponent)
+  },
+  {
     path: 'admin/member-requests',
     canActivate: [adminGuard],
     loadComponent: () => import('../../features/admin/pages/member-approvals-page.component').then((m) => m.MemberApprovalsPageComponent)

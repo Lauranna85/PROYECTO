@@ -79,6 +79,31 @@ export interface AdminReservationSummary {
   updatedAt: string;
 }
 
+export interface AdminTrainingClassSummary {
+  id: number;
+  classDate: string;
+  timeSlot: string;
+  bowType: string;
+  bowCategory: string;
+  status: string;
+  createdByMonitorId: number;
+  createdByMonitorName: string;
+  notes: string | null;
+  cancellationReason: string | null;
+  cancelledAt: string | null;
+  requestedEnrollments: number;
+  confirmedEnrollments: number;
+  rejectedEnrollments: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminTrainingClassDeletionResponse {
+  classSessionId: number;
+  deletedEnrollments: number;
+  message: string;
+}
+
 export interface AdminFataSyncResponse {
   syncRunId: number;
   snapshotId: number;

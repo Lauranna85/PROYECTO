@@ -27,7 +27,7 @@ describe('FataService', () => {
           provide: APP_ENVIRONMENT,
           useValue: {
             production: false,
-            apiBaseUrl: 'http://localhost:8080/api/v1'
+            apiBaseUrl: '/api/v1'
           }
         }
       ]
@@ -50,7 +50,7 @@ describe('FataService', () => {
   it('lists public sources without requiring an authorization header', async () => {
     const promise = fataService.listSources();
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/fata/sources');
+    const request = httpTestingController.expectOne('/api/v1/fata/sources');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.has('Authorization')).toBe(false);
     request.flush([
@@ -87,7 +87,7 @@ describe('FataService', () => {
 
     const promise = fataService.getLatestRanking('FATA_AIRE_LIBRE_2026');
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/fata/rankings/FATA_AIRE_LIBRE_2026/latest');
+    const request = httpTestingController.expectOne('/api/v1/fata/rankings/FATA_AIRE_LIBRE_2026/latest');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     request.flush({

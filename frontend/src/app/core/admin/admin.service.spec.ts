@@ -27,7 +27,7 @@ describe('AdminService', () => {
           provide: APP_ENVIRONMENT,
           useValue: {
             production: false,
-            apiBaseUrl: 'http://localhost:8080/api/v1'
+            apiBaseUrl: '/api/v1'
           }
         }
       ]
@@ -58,7 +58,7 @@ describe('AdminService', () => {
   it('loads pending member requests from the admin endpoint', async () => {
     const promise = adminService.listPendingMemberRequests();
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/member-requests/pending');
+    const request = httpTestingController.expectOne('/api/v1/admin/member-requests/pending');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     request.flush([
@@ -85,7 +85,7 @@ describe('AdminService', () => {
   it('loads member summary, member search and reservation administrative overviews', async () => {
     const summaryPromise = adminService.getMemberDirectorySummary();
 
-    const summaryRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/members/summary');
+    const summaryRequest = httpTestingController.expectOne('/api/v1/admin/members/summary');
     expect(summaryRequest.request.method).toBe('GET');
     summaryRequest.flush({ totalMembers: 14, activeMembers: 11, disabledMembers: 2 });
 
@@ -93,7 +93,7 @@ describe('AdminService', () => {
 
     const membersPromise = adminService.listMembers('Alice Archer');
 
-    const membersRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members?q=Alice%20Archer');
+    const membersRequest = httpTestingController.expectOne('/api/v1/members?q=Alice%20Archer');
     expect(membersRequest.request.method).toBe('GET');
     membersRequest.flush([
       {
@@ -133,7 +133,7 @@ describe('AdminService', () => {
       competitionCategory: null
     });
 
-    const updateRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/members/7');
+    const updateRequest = httpTestingController.expectOne('/api/v1/admin/members/7');
     expect(updateRequest.request.method).toBe('PUT');
     updateRequest.flush({
       id: 7,
@@ -157,7 +157,7 @@ describe('AdminService', () => {
 
     const deletePromise = adminService.deleteMember(7);
 
-    const deleteRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/members/7');
+    const deleteRequest = httpTestingController.expectOne('/api/v1/admin/members/7');
     expect(deleteRequest.request.method).toBe('DELETE');
     deleteRequest.flush({ memberId: 7, accountStatus: 'DISABLED', message: 'Removed.' });
 
@@ -165,7 +165,7 @@ describe('AdminService', () => {
 
     const reservationsPromise = adminService.listReservations();
 
-    const reservationsRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/reservations');
+    const reservationsRequest = httpTestingController.expectOne('/api/v1/admin/reservations');
     expect(reservationsRequest.request.method).toBe('GET');
     reservationsRequest.flush([
       {
@@ -187,18 +187,57 @@ describe('AdminService', () => {
     ]);
 
     await expect(reservationsPromise).resolves.toHaveLength(1);
+
+    const trainingPromise = adminService.listTrainingClasses('2026-07-15');
+
+    const trainingRequest = httpTestingController.expectOne('/api/v1/admin/classes?date=2026-07-15');
+    expect(trainingRequest.request.method).toBe('GET');
+    trainingRequest.flush([
+      {
+        id: 41,
+        classDate: '2026-07-15',
+        timeSlot: 'MORNING',
+        bowType: 'RECURVE',
+        bowCategory: 'OLYMPIC',
+        status: 'PUBLISHED',
+        createdByMonitorId: 7,
+        createdByMonitorName: 'Monitor Uno',
+        notes: 'Trabajo técnico',
+        cancellationReason: null,
+        cancelledAt: null,
+        requestedEnrollments: 1,
+        confirmedEnrollments: 2,
+        rejectedEnrollments: 0,
+        createdAt: '2026-07-10T09:00:00',
+        updatedAt: '2026-07-10T09:00:00'
+      }
+    ]);
+
+    await expect(trainingPromise).resolves.toHaveLength(1);
+
+    const deleteTrainingPromise = adminService.deleteTrainingClass(41);
+
+    const deleteTrainingRequest = httpTestingController.expectOne('/api/v1/admin/classes/41');
+    expect(deleteTrainingRequest.request.method).toBe('DELETE');
+    deleteTrainingRequest.flush({
+      classSessionId: 41,
+      deletedEnrollments: 3,
+      message: 'La clase y sus inscripciones asociadas se eliminaron definitivamente.'
+    });
+
+    await expect(deleteTrainingPromise).resolves.toMatchObject({ classSessionId: 41, deletedEnrollments: 3 });
   });
 
   it('posts approval and rejection actions to the backend', async () => {
     const approvePromise = adminService.approveMemberRequest(21);
-    const approveRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/member-requests/21/approve');
+    const approveRequest = httpTestingController.expectOne('/api/v1/admin/member-requests/21/approve');
     expect(approveRequest.request.method).toBe('POST');
     expect(approveRequest.request.body).toEqual({});
     approveRequest.flush({ memberId: 21, accountStatus: 'ACTIVE', memberType: 'STUDENT', roles: ['ROLE_STUDENT'], approvedAt: '2026-06-25T12:30:00', message: 'Approved.' });
     await expect(approvePromise).resolves.toMatchObject({ accountStatus: 'ACTIVE' });
 
     const rejectPromise = adminService.rejectMemberRequest(22);
-    const rejectRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/member-requests/22/reject');
+    const rejectRequest = httpTestingController.expectOne('/api/v1/admin/member-requests/22/reject');
     expect(rejectRequest.request.method).toBe('POST');
     expect(rejectRequest.request.body).toEqual({});
     rejectRequest.flush({ memberId: 22, accountStatus: 'REJECTED', memberType: 'STUDENT', roles: ['ROLE_STUDENT'], approvedAt: null, message: 'Rejected.' });
@@ -208,7 +247,7 @@ describe('AdminService', () => {
   it('posts manual FATA sync actions to the admin endpoint', async () => {
     const promise = adminService.syncFataSource('FATA_SALA_2025_2026');
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sync/FATA_SALA_2025_2026');
+    const request = httpTestingController.expectOne('/api/v1/admin/fata/sync/FATA_SALA_2025_2026');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({});
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
@@ -228,7 +267,7 @@ describe('AdminService', () => {
   it('manages FATA source administration endpoints', async () => {
     const listPromise = adminService.listFataSources();
 
-    const listRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sources');
+    const listRequest = httpTestingController.expectOne('/api/v1/admin/fata/sources');
     expect(listRequest.request.method).toBe('GET');
     listRequest.flush([
       {
@@ -260,7 +299,7 @@ describe('AdminService', () => {
       active: true
     });
 
-    const createRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sources');
+    const createRequest = httpTestingController.expectOne('/api/v1/admin/fata/sources');
     expect(createRequest.request.method).toBe('POST');
     expect(createRequest.request.body).toEqual({
       name: 'Liga andaluza',
@@ -291,7 +330,7 @@ describe('AdminService', () => {
 
     const togglePromise = adminService.updateFataSourceActivation('FATA_SALA_2025_2026', false);
 
-    const toggleRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/admin/fata/sources/FATA_SALA_2025_2026/activation');
+    const toggleRequest = httpTestingController.expectOne('/api/v1/admin/fata/sources/FATA_SALA_2025_2026/activation');
     expect(toggleRequest.request.method).toBe('PATCH');
     expect(toggleRequest.request.body).toEqual({ active: false });
     toggleRequest.flush({

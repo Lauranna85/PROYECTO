@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { AdminMemberDirectorySummary } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
+import { toIsoDate } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
 interface AdminMetricCard {
@@ -17,7 +18,7 @@ interface AdminQuickAction {
   title: string;
   route: string;
   actionLabel: string;
-  tone: 'green' | 'crimson';
+  tone: 'green' | 'crimson' | 'blue';
   value: number;
 }
 
@@ -33,6 +34,7 @@ export class AdminDashboardPageComponent implements OnInit {
   protected readonly memberSummary = signal<AdminMemberDirectorySummary>({ totalMembers: 0, activeMembers: 0, disabledMembers: 0 });
   protected readonly pendingMemberRequests = signal(0);
   protected readonly reservationStatusTotals = signal<Record<string, number>>({});
+  protected readonly todayTrainingClasses = signal(0);
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly pendingReservations = computed(() => this.reservationStatusTotals()['PENDING'] ?? 0);
@@ -81,6 +83,13 @@ export class AdminDashboardPageComponent implements OnInit {
       actionLabel: 'Abrir aprobaciones',
       tone: 'green',
       value: this.pendingMemberRequests()
+    },
+    {
+      title: 'Entrenamientos',
+      route: '/admin/trainings',
+      actionLabel: 'Abrir entrenamientos',
+      tone: 'blue',
+      value: this.todayTrainingClasses()
     }
   ]);
 
@@ -93,14 +102,17 @@ export class AdminDashboardPageComponent implements OnInit {
     this.errorMessage.set(null);
 
     try {
-      const [reservations, pendingRequests, memberSummary] = await Promise.all([
+      const today = toIsoDate(new Date());
+      const [reservations, pendingRequests, memberSummary, trainingClasses] = await Promise.all([
         this.adminService.listReservations(),
         this.adminService.listPendingMemberRequests(),
-        this.adminService.getMemberDirectorySummary()
+        this.adminService.getMemberDirectorySummary(),
+        this.adminService.listTrainingClasses(today)
       ]);
 
       this.memberSummary.set(memberSummary);
       this.pendingMemberRequests.set(pendingRequests.length);
+      this.todayTrainingClasses.set(trainingClasses.length);
       this.reservationStatusTotals.set(
         reservations.reduce<Record<string, number>>((accumulator, reservation) => {
           accumulator[reservation.status] = (accumulator[reservation.status] ?? 0) + 1;
@@ -111,6 +123,7 @@ export class AdminDashboardPageComponent implements OnInit {
       this.errorMessage.set('No se puede cargar el panel de administración en este momento.');
       this.memberSummary.set({ totalMembers: 0, activeMembers: 0, disabledMembers: 0 });
       this.pendingMemberRequests.set(0);
+      this.todayTrainingClasses.set(0);
       this.reservationStatusTotals.set({});
     } finally {
       this.isLoading.set(false);

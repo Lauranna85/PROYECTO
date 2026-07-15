@@ -9,11 +9,13 @@ describe('AdminDashboardPageComponent', () => {
   const listReservations = vi.fn();
   const listPendingMemberRequests = vi.fn();
   const getMemberDirectorySummary = vi.fn();
+  const listTrainingClasses = vi.fn();
 
   beforeEach(() => {
     listReservations.mockResolvedValue([{ reservationId: 44, status: 'PENDING' }]);
     listPendingMemberRequests.mockResolvedValue([{ id: 21 }]);
     getMemberDirectorySummary.mockResolvedValue({ totalMembers: 18, activeMembers: 15, disabledMembers: 3 });
+    listTrainingClasses.mockResolvedValue([{ id: 41 }]);
   });
 
   afterEach(() => {
@@ -31,7 +33,8 @@ describe('AdminDashboardPageComponent', () => {
           useValue: {
             listReservations,
             listPendingMemberRequests,
-            getMemberDirectorySummary
+            getMemberDirectorySummary,
+            listTrainingClasses
           }
         }
       ]
@@ -53,6 +56,8 @@ describe('AdminDashboardPageComponent', () => {
     expect(text).toContain('Bajas');
     expect(text).toContain('18');
     expect(text).toContain('Actualizar panel');
+    expect(text).toContain('Entrenamientos');
+    expect(text).toContain('Abrir entrenamientos');
     expect(text).not.toContain('Fuentes FATA');
     expect(text).not.toContain('Sincronizar ahora');
     expect(text).not.toContain('Sincronización FATA');
@@ -70,6 +75,7 @@ describe('AdminDashboardPageComponent', () => {
     listReservations.mockResolvedValue([{ reservationId: 44, status: 'PENDING' }]);
     listPendingMemberRequests.mockResolvedValue([{ id: 21 }, { id: 22 }]);
     getMemberDirectorySummary.mockResolvedValue({ totalMembers: 18, activeMembers: 15, disabledMembers: 3 });
+    listTrainingClasses.mockResolvedValue([{ id: 41 }]);
 
     await TestBed.configureTestingModule({
       imports: [AdminDashboardPageComponent],
@@ -80,7 +86,8 @@ describe('AdminDashboardPageComponent', () => {
           useValue: {
             listReservations,
             listPendingMemberRequests,
-            getMemberDirectorySummary
+            getMemberDirectorySummary,
+            listTrainingClasses
           }
         }
       ]
@@ -114,7 +121,8 @@ describe('AdminDashboardPageComponent', () => {
           useValue: {
             listReservations,
             listPendingMemberRequests,
-            getMemberDirectorySummary
+            getMemberDirectorySummary,
+            listTrainingClasses
           }
         }
       ]
@@ -146,7 +154,8 @@ describe('AdminDashboardPageComponent', () => {
           useValue: {
             listReservations,
             listPendingMemberRequests,
-            getMemberDirectorySummary
+            getMemberDirectorySummary,
+            listTrainingClasses
           }
         }
       ]

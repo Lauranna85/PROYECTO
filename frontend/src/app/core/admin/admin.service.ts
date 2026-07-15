@@ -6,6 +6,8 @@ import {
   AdminCreateFataSourceRequest,
   AdminFataSourceSummary,
   AdminFataSyncResponse,
+  AdminTrainingClassDeletionResponse,
+  AdminTrainingClassSummary,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
   AdminMemberSummary,
@@ -41,6 +43,14 @@ export class AdminService {
 
   listReservations(): Promise<AdminReservationSummary[]> {
     return firstValueFrom(this.adminApi.listReservations());
+  }
+
+  listTrainingClasses(date: string): Promise<AdminTrainingClassSummary[]> {
+    return firstValueFrom(this.adminApi.listTrainingClasses(date));
+  }
+
+  deleteTrainingClass(classId: number): Promise<AdminTrainingClassDeletionResponse> {
+    return firstValueFrom(this.adminApi.deleteTrainingClass(classId));
   }
 
   approveMemberRequest(memberId: number): Promise<MemberRequestDecisionResponse> {

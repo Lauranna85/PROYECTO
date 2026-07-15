@@ -1,5 +1,7 @@
 package com.club.archery.classschedule.application;
 
+import com.club.archery.classschedule.api.dto.AdminClassDeletionResponse;
+import com.club.archery.classschedule.api.dto.AdminClassSessionSummaryResponse;
 import com.club.archery.classschedule.api.dto.ClassEnrollmentResponse;
 import com.club.archery.classschedule.api.dto.ClassEnrollmentReviewResponse;
 import com.club.archery.classschedule.api.dto.CancelClassSessionRequest;
@@ -17,7 +19,9 @@ import com.club.archery.classschedule.notification.ClassCancellationEmailCommand
 import com.club.archery.classschedule.notification.ClassCancellationEmailSender;
 import com.club.archery.common.application.UserVisibleEnumFormatter;
 import com.club.archery.member.domain.Member;
+import com.club.archery.member.domain.RoleCode;
 import com.club.archery.member.infrastructure.MemberRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Comparator;
@@ -247,6 +251,63 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
         return toSessionSummary(savedSession, enrollments, creator, null, true, membersById);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdminClassSessionSummaryResponse> listAdminMonitorSessionsByDate(LocalDate classDate, List<String> authorities) {
+        ensureAdmin(authorities);
+
+        List<ClassSession> sessions = classSessionRepository.findAllByClassDateOrderByCreatedAtAscIdAsc(classDate).stream()
+                .sorted(this::compareSessions)
+                .toList();
+
+        if (sessions.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, List<ClassEnrollment>> enrollmentsBySessionId = classEnrollmentRepository
+                .findAllByClassSessionIdIn(sessions.stream().map(ClassSession::getId).toList())
+                .stream()
+                .collect(Collectors.groupingBy(ClassEnrollment::getClassSessionId));
+        Map<Long, Member> creatorMembersById = loadMembersById(sessions.stream()
+                .map(ClassSession::getCreatedByMonitorId)
+                .collect(Collectors.toSet()));
+
+        return sessions.stream()
+                .filter(session -> isMonitorCreatedSession(session, creatorMembersById))
+                .map(session -> toAdminSessionSummary(
+                        session,
+                        enrollmentsBySessionId.getOrDefault(session.getId(), List.of()),
+                        creatorMembersById.get(session.getCreatedByMonitorId())
+                ))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public AdminClassDeletionResponse hardDeleteSessionAsAdmin(Long classSessionId, List<String> authorities) {
+        ensureAdmin(authorities);
+
+        ClassSession session = findSession(classSessionId);
+        Member creator = memberRepository.findById(session.getCreatedByMonitorId())
+                .orElseThrow(() -> new ClassScheduleAccessDeniedException("La clase no tiene un monitor valido asociado."));
+
+        if (!isMonitorMember(creator)) {
+            throw new ClassScheduleAccessDeniedException("Solo se pueden eliminar clases creadas por monitores desde este panel.");
+        }
+
+        long deletedEnrollments = classEnrollmentRepository.deleteByClassSessionId(classSessionId);
+        classSessionRepository.delete(session);
+        classSessionRepository.flush();
+
+        return new AdminClassDeletionResponse(
+                classSessionId,
+                deletedEnrollments,
+                deletedEnrollments == 1
+                        ? "La clase y su inscripcion asociada se eliminaron definitivamente."
+                        : "La clase y sus inscripciones asociadas se eliminaron definitivamente."
+        );
+    }
+
     private int compareSessions(ClassSession left, ClassSession right) {
         int dateComparison = left.getClassDate().compareTo(right.getClassDate());
         if (dateComparison != 0) {
@@ -389,6 +450,35 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
         );
     }
 
+    private AdminClassSessionSummaryResponse toAdminSessionSummary(
+            ClassSession session,
+            List<ClassEnrollment> enrollments,
+            Member creator
+    ) {
+        long requested = enrollments.stream().filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.REQUESTED).count();
+        long confirmed = enrollments.stream().filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.CONFIRMED).count();
+        long rejected = enrollments.stream().filter(enrollment -> enrollment.getStatus() == ClassEnrollmentStatus.REJECTED).count();
+
+        return new AdminClassSessionSummaryResponse(
+                session.getId(),
+                session.getClassDate(),
+                session.getTimeSlot().name(),
+                session.getBowType().name(),
+                session.getBowCategory().name(),
+                session.getStatus().name(),
+                session.getCreatedByMonitorId(),
+                fullNameOf(creator),
+                session.getNotes(),
+                session.getCancellationReason(),
+                session.getCancelledAt(),
+                requested,
+                confirmed,
+                rejected,
+                session.getCreatedAt(),
+                session.getUpdatedAt()
+        );
+    }
+
     private String fullNameOf(Member member) {
         if (member == null) {
             return "Miembro desconocido";
@@ -412,6 +502,12 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
     private void ensureStudent(List<String> authorities) {
         if (!authorities.contains("ROLE_STUDENT")) {
+            throw new ClassScheduleAccessDeniedException();
+        }
+    }
+
+    private void ensureAdmin(List<String> authorities) {
+        if (!isAdmin(authorities)) {
             throw new ClassScheduleAccessDeniedException();
         }
     }
@@ -457,6 +553,15 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
     private boolean isAdmin(List<String> authorities) {
         return authorities.contains("ROLE_ADMIN");
+    }
+
+    private boolean isMonitorCreatedSession(ClassSession session, Map<Long, Member> membersById) {
+        Member creator = membersById.get(session.getCreatedByMonitorId());
+        return creator != null && isMonitorMember(creator);
+    }
+
+    private boolean isMonitorMember(Member member) {
+        return member.getRoles().stream().anyMatch(role -> role.getCode() == RoleCode.ROLE_MONITOR);
     }
 
     private ClassSession findSession(Long classSessionId) {

@@ -19,7 +19,10 @@ import com.club.archery.member.domain.BowCategory;
 import com.club.archery.member.domain.BowType;
 import com.club.archery.member.domain.Member;
 import com.club.archery.member.domain.MemberType;
+import com.club.archery.member.domain.Role;
+import com.club.archery.member.domain.RoleCode;
 import com.club.archery.member.infrastructure.MemberRepository;
+import com.club.archery.member.infrastructure.RoleRepository;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +50,9 @@ class ClassSchedulePersistenceIntegrationTest {
     @Autowired
     private MemberRepository memberRepository;
 
+    @Autowired
+    private RoleRepository roleRepository;
+
     @MockBean
     private ClassCancellationEmailSender classCancellationEmailSender;
 
@@ -55,6 +61,23 @@ class ClassSchedulePersistenceIntegrationTest {
         classEnrollmentRepository.deleteAllInBatch();
         classSessionRepository.deleteAllInBatch();
         memberRepository.deleteAllInBatch();
+    }
+
+    @Test
+    void hardDeleteSessionAsAdminShouldCascadeEnrollmentsAndRemoveMonitorCreatedClass() {
+        Member monitor = saveMember("monitor-delete@example.com", "8701", MemberType.MONITOR);
+        Member admin = saveAdminMember("admin-delete@example.com", "8702");
+        Member student = saveMember("student-delete@example.com", "8703", MemberType.STUDENT);
+        Long classId = classScheduleService.createSession(monitor.getId(), List.of("ROLE_MONITOR"), request(LocalDate.of(2026, 7, 8), TimeSlot.MORNING)).id();
+        classScheduleService.enroll(classId, student.getId(), List.of("ROLE_STUDENT"));
+
+        var response = classScheduleService.hardDeleteSessionAsAdmin(classId, List.of("ROLE_ADMIN"));
+
+        assertThat(response.classSessionId()).isEqualTo(classId);
+        assertThat(response.deletedEnrollments()).isEqualTo(1);
+        assertThat(classSessionRepository.findById(classId)).isEmpty();
+        assertThat(classEnrollmentRepository.findAllByClassSessionId(classId)).isEmpty();
+        assertThat(classScheduleService.listAdminMonitorSessionsByDate(LocalDate.of(2026, 7, 8), List.of("ROLE_ADMIN"))).isEmpty();
     }
 
     @Test
@@ -290,6 +313,26 @@ class ClassSchedulePersistenceIntegrationTest {
         member.setAccountStatus(AccountStatus.ACTIVE);
         member.setLicenseNumber("LIC-" + dni);
         member.setLicenseExpiryDate(LocalDate.of(2030, 1, 1));
+        member.addRole(roleFor(memberType));
         return memberRepository.saveAndFlush(member);
+    }
+
+    private Member saveAdminMember(String email, String dni) {
+        Member member = saveMember(email, dni, MemberType.MONITOR);
+        member.addRole(roleForCode(RoleCode.ROLE_ADMIN));
+        return memberRepository.saveAndFlush(member);
+    }
+
+    private Role roleFor(MemberType memberType) {
+        return switch (memberType) {
+            case MONITOR -> roleForCode(RoleCode.ROLE_MONITOR);
+            case STUDENT -> roleForCode(RoleCode.ROLE_STUDENT);
+            default -> roleForCode(RoleCode.ROLE_STUDENT);
+        };
+    }
+
+    private Role roleForCode(RoleCode code) {
+        return roleRepository.findByCode(code)
+                .orElseThrow(() -> new IllegalStateException("Missing seeded role " + code));
     }
 }

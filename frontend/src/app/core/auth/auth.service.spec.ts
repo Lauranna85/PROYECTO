@@ -63,7 +63,7 @@ describe('AuthService', () => {
           provide: APP_ENVIRONMENT,
           useValue: {
             production: false,
-            apiBaseUrl: 'http://localhost:8080/api/v1'
+            apiBaseUrl: '/api/v1'
           }
         },
         {
@@ -93,7 +93,7 @@ describe('AuthService', () => {
       password: 'Secret123!'
     });
 
-    const loginRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/login');
+    const loginRequest = httpTestingController.expectOne('/api/v1/auth/login');
     expect(loginRequest.request.method).toBe('POST');
     expect(loginRequest.request.body).toEqual({
       email: 'member@example.com',
@@ -110,7 +110,7 @@ describe('AuthService', () => {
 
     await Promise.resolve();
 
-    const memberRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members/me');
+    const memberRequest = httpTestingController.expectOne('/api/v1/members/me');
     expect(memberRequest.request.method).toBe('GET');
     expect(memberRequest.request.headers.get('Authorization')).toBe('Bearer access-token');
     memberRequest.flush(memberProfile);
@@ -139,7 +139,7 @@ describe('AuthService', () => {
       competitionCategory: null
     });
 
-    const registerRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/register');
+    const registerRequest = httpTestingController.expectOne('/api/v1/auth/register');
     expect(registerRequest.request.method).toBe('POST');
     expect(registerRequest.request.headers.has('Authorization')).toBe(false);
     registerRequest.flush({
@@ -167,7 +167,7 @@ describe('AuthService', () => {
 
     await Promise.resolve();
 
-    const memberRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members/me');
+    const memberRequest = httpTestingController.expectOne('/api/v1/members/me');
     expect(memberRequest.request.headers.get('Authorization')).toBe('Bearer persisted-access-token');
     memberRequest.flush(
       {
@@ -179,7 +179,7 @@ describe('AuthService', () => {
       }
     );
 
-    const refreshRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/refresh');
+    const refreshRequest = httpTestingController.expectOne('/api/v1/auth/refresh');
     expect(refreshRequest.request.method).toBe('POST');
     expect(refreshRequest.request.body).toEqual({ refreshToken: 'persisted-refresh-token' });
     refreshRequest.flush(
@@ -205,7 +205,7 @@ describe('AuthService', () => {
 
     await Promise.resolve();
 
-    const memberRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members/me');
+    const memberRequest = httpTestingController.expectOne('/api/v1/members/me');
     expect(memberRequest.request.headers.get('Authorization')).toBe('Bearer persisted-access-token');
     memberRequest.flush(
       {
@@ -232,7 +232,7 @@ describe('AuthService', () => {
         password: 'Secret123!'
       });
 
-      httpTestingController.expectOne('http://localhost:8080/api/v1/auth/login').flush({
+      httpTestingController.expectOne('/api/v1/auth/login').flush({
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
         tokenType: 'Bearer',
@@ -243,7 +243,7 @@ describe('AuthService', () => {
 
       await Promise.resolve();
 
-      const memberRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members/me');
+      const memberRequest = httpTestingController.expectOne('/api/v1/members/me');
       memberRequest.flush(
         {
           message: 'Authentication is required to access this resource.'
@@ -255,7 +255,7 @@ describe('AuthService', () => {
       );
 
       if (status === 401) {
-        const refreshRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/refresh');
+        const refreshRequest = httpTestingController.expectOne('/api/v1/auth/refresh');
         expect(refreshRequest.request.method).toBe('POST');
         expect(refreshRequest.request.body).toEqual({ refreshToken: 'refresh-token' });
         refreshRequest.flush(
@@ -288,7 +288,7 @@ describe('AuthService', () => {
 
     const logoutPromise = authService.logout();
 
-    const logoutRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/logout');
+    const logoutRequest = httpTestingController.expectOne('/api/v1/auth/logout');
     expect(logoutRequest.request.method).toBe('POST');
     expect(logoutRequest.request.body).toEqual({ refreshToken: 'refresh-token' });
     expect(logoutRequest.request.headers.has('Authorization')).toBe(false);
@@ -312,7 +312,7 @@ describe('AuthService', () => {
 
     const logoutPromise = authService.logout();
 
-    const logoutRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/logout');
+    const logoutRequest = httpTestingController.expectOne('/api/v1/auth/logout');
     logoutRequest.flush(
       {
         message: 'Temporary outage.'
@@ -336,7 +336,7 @@ describe('AuthService', () => {
       password: 'Secret123!'
     });
 
-    httpTestingController.expectOne('http://localhost:8080/api/v1/auth/login').flush({
+    httpTestingController.expectOne('/api/v1/auth/login').flush({
       accessToken: 'access-token',
       refreshToken: 'refresh-token',
       tokenType: 'Bearer',
@@ -347,7 +347,7 @@ describe('AuthService', () => {
 
     await Promise.resolve();
 
-    const memberRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/members/me');
+    const memberRequest = httpTestingController.expectOne('/api/v1/members/me');
     memberRequest.flush(
       {
         message: 'Temporary outage.'

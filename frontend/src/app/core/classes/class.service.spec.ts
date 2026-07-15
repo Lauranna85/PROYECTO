@@ -27,7 +27,7 @@ describe('ClassService', () => {
           provide: APP_ENVIRONMENT,
           useValue: {
             production: false,
-            apiBaseUrl: 'http://localhost:8080/api/v1'
+            apiBaseUrl: '/api/v1'
           }
         }
       ]
@@ -58,7 +58,7 @@ describe('ClassService', () => {
   it('lists classes for authenticated users', async () => {
     const promise = classService.listClasses();
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/classes');
+    const request = httpTestingController.expectOne('/api/v1/classes');
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.get('Authorization')).toBe('Bearer access-token');
     request.flush([
@@ -102,7 +102,7 @@ describe('ClassService', () => {
       notes: 'Advanced tuning'
     });
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/classes');
+    const request = httpTestingController.expectOne('/api/v1/classes');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       classDate: '2026-06-28',
@@ -119,7 +119,7 @@ describe('ClassService', () => {
   it('posts class cancellations with a required reason', async () => {
     const promise = classService.cancelClassSession(11, { reason: 'Lluvia intensa' });
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/classes/11/cancel');
+    const request = httpTestingController.expectOne('/api/v1/classes/11/cancel');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ reason: 'Lluvia intensa' });
     request.flush({ id: 11, status: 'CANCELLED', cancellationReason: 'Lluvia intensa' });
@@ -129,21 +129,21 @@ describe('ClassService', () => {
 
   it('posts enrollment and review actions to the backend', async () => {
     const enrollPromise = classService.enrollInClass(11);
-    const enrollRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/classes/11/enrollments');
+    const enrollRequest = httpTestingController.expectOne('/api/v1/classes/11/enrollments');
     expect(enrollRequest.request.method).toBe('POST');
     expect(enrollRequest.request.body).toEqual({});
     enrollRequest.flush({ enrollmentId: 21, status: 'REQUESTED' });
     await expect(enrollPromise).resolves.toMatchObject({ enrollmentId: 21, status: 'REQUESTED' });
 
     const confirmPromise = classService.confirmEnrollment(11, 21);
-    const confirmRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/classes/11/enrollments/21/confirm');
+    const confirmRequest = httpTestingController.expectOne('/api/v1/classes/11/enrollments/21/confirm');
     expect(confirmRequest.request.method).toBe('POST');
     expect(confirmRequest.request.body).toEqual({});
     confirmRequest.flush({ enrollmentId: 21, status: 'CONFIRMED' });
     await expect(confirmPromise).resolves.toMatchObject({ status: 'CONFIRMED' });
 
     const rejectPromise = classService.rejectEnrollment(11, 22);
-    const rejectRequest = httpTestingController.expectOne('http://localhost:8080/api/v1/classes/11/enrollments/22/reject');
+    const rejectRequest = httpTestingController.expectOne('/api/v1/classes/11/enrollments/22/reject');
     expect(rejectRequest.request.method).toBe('POST');
     expect(rejectRequest.request.body).toEqual({});
     rejectRequest.flush({ enrollmentId: 22, status: 'REJECTED' });
@@ -153,7 +153,7 @@ describe('ClassService', () => {
   it('loads pending enrollments for monitors and admins', async () => {
     const promise = classService.loadPendingEnrollments();
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/classes/pending-enrollments');
+    const request = httpTestingController.expectOne('/api/v1/classes/pending-enrollments');
     expect(request.request.method).toBe('GET');
     request.flush([
       {

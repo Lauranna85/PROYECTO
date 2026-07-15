@@ -7,6 +7,8 @@ import {
   AdminCreateFataSourceRequest,
   AdminFataSourceSummary,
   AdminFataSyncResponse,
+  AdminTrainingClassDeletionResponse,
+  AdminTrainingClassSummary,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
   AdminMemberSummary,
@@ -49,6 +51,16 @@ export class AdminApiService {
 
   listReservations(): Observable<AdminReservationSummary[]> {
     return this.httpClient.get<AdminReservationSummary[]>(`${this.environment.apiBaseUrl}/admin/reservations`);
+  }
+
+  listTrainingClasses(date: string): Observable<AdminTrainingClassSummary[]> {
+    return this.httpClient.get<AdminTrainingClassSummary[]>(`${this.environment.apiBaseUrl}/admin/classes`, {
+      params: new HttpParams().set('date', date)
+    });
+  }
+
+  deleteTrainingClass(classId: number): Observable<AdminTrainingClassDeletionResponse> {
+    return this.httpClient.delete<AdminTrainingClassDeletionResponse>(`${this.environment.apiBaseUrl}/admin/classes/${classId}`);
   }
 
   approveMemberRequest(memberId: number): Observable<MemberRequestDecisionResponse> {
