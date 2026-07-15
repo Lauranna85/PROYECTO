@@ -101,8 +101,36 @@ class ResultadosFataParserTest {
     }
 
     @Test
+    void shouldIgnoreRankingPhpCategoryNoiseOutsidePrimaryContent() throws IOException {
+        String html = readFixture("ranking-2025-category-cm-with-noise.html");
+
+        FataParsedGroup group = parser.parseRankingGroup(
+                html,
+                URI.create("https://resultados.fatarco.es/2025/ranking.php?categoria=CM")
+        );
+
+        assertThat(group.category()).isEqualTo("CM");
+        assertThat(group.entries()).hasSize(2);
+        assertThat(group.entries().getFirst().rankingPosition()).isEqualTo(1);
+        assertThat(group.entries().getFirst().athleteName()).isEqualTo("ALVARO DE LOS SANTOS SANCHEZ");
+    }
+
+    @Test
     void shouldParseRankingPhpDetailFixtureIntoClubName() throws IOException {
         String html = readFixture("ranking-2025-detail-1743.html");
+
+        FataParsedEntry athlete = parser.parseAthleteDetail(
+                html,
+                URI.create("https://resultados.fatarco.es/2025/ranking.php?detalles=1743")
+        );
+
+        assertThat(athlete.athleteName()).isEqualTo("ALVARO DE LOS SANTOS SANCHEZ");
+        assertThat(athlete.clubName()).isEqualTo("CLUB ASIRIO DE TIRO CON ARCO");
+    }
+
+    @Test
+    void shouldIgnoreRankingPhpDetailNoiseOutsidePrimaryContent() throws IOException {
+        String html = readFixture("ranking-2025-detail-1743-with-noise.html");
 
         FataParsedEntry athlete = parser.parseAthleteDetail(
                 html,

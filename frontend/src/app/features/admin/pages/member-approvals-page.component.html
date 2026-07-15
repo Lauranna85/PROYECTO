@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Administración"
   title="Aprobaciones pendientes de miembros"
-  description="Revisión exclusiva para altas pendientes y seguimiento de nuevas incorporaciones al club."
+  description="Revisión simple del estado de altas pendientes y decisiones tomadas en esta sesión."
 >
   <div class="status-stack">
     @if (errorMessage(); as message) {
@@ -15,9 +15,9 @@
 
   <section class="hero-panel">
     <div>
-      <span class="summary-label">Cola administrativa</span>
-      <h3>Validación final de altas pendientes</h3>
-      <p>Revisá datos clave, decidí la incorporación y mantené visible el estado de acceso antes de activar la membresía.</p>
+      <span class="summary-label">Altas de miembros</span>
+      <h3>Gestioná pendientes y aprobaciones</h3>
+      <p>Revisá cada solicitud, aprobala o rechazala y seguí el estado general del panel sin métricas confusas.</p>
     </div>
 
     <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadRequests()">
@@ -28,21 +28,21 @@
   <section class="summary-row">
     <article class="summary-card">
       <span class="summary-label">Pendientes</span>
-      <strong>{{ totals().total }}</strong>
+      <strong>{{ totals().pending }}</strong>
     </article>
     <article class="summary-card">
-      <span class="summary-label">Estudiantes</span>
-      <strong>{{ totals().students }}</strong>
+      <span class="summary-label">Aprobadas</span>
+      <strong>{{ totals().approved }}</strong>
     </article>
     <article class="summary-card">
-      <span class="summary-label">Con licencia</span>
-      <strong>{{ totals().withLicense }}</strong>
+      <span class="summary-label">Rechazadas</span>
+      <strong>{{ totals().rejected }}</strong>
     </article>
   </section>
 
   <div class="info-box">
-    <strong>Revisión de membresías</strong>
-    <p>Usá esta vista para revisar altas pendientes, confirmar incorporaciones y mantener clara la cola de acceso al club.</p>
+    <strong>Estado de revisión</strong>
+    <p>Las tarjetas resumen muestran cuántas solicitudes siguen pendientes y cuántas decisiones ya tomaste en esta sesión.</p>
   </div>
 
   @if (isLoading()) {
@@ -56,9 +56,9 @@
       <div class="table-panel__header">
         <div>
           <span class="summary-label">Solicitudes activas</span>
-          <strong>{{ requests().length }} casos en revisión</strong>
+          <strong>{{ requests().length }} solicitudes pendientes</strong>
         </div>
-        <p>Decisión directa por fila con trazabilidad básica de alta y documentación.</p>
+        <p>Decisión directa por fila con los datos necesarios para aprobar o rechazar.</p>
       </div>
 
       <div class="table-shell">
@@ -125,10 +125,10 @@
 
   @if (latestDecision(); as decision) {
     <div class="latest-decision">
-      <div class="section-heading">
-        <h3>Última decisión</h3>
-        <p>Resumen de la acción de revisión de membresía más reciente realizada correctamente en esta sesión.</p>
-      </div>
+        <div class="section-heading">
+          <h3>Última decisión</h3>
+          <p>Resumen de la última aprobación o rechazo registrado correctamente en esta sesión.</p>
+        </div>
 
       <div class="decision-grid">
         <div class="decision-card">
@@ -140,8 +140,8 @@
           <strong>{{ formatEnum(decision.accountStatus) }}</strong>
         </div>
         <div class="decision-card">
-          <span class="summary-label">Aprobada el</span>
-          <strong>{{ formatDateTime(decision.approvedAt, 'Sin aprobar') }}</strong>
+          <span class="summary-label">{{ latestDecisionDateLabel(decision) }}</span>
+          <strong>{{ formatDateTime(decision.approvedAt, latestDecisionDateFallback()) }}</strong>
         </div>
       </div>
     </div>

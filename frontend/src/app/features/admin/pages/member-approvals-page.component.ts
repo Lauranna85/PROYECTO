@@ -16,6 +16,7 @@ export class MemberApprovalsPageComponent implements OnInit {
 
   protected readonly requests = signal<PendingMemberRequest[]>([]);
   protected readonly latestDecision = signal<MemberRequestDecisionResponse | null>(null);
+  protected readonly decisionLog = signal<MemberRequestDecisionResponse[]>([]);
   protected readonly isLoading = signal(false);
   protected readonly busyMemberId = signal<number | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
@@ -24,9 +25,9 @@ export class MemberApprovalsPageComponent implements OnInit {
   protected readonly formatDateTime = formatDateTime;
   protected readonly formatEnum = formatEnum;
   protected readonly totals = computed(() => ({
-    total: this.requests().length,
-    students: this.requests().filter((request) => request.memberType === 'STUDENT').length,
-    withLicense: this.requests().filter((request) => Boolean(request.licenseNumber?.trim())).length
+    pending: this.requests().length,
+    approved: this.decisionLog().filter((decision) => decision.accountStatus === 'ACTIVE').length,
+    rejected: this.decisionLog().filter((decision) => decision.accountStatus === 'REJECTED').length
   }));
 
   ngOnInit(): void {
@@ -59,6 +60,14 @@ export class MemberApprovalsPageComponent implements OnInit {
     return this.busyMemberId() === memberId;
   }
 
+  protected latestDecisionDateLabel(decision: MemberRequestDecisionResponse): string {
+    return decision.accountStatus === 'REJECTED' ? 'Fecha de rechazo' : 'Fecha de aprobación';
+  }
+
+  protected latestDecisionDateFallback(): string {
+    return 'Sin fecha informada';
+  }
+
   private async runDecision(
     memberId: number,
     action: () => Promise<MemberRequestDecisionResponse>,
@@ -71,6 +80,7 @@ export class MemberApprovalsPageComponent implements OnInit {
     try {
       const response = await action();
       this.latestDecision.set(response);
+      this.decisionLog.update((decisions) => [response, ...decisions]);
       this.successMessage.set(successMessage);
       this.requests.update((requests) => requests.filter((request) => request.id !== memberId));
     } catch (error) {

@@ -61,6 +61,9 @@ describe('MemberApprovalsPageComponent', () => {
     expect(listPendingMemberRequests).toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Jordan Applicant');
     expect(fixture.nativeElement.textContent).toContain('Aprobar');
+    expect(fixture.nativeElement.textContent).toContain('Pendientes');
+    expect(fixture.nativeElement.textContent).toContain('Aprobadas');
+    expect(fixture.nativeElement.textContent).toContain('Rechazadas');
   });
 
   it('removes a request from the list after approval', async () => {
@@ -76,6 +79,39 @@ describe('MemberApprovalsPageComponent', () => {
     expect(approveMemberRequest).toHaveBeenCalledWith(21);
     expect(fixture.nativeElement.textContent).toContain('La solicitud del miembro se aprobó correctamente.');
     expect(fixture.componentInstance['requests']()).toHaveLength(0);
+    expect(fixture.componentInstance['totals']().approved).toBe(1);
+    expect(fixture.componentInstance['totals']().pending).toBe(0);
+  });
+
+  it('tracks rejected requests in the session summary', async () => {
+    await configureTestingModule();
+
+    const fixture = TestBed.createComponent(MemberApprovalsPageComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    await fixture.componentInstance['reject'](21);
+    fixture.detectChanges();
+
+    expect(rejectMemberRequest).toHaveBeenCalledWith(21);
+    expect(fixture.componentInstance['totals']().rejected).toBe(1);
+    expect(fixture.componentInstance['totals']().pending).toBe(0);
+    expect(fixture.nativeElement.textContent).toContain('Fecha de rechazo');
+    expect(fixture.nativeElement.textContent).toContain('Sin fecha informada');
+  });
+
+  it('shows approval wording for approved latest decisions', async () => {
+    await configureTestingModule();
+
+    const fixture = TestBed.createComponent(MemberApprovalsPageComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    await fixture.componentInstance['approve'](21);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Fecha de aprobación');
+    expect(fixture.nativeElement.textContent).toContain('25 jun 2026, 13:00');
   });
 
   async function configureTestingModule(): Promise<void> {

@@ -52,8 +52,8 @@ public class ResultadosFataParser implements FataParser {
     @Override
     public FataParsedGroup parseRankingGroup(String html, URI pageUri) {
         Document document = Jsoup.parse(html, pageUri.toString());
-        Element heading = document.selectFirst("div.container-fluid h3");
-        Element tableBody = document.selectFirst("table.table tbody");
+        Element heading = selectPrimaryContentElement(document, "h3");
+        Element tableBody = selectPrimaryContentElement(document, "table.table tbody");
         if (heading == null || tableBody == null) {
             throw invalidDocument("Ranking table was not found in resultados.php category page.");
         }
@@ -94,7 +94,7 @@ public class ResultadosFataParser implements FataParser {
     @Override
     public FataParsedEntry parseAthleteDetail(String html, URI pageUri) {
         Document document = Jsoup.parse(html, pageUri.toString());
-        Element athleteHeading = document.selectFirst("div.container-fluid h4");
+        Element athleteHeading = selectPrimaryContentElement(document, "h4");
         if (athleteHeading == null) {
             throw invalidDocument("Athlete detail was not found in resultados.php detail page.");
         }
@@ -174,7 +174,7 @@ public class ResultadosFataParser implements FataParser {
     }
 
     private String extractClubName(Document document, Element athleteHeading) {
-        Element clubElement = document.selectFirst("div.container-fluid h4 + span");
+        Element clubElement = athleteHeading.nextElementSibling();
         if (clubElement != null) {
             String clubName = normalizeText(clubElement.text());
             if (!clubName.isBlank()) {
@@ -191,6 +191,27 @@ public class ResultadosFataParser implements FataParser {
             }
         }
         return "";
+    }
+
+    private Element selectPrimaryContentElement(Document document, String selector) {
+        Element primaryContentRoot = selectPrimaryContentRoot(document);
+        Element scopedElement = primaryContentRoot.selectFirst(selector);
+        return scopedElement != null ? scopedElement : document.selectFirst(selector);
+    }
+
+    private Element selectPrimaryContentRoot(Document document) {
+        Element mainElement = document.selectFirst("main");
+        if (mainElement != null) {
+            return mainElement;
+        }
+
+        Element containerElement = document.selectFirst("body > div.container, body > div.container-fluid");
+        if (containerElement != null) {
+            return containerElement;
+        }
+
+        Element body = document.body();
+        return body != null ? body : document;
     }
 
     private String resolveUrl(URI pageUri, String relativeOrAbsoluteUrl) {
