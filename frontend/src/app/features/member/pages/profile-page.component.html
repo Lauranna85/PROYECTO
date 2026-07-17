@@ -142,15 +142,17 @@
               </select>
             </label>
 
-            <label>
-              Categoría de arco
-              <select formControlName="bowCategory">
-                <option value="">No informada</option>
-                @for (option of bowCategoryOptions; track option) {
-                  <option [value]="option">{{ formatEnum(option) }}</option>
-                }
-              </select>
-            </label>
+            @if (shouldShowBowCategory()) {
+              <label>
+                Categoría de arco
+                <select formControlName="bowCategory">
+                  <option value="">No informada</option>
+                  @for (option of bowCategoryOptions(); track option) {
+                    <option [value]="option">{{ formatEnum(option) }}</option>
+                  }
+                </select>
+              </label>
+            }
 
             <label>
               Categoría de competición
@@ -194,7 +196,7 @@
 
           <div class="detail-card">
               <span class="detail-label">Estado de la cuenta</span>
-            <strong>{{ formatEnum(currentMember.accountStatus) }}</strong>
+            <strong>{{ formatAccountStatus(currentMember.accountStatus) }}</strong>
           </div>
 
           <div class="detail-card">

@@ -98,11 +98,11 @@
               </td>
               <td>
                 <div class="table-actions">
-                  <button type="button" class="secondary-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="openEditFlow(member)">
+                  <button type="button" class="secondary-button" [disabled]="isDisabling(member.id) || isSaving(member.id)" (click)="openEditFlow(member)">
                     {{ isEditing(member.id) ? 'Editando' : 'Modificar' }}
                   </button>
-                  <button type="button" class="danger-button" [disabled]="isDeleting(member.id) || isSaving(member.id)" (click)="deleteMember(member)">
-                    {{ isDeleting(member.id) ? 'Eliminando...' : 'Eliminar' }}
+                  <button type="button" class="danger-button" [disabled]="isDisabling(member.id) || isSaving(member.id)" (click)="disableMember(member)">
+                    {{ isDisabling(member.id) ? 'Dando de baja...' : 'Dar de baja' }}
                   </button>
                 </div>
               </td>
@@ -175,15 +175,17 @@
                           }
                         </select>
                       </label>
-                      <label>
-                        Categoría de arco
-                        <select formControlName="bowCategory">
-                          <option value="">No informada</option>
-                          @for (option of bowCategoryOptions; track option) {
-                            <option [value]="option">{{ formatEnum(option) }}</option>
-                          }
-                        </select>
-                      </label>
+                      @if (shouldShowBowCategory()) {
+                        <label>
+                          Categoría de arco
+                          <select formControlName="bowCategory">
+                            <option value="">No informada</option>
+                            @for (option of bowCategoryOptions(); track option) {
+                              <option [value]="option">{{ formatEnum(option) }}</option>
+                            }
+                          </select>
+                        </label>
+                      }
                       <label>
                         Categoría de competición
                         <select formControlName="competitionCategory">
@@ -197,7 +199,7 @@
 
                     <div class="edit-actions">
                       <button type="button" class="secondary-button" [disabled]="isSaving(member.id)" (click)="closeEditFlow()">Cancelar</button>
-                      <button type="submit" [disabled]="editForm.invalid || isSaving(member.id) || isDeleting(member.id)">
+                      <button type="submit" [disabled]="editForm.invalid || isSaving(member.id) || isDisabling(member.id)">
                         {{ isSaving(member.id) ? 'Guardando...' : 'Guardar cambios' }}
                       </button>
                     </div>

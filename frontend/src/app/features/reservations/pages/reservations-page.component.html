@@ -42,11 +42,6 @@
             }
           </select>
         </label>
-
-        <label class="notes-field">
-          Notas
-          <textarea rows="4" formControlName="notes" placeholder="Contexto opcional para la reserva"></textarea>
-        </label>
       </div>
 
       <div class="info-box">
@@ -59,7 +54,7 @@
         <button type="submit" class="secondary-button" [disabled]="isAvailabilityLoading() || isReservationSubmitting()">
           {{ isAvailabilityLoading() ? 'Actualizando disponibilidad...' : 'Consultar disponibilidad' }}
         </button>
-        <button type="button" [disabled]="!hasCapacity() || isReservationSubmitting() || isAvailabilityLoading()" (click)="createReservation()">
+        <button type="button" [disabled]="!hasCapacity() || isReservationSubmitting() || isAvailabilityLoading()" (click)="openReservationRequest()">
           {{ isReservationSubmitting() ? 'Enviando reserva...' : 'Solicitar reserva' }}
         </button>
       </div>
@@ -250,6 +245,44 @@
           }
         </div>
       }
+    </div>
+  }
+
+  @if (isReservationRequestOpen()) {
+    <div class="reservation-request-overlay" (click)="closeReservationRequest()">
+      <div class="reservation-request-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-request-title" (click)="$event.stopPropagation()">
+        <div class="section-heading section-heading--compact">
+          <h2 id="reservation-request-title">Solicitar reserva</h2>
+          <p>Podés agregar una nota opcional antes de enviar la solicitud para la fecha y franja seleccionadas.</p>
+        </div>
+
+        <div class="summary-strip summary-strip--modal">
+          <div class="summary-card">
+            <span class="summary-label">Fecha</span>
+            <strong>{{ formatDate(form.controls.reservationDate.getRawValue()) }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Franja</span>
+            <strong>{{ formatEnum(form.controls.timeSlot.getRawValue()) }}</strong>
+          </div>
+        </div>
+
+        <form class="reservation-request-form" [formGroup]="reservationRequestForm" (ngSubmit)="createReservation()">
+          <label>
+            Notas opcionales
+            <textarea rows="4" formControlName="notes" placeholder="Contexto opcional para la reserva"></textarea>
+          </label>
+
+          <div class="form-actions form-actions--modal">
+            <button type="button" class="secondary-button" [disabled]="isReservationSubmitting()" (click)="closeReservationRequest()">
+              Cancelar
+            </button>
+            <button type="submit" [disabled]="isReservationSubmitting()">
+              {{ isReservationSubmitting() ? 'Enviando reserva...' : 'Confirmar solicitud' }}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   }
 </app-section-card>

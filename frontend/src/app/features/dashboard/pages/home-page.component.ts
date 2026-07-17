@@ -43,7 +43,7 @@ export class HomePageComponent {
   protected readonly heroDescription = computed(() =>
     this.isAuthenticated()
       ? 'Entrá a tu próxima reserva, seguí tu agenda deportiva y mantené a mano las secciones clave del club.'
-      : 'Descubrí entrenamientos, clasificaciones FATA y todo lo necesario para sumarte a la comunidad del club.'
+      : 'Descubrí entrenamientos, palmarés y todo lo necesario para sumarte a la comunidad del club.'
   );
   protected readonly heroActions = computed<HeroAction[]>(() =>
     this.isAuthenticated()
@@ -127,7 +127,6 @@ const HERO_SLIDES: HeroSlide[] = [
 const CARD_THEME_BY_ROUTE: Record<string, 'gold' | 'blue' | 'green' | 'slate' | 'crimson' | 'violet'> = {
   '/reservations': 'gold',
   '/classes': 'blue',
-  '/clasificaciones-fata': 'crimson',
   '/palmares': 'crimson',
   '/member/profile': 'green',
   '/admin': 'violet'

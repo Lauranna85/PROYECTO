@@ -22,6 +22,14 @@ const adminNavigationItems: readonly NavigationItem[] = [
     requiresAdmin: true
   },
   {
+    label: 'Palmarés',
+    route: '/palmares',
+    description: 'Entrada unificada al palmarés público y al seguimiento deportivo del club.',
+    iconKey: 'championships',
+    requiresAuthentication: true,
+    requiresAdmin: true
+  },
+  {
     label: 'Miembros',
     route: '/admin/members',
     description: 'Directorio administrativo de miembros del club.',
@@ -33,6 +41,14 @@ const adminNavigationItems: readonly NavigationItem[] = [
     label: 'Reservas de diana',
     route: '/admin/reservations',
     description: 'Consulta administrativa de reservas de diana por fecha y estado.',
+    iconKey: 'admin',
+    requiresAuthentication: true,
+    requiresAdmin: true
+  },
+  {
+    label: 'Entrenamientos',
+    route: '/admin/trainings',
+    description: 'Gestión administrativa de entrenamientos por fecha.',
     iconKey: 'admin',
     requiresAuthentication: true,
     requiresAdmin: true

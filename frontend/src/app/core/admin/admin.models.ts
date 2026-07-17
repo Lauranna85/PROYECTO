@@ -32,7 +32,7 @@ export interface AdminMemberSummary {
   roles: string[];
 }
 
-export type AdminEditableAccountStatus = 'ACTIVE' | 'PENDING_APPROVAL' | 'REJECTED';
+export type AdminEditableAccountStatus = 'ACTIVE' | 'DISABLED';
 
 export interface AdminUpdateMemberRequest {
   firstName: string;
@@ -154,6 +154,8 @@ export interface AdminCreateFataSourceRequest {
 
 export interface MemberRequestDecisionResponse {
   memberId: number;
+  firstName: string;
+  lastName: string;
   accountStatus: string;
   memberType: string;
   roles: string[];

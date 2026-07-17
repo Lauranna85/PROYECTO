@@ -31,13 +31,14 @@ const ENUM_TRANSLATIONS: Record<string, string> = {
   COMPOUND: 'Compuesto',
   OLYMPIC: 'Olímpico',
   BAREBOW: 'Barebow',
-  CADET: 'Cadete',
-  U15: 'Sub-15',
-  U18: 'Sub-18',
-  U21: 'Sub-21',
-  VETERAN_OVER_50: 'Veterano +50',
-  NOVICE: 'Novel',
-  DISABLED: 'Adaptado',
+  CADET: 'Cadete / U18',
+  U15: 'U15',
+  U18: 'Cadete / U18',
+  U21: 'Júnior / U21',
+  SENIOR: 'Sénior',
+  VETERAN_OVER_50: 'Veterano / 50+',
+  NOVICE: 'No informada',
+  DISABLED: 'No informada',
   TARGET: 'Precisión',
   THREE_D: '3D',
   INDOOR: 'Sala',
@@ -91,6 +92,14 @@ export function formatEnum(value: string | null, fallback = 'No informado'): str
     .split('_')
     .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
     .join(' ');
+}
+
+export function formatAccountStatus(value: string | null, fallback = 'No informado'): string {
+  if (value === 'DISABLED') {
+    return 'Baja';
+  }
+
+  return formatEnum(value, fallback);
 }
 
 export function resolveErrorMessage(error: unknown, options: ErrorResolutionOptions): string {

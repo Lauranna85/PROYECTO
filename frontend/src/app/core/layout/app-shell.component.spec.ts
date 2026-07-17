@@ -18,7 +18,6 @@ describe('AppShellComponent', () => {
   function appRoutes() {
     return [
       { path: '', component: DummyRouteComponent },
-      { path: 'clasificaciones-fata', component: DummyRouteComponent },
       { path: 'palmares', component: DummyRouteComponent },
       { path: 'admin', component: DummyRouteComponent },
       { path: 'admin/fata', component: DummyRouteComponent },
@@ -57,11 +56,11 @@ describe('AppShellComponent', () => {
     expect(text).toContain('Acceso de socios');
     expect(text).toContain('Inicio');
     expect(text).toContain('Próximos cursos');
-    expect(text).toContain('Clasificaciones FATA');
+    expect(text).toContain('Palmarés');
     expect(text).not.toContain('Perfil');
     expect(text).not.toContain('Reservas');
     expect(text).not.toContain('Entrenamiento');
-    expect(text).not.toContain('Palmarés y resultados');
+    expect(text).not.toContain('Clasificaciones FATA');
     expect(text).not.toContain('Administración');
     expect(fixture.nativeElement.querySelector('nav')).not.toBeNull();
   });
@@ -113,7 +112,7 @@ describe('AppShellComponent', () => {
     expect(text).toContain('Perfil');
     expect(text).toContain('Reservas');
     expect(text).toContain('Próximos cursos');
-    expect(text).toContain('Clasificaciones FATA');
+    expect(text).not.toContain('Clasificaciones FATA');
     expect(text).toContain('Entrenamiento');
     expect(navText).not.toContain('Perfil');
     expect(text).not.toContain('Ver clases');
@@ -219,18 +218,17 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.querySelector('.admin-banner')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.admin-body')).not.toBeNull();
     expect(navText).toContain('Panel');
+    expect(navText).toContain('Palmarés');
     expect(navText).toContain('Miembros');
     expect(navText).toContain('Reservas de diana');
+    expect(navText).toContain('Entrenamientos');
     expect(fixture.nativeElement.querySelector('.admin-shell-menubar')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Sincronizar');
     expect(fixture.nativeElement.textContent).not.toContain('Sincronizar FATA');
     expect(fixture.nativeElement.textContent).toContain('Perfil');
     expect(fixture.nativeElement.textContent).toContain('Cerrar sesión');
-    expect(navText).not.toContain('Palmar�s');
     expect(navText).not.toContain('Próximos cursos');
     expect(fixture.nativeElement.textContent).toContain('Reservas de diana');
-    expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
-    expect(fixture.nativeElement.textContent).not.toContain('Palmarés');
     expect(fixture.nativeElement.querySelector('.settings-trigger')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.admin-nav-list .admin-nav-link__description').length).toBe(0);
   });
@@ -287,12 +285,12 @@ describe('AppShellComponent', () => {
     expect(navText).toContain('Panel');
     expect(navText).toContain('Miembros');
     expect(navText).toContain('Reservas de diana');
+    expect(navText).toContain('Entrenamientos');
     expect(navText).toContain('Altas pendientes');
     expect(navText).not.toContain('Palmar�s');
     expect(fixture.nativeElement.textContent).toContain('Modo administración');
     expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Accesos operativos complementarios');
-    expect(fixture.nativeElement.textContent).not.toContain('Entrenamiento');
     expect(fixture.nativeElement.querySelector('.admin-shell-menubar')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Sincronizar');
     expect(fixture.nativeElement.textContent).not.toContain('Sincronizar FATA');

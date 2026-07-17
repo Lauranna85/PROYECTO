@@ -117,6 +117,8 @@ class AdminMemberRequestControllerTest {
     void approveMemberRequestShouldAllowAdmins() throws Exception {
         when(memberService.approveMemberRequest(7L)).thenReturn(new MemberRequestDecisionResponse(
                 7L,
+                "Jordan",
+                "Applicant",
                 "ACTIVE",
                 "STUDENT",
                 Set.of("ROLE_STUDENT"),
@@ -140,6 +142,8 @@ class AdminMemberRequestControllerTest {
     void rejectMemberRequestShouldAllowAdmins() throws Exception {
         when(memberService.rejectMemberRequest(7L)).thenReturn(new MemberRequestDecisionResponse(
                 7L,
+                "Jordan",
+                "Applicant",
                 "REJECTED",
                 "STUDENT",
                 Set.of("ROLE_STUDENT"),

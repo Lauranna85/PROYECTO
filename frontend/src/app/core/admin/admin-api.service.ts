@@ -41,7 +41,7 @@ export class AdminApiService {
     return this.httpClient.put<AdminMemberSummary>(`${this.environment.apiBaseUrl}/admin/members/${memberId}`, request);
   }
 
-  deleteMember(memberId: number): Observable<AdminMemberActionResponse> {
+  disableMember(memberId: number): Observable<AdminMemberActionResponse> {
     return this.httpClient.delete<AdminMemberActionResponse>(`${this.environment.apiBaseUrl}/admin/members/${memberId}`);
   }
 

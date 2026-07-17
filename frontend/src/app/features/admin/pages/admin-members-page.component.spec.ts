@@ -8,7 +8,7 @@ import { AdminMembersPageComponent } from './admin-members-page.component';
 describe('AdminMembersPageComponent', () => {
   const listMembers = vi.fn();
   const updateMember = vi.fn();
-  const deleteMember = vi.fn();
+  const disableMember = vi.fn();
   const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
@@ -51,7 +51,7 @@ describe('AdminMembersPageComponent', () => {
       roles: ['ROLE_STUDENT']
     }));
 
-    deleteMember.mockResolvedValue({
+    disableMember.mockResolvedValue({
       memberId: 7,
       accountStatus: 'DISABLED',
       message: 'Miembro deshabilitado y retirado del directorio activo correctamente.'
@@ -71,7 +71,7 @@ describe('AdminMembersPageComponent', () => {
       providers: [
         {
           provide: AdminService,
-          useValue: { listMembers, updateMember, deleteMember }
+          useValue: { listMembers, updateMember, disableMember }
         }
       ]
     }).compileComponents();
@@ -170,7 +170,7 @@ describe('AdminMembersPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('El miembro se actualizó correctamente.');
   });
 
-  it('keeps disabled status out of the generic edit form', async () => {
+  it('limits the generic edit form to active and baja statuses', async () => {
     const fixture = await createComponent();
 
     ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice');
@@ -186,8 +186,36 @@ describe('AdminMembersPageComponent', () => {
       fixture.nativeElement.querySelectorAll('select[formcontrolname="accountStatus"] option')
     ).map((option) => (option as HTMLOptionElement).value);
 
-    expect(accountStatusOptions).toEqual(['ACTIVE', 'PENDING_APPROVAL', 'REJECTED']);
-    expect(accountStatusOptions).not.toContain('DISABLED');
+    expect(accountStatusOptions).toEqual(['ACTIVE', 'DISABLED']);
+    expect(fixture.nativeElement.textContent).toContain('Activo');
+    expect(fixture.nativeElement.textContent).toContain('Baja');
+    expect(fixture.nativeElement.textContent).not.toContain('Pendiente de aprobación');
+    expect(fixture.nativeElement.textContent).not.toContain('Rechazado');
+  });
+
+  it('removes disabled members from the visible results after edit save', async () => {
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice');
+    fixture.detectChanges();
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    (fixture.debugElement.query(By.css('.table-actions .secondary-button')).nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as { editForm: { patchValue: (value: object) => void } };
+    component.editForm.patchValue({ accountStatus: 'DISABLED' });
+    fixture.detectChanges();
+
+    fixture.debugElement.query(By.css('.edit-panel')).triggerEventHandler('ngSubmit');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(updateMember).toHaveBeenCalledWith(7, expect.objectContaining({ accountStatus: 'DISABLED' }));
+    expect(fixture.nativeElement.textContent).toContain('El miembro se actualizó correctamente.');
+    expect(fixture.nativeElement.textContent).not.toContain('Alice Archer');
   });
 
   it('confirms and removes a member from the visible results', async () => {
@@ -204,11 +232,54 @@ describe('AdminMembersPageComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(deleteMember).toHaveBeenCalledWith(7);
+    expect(confirmSpy).toHaveBeenCalledWith('¿Querés dar de baja a Alice Archer para retirarlo del directorio activo?');
+    expect(disableMember).toHaveBeenCalledWith(7);
     expect(fixture.nativeElement.textContent).toContain('Miembro deshabilitado y retirado del directorio activo correctamente.');
     expect(fixture.nativeElement.textContent).not.toContain('Alice Archer');
 
     confirmSpy.mockRestore();
+  });
+
+  it('labels the admin action as baja instead of deletion', async () => {
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice');
+    fixture.detectChanges();
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Dar de baja');
+    expect(fixture.nativeElement.textContent).not.toContain('Eliminar');
+  });
+
+  it('auto-fills non-recurve bow categories in the admin edit flow', async () => {
+    const fixture = await createComponent();
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Alice');
+    fixture.detectChanges();
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    (fixture.debugElement.query(By.css('.table-actions .secondary-button')).nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as { editForm: { patchValue: (value: object) => void; controls: { bowCategory: { value: string } } } };
+    component.editForm.patchValue({ bowType: 'TRADITIONAL', bowCategory: '' });
+    fixture.detectChanges();
+
+    expect(component.editForm.controls.bowCategory.value).toBe('TRADITIONAL');
+    expect(fixture.nativeElement.textContent).not.toContain('Categoría de arco');
+
+    component.editForm.patchValue({ bowType: 'RECURVE', bowCategory: 'COMPOUND' });
+    fixture.detectChanges();
+
+    const options = Array.from(fixture.nativeElement.querySelectorAll('select[formcontrolname="bowCategory"] option')).map(
+      (option) => (option as HTMLOptionElement).value
+    );
+
+    expect(component.editForm.controls.bowCategory.value).toBe('');
+    expect(options).toEqual(['', 'OLYMPIC', 'BAREBOW']);
   });
 });

@@ -44,14 +44,16 @@
           </select>
         </label>
 
-        <label>
-          Categoría de arco
-          <select formControlName="bowCategory">
-            @for (bowCategory of bowCategoryOptions; track bowCategory) {
-              <option [value]="bowCategory">{{ formatEnum(bowCategory) }}</option>
-            }
-          </select>
-        </label>
+        @if (shouldShowBowCategory()) {
+          <label>
+            Categoría de arco
+            <select formControlName="bowCategory">
+              @for (bowCategory of bowCategoryOptions(); track bowCategory) {
+                <option [value]="bowCategory">{{ formatEnum(bowCategory) }}</option>
+              }
+            </select>
+          </label>
+        }
 
         <label class="notes-field">
           Notas

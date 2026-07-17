@@ -22,26 +22,29 @@ describe('app route metadata', () => {
     }
   });
 
-  it('keeps the member palmares metadata separate from admin management', () => {
+  it('keeps palmares as the single visible sports navigation concept', () => {
     const palmaresNavigation = primaryNavigationItems.find((item) => item.route === '/palmares');
     const palmaresCard = dashboardCards.find((card) => card.route === '/palmares');
     const adminPalmaresRoute = shellChildRoutes.find((route) => route.path === 'admin/palmares');
 
-    expect(palmaresNavigation?.description).toBe('Circuito deportivo, resultados y avisos vinculados al palmarés del club.');
-    expect(palmaresCard?.description).toBe('Seguimiento del palmarés deportivo, resultados publicados y participación.');
+    expect(palmaresNavigation?.description).toBe(
+      'Consulta pública de rankings FATA y seguimiento deportivo del club en un solo recorrido.'
+    );
+    expect(palmaresNavigation?.requiresAuthentication).toBe(false);
+    expect(palmaresCard?.description).toBe(
+      'Rankings FATA abiertos, resultados publicados y seguimiento de participación en una misma vista.'
+    );
     expect(adminPalmaresRoute).toBeUndefined();
   });
 
-  it('registers fata rankings as a public navigation route', () => {
+  it('removes the legacy fata route from the registered experience', () => {
     const fataNavigation = primaryNavigationItems.find((item) => item.route === '/clasificaciones-fata');
     const fataCard = dashboardCards.find((card) => card.route === '/clasificaciones-fata');
     const fataRoute = shellChildRoutes.find((route) => route.path === 'clasificaciones-fata');
 
-    expect(fataRoute?.canActivate).toBeUndefined();
-    expect(fataNavigation?.label).toBe('Clasificaciones FATA');
-    expect(fataNavigation?.description).toBe('Clasificaciones FATA visibles desde la web pública del club.');
-    expect(fataNavigation?.requiresAuthentication).toBe(false);
-    expect(fataCard?.actionLabel).toBe('Ver clasificaciones FATA');
+    expect(fataNavigation).toBeUndefined();
+    expect(fataCard).toBeUndefined();
+    expect(fataRoute).toBeUndefined();
   });
 
   it('registers a dedicated privileged classes creation route', () => {

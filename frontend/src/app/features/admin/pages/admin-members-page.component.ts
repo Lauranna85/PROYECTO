@@ -1,5 +1,5 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import {
@@ -9,12 +9,15 @@ import {
 } from '../../../core/admin/admin.models';
 import { AdminService } from '../../../core/admin/admin.service';
 import {
-  BOW_CATEGORY_OPTIONS,
   BOW_TYPE_OPTIONS,
   COMPETITION_CATEGORY_OPTIONS,
-  MEMBER_TYPE_OPTIONS
+  normalizeCompetitionCategorySelection,
+  MEMBER_TYPE_OPTIONS,
+  normalizeBowCategorySelection,
+  resolveBowCategoryOptions,
+  shouldShowBowCategoryChoice
 } from '../../../shared/constants/member-options';
-import { formatDate, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
+import { formatAccountStatus, formatDate, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
 interface AdminMemberEditForm {
@@ -41,6 +44,7 @@ interface AdminMemberEditForm {
 })
 export class AdminMembersPageComponent {
   private readonly adminService = inject(AdminService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly searchControl = new FormControl('', { nonNullable: true });
   protected readonly currentInputValue = signal(this.searchControl.getRawValue());
@@ -52,16 +56,18 @@ export class AdminMembersPageComponent {
   protected readonly successMessage = signal<string | null>(null);
   protected readonly editingMemberId = signal<number | null>(null);
   protected readonly savingMemberId = signal<number | null>(null);
-  protected readonly deletingMemberId = signal<number | null>(null);
+  protected readonly disablingMemberId = signal<number | null>(null);
   protected readonly normalizedSearchQuery = computed(() => this.normalizeQuery(this.currentInputValue()));
   protected readonly canSearch = computed(() => this.normalizedSearchQuery().length > 0 && !this.isLoading());
   protected readonly formatDate = formatDate;
   protected readonly formatEnum = formatEnum;
+  protected readonly formatAccountStatus = formatAccountStatus;
   protected readonly memberTypeOptions = MEMBER_TYPE_OPTIONS;
   protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
-  protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
+  protected readonly bowCategoryOptions = signal<readonly string[]>([]);
   protected readonly competitionCategoryOptions = COMPETITION_CATEGORY_OPTIONS;
-  protected readonly accountStatusOptions: readonly AdminEditableAccountStatus[] = ['ACTIVE', 'PENDING_APPROVAL', 'REJECTED'];
+  protected readonly shouldShowBowCategory = signal(false);
+  protected readonly accountStatusOptions: readonly AdminEditableAccountStatus[] = ['ACTIVE', 'DISABLED'];
   protected readonly editForm = new FormGroup<AdminMemberEditForm>({
     firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -79,6 +85,10 @@ export class AdminMembersPageComponent {
   });
 
   constructor() {
+    const bowTypeControl = this.editForm.controls.bowType;
+    const bowCategoryControl = this.editForm.controls.bowCategory;
+
+    this.syncBowCategoryField(bowTypeControl.value);
     this.searchControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       const currentValue = value ?? '';
       const normalizedQuery = this.normalizeQuery(currentValue);
@@ -90,6 +100,12 @@ export class AdminMembersPageComponent {
         normalizedQuery,
         canSearch: normalizedQuery.length > 0
       });
+    });
+    bowTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.syncBowCategoryField(value);
+    });
+    bowCategoryControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.syncBowCategoryField(bowTypeControl.value);
     });
   }
 
@@ -183,10 +199,11 @@ export class AdminMembersPageComponent {
          accountStatus: this.resolveEditableAccountStatus(member.accountStatus),
         bowType: member.bowType ?? '',
         bowCategory: member.bowCategory ?? '',
-        competitionCategory: member.competitionCategory ?? ''
+        competitionCategory: normalizeCompetitionCategorySelection(member.competitionCategory)
       },
       { emitEvent: false }
     );
+    this.syncBowCategoryField(member.bowType ?? '');
   }
 
   protected closeEditFlow(): void {
@@ -202,8 +219,8 @@ export class AdminMembersPageComponent {
     return this.savingMemberId() === memberId;
   }
 
-  protected isDeleting(memberId: number): boolean {
-    return this.deletingMemberId() === memberId;
+  protected isDisabling(memberId: number): boolean {
+    return this.disablingMemberId() === memberId;
   }
 
   protected async saveMember(memberId: number): Promise<void> {
@@ -218,7 +235,11 @@ export class AdminMembersPageComponent {
 
     try {
       const updatedMember = await this.adminService.updateMember(memberId, this.buildEditRequest());
-      this.members.set(this.members().map((member) => (member.id === memberId ? updatedMember : member)));
+      if (updatedMember.accountStatus === 'DISABLED') {
+        this.members.set(this.members().filter((member) => member.id !== memberId));
+      } else {
+        this.members.set(this.members().map((member) => (member.id === memberId ? updatedMember : member)));
+      }
       this.successMessage.set('El miembro se actualizó correctamente.');
       this.closeEditFlow();
     } catch (error) {
@@ -227,37 +248,29 @@ export class AdminMembersPageComponent {
     }
   }
 
-  protected async deleteMember(member: AdminMemberSummary): Promise<void> {
-    const confirmed = window.confirm(`¿Querés eliminar a ${member.firstName} ${member.lastName} del directorio activo?`);
+  protected async disableMember(member: AdminMemberSummary): Promise<void> {
+    const confirmed = window.confirm(`¿Querés dar de baja a ${member.firstName} ${member.lastName} para retirarlo del directorio activo?`);
 
     if (!confirmed) {
       return;
     }
 
-    this.deletingMemberId.set(member.id);
+    this.disablingMemberId.set(member.id);
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
     try {
-      const response = await this.adminService.deleteMember(member.id);
+      const response = await this.adminService.disableMember(member.id);
       this.members.set(this.members().filter((currentMember) => currentMember.id !== member.id));
       if (this.editingMemberId() === member.id) {
         this.closeEditFlow();
       }
       this.successMessage.set(response.message);
     } catch (error) {
-      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede eliminar el miembro en este momento.' }));
+      this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede dar de baja al miembro en este momento.' }));
     } finally {
-      this.deletingMemberId.set(null);
+      this.disablingMemberId.set(null);
     }
-  }
-
-  protected formatAccountStatus(value: string): string {
-    if (value === 'DISABLED') {
-      return 'Deshabilitado';
-    }
-
-    return formatEnum(value);
   }
 
   protected formatRoles(roles: readonly string[]): string {
@@ -284,7 +297,7 @@ export class AdminMembersPageComponent {
       accountStatus: rawValue.accountStatus,
       bowType: rawValue.bowType || null,
       bowCategory: rawValue.bowCategory || null,
-      competitionCategory: rawValue.competitionCategory || null
+      competitionCategory: normalizeCompetitionCategorySelection(rawValue.competitionCategory) || null
     };
   }
 
@@ -293,10 +306,22 @@ export class AdminMembersPageComponent {
   }
 
   private resolveEditableAccountStatus(accountStatus: string): AdminEditableAccountStatus {
-    if (accountStatus === 'ACTIVE' || accountStatus === 'PENDING_APPROVAL' || accountStatus === 'REJECTED') {
+    if (accountStatus === 'ACTIVE' || accountStatus === 'DISABLED') {
       return accountStatus;
     }
 
     return 'ACTIVE';
+  }
+
+  private syncBowCategoryField(bowType: string): void {
+    this.shouldShowBowCategory.set(shouldShowBowCategoryChoice(bowType));
+    this.bowCategoryOptions.set(resolveBowCategoryOptions(bowType));
+
+    const bowCategoryControl = this.editForm.controls.bowCategory;
+    const normalizedBowCategory = normalizeBowCategorySelection(bowType, bowCategoryControl.value);
+
+    if (bowCategoryControl.value !== normalizedBowCategory) {
+      bowCategoryControl.setValue(normalizedBowCategory, { emitEvent: false });
+    }
   }
 }

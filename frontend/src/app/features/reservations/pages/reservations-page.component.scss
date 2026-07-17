@@ -46,10 +46,6 @@
   gap: 1rem;
 }
 
-.notes-field {
-  grid-column: 1 / -1;
-}
-
 label {
   display: grid;
   gap: 0.4rem;
@@ -111,6 +107,10 @@ textarea:focus {
 .form-actions {
   justify-content: flex-end;
   margin-top: 1.25rem;
+}
+
+.form-actions--modal {
+  margin-top: 1rem;
 }
 
 .panel-actions {
@@ -257,6 +257,37 @@ button:disabled {
   border: 1px dashed #cbd5e1;
 }
 
+.reservation-request-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.reservation-request-modal {
+  width: min(100%, 32rem);
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+}
+
+.reservation-request-form {
+  margin-top: 1rem;
+}
+
+.section-heading--compact {
+  margin-bottom: 0;
+}
+
+.summary-strip--modal {
+  margin-top: 1rem;
+}
+
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 }
@@ -283,5 +314,9 @@ code {
   .target-card__header,
   .pending-card__header {
     flex-direction: column;
+  }
+
+  .reservation-request-overlay {
+    padding: 1rem;
   }
 }

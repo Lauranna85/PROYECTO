@@ -41,10 +41,10 @@ describe('ReservationsPageComponent', () => {
       }
     ]);
     loadPendingReservations.mockResolvedValue([]);
-    createReservation.mockResolvedValue({});
-    approveReservation.mockResolvedValue({});
-    rejectReservation.mockResolvedValue({});
-    cancelReservation.mockResolvedValue({});
+    createReservation.mockResolvedValue(buildReservationResponse());
+    approveReservation.mockResolvedValue(buildReservationResponse({ status: 'APPROVED' }));
+    rejectReservation.mockResolvedValue(buildReservationResponse({ status: 'REJECTED' }));
+    cancelReservation.mockResolvedValue(buildReservationResponse({ status: 'CANCELLED' }));
   });
 
   afterEach(() => {
@@ -99,10 +99,46 @@ describe('ReservationsPageComponent', () => {
 
     const form = fixture.nativeElement.querySelector('form');
     const selects = Array.from(form.querySelectorAll('select')) as HTMLSelectElement[];
+    const notesTextarea = form.querySelector('textarea');
 
     expect(form.textContent).not.toContain('Diana');
     expect(selects).toHaveLength(1);
     expect(selects[0].getAttribute('formControlName')).toBe('timeSlot');
+    expect(notesTextarea).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Notas opcionales');
+  });
+
+  it('opens a notes modal and submits the reservation from there', async () => {
+    await configureTestingModule(['ROLE_STUDENT']);
+
+    const fixture = TestBed.createComponent(ReservationsPageComponent);
+    const component = fixture.componentInstance as any;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const requestButton = fixture.nativeElement.querySelectorAll('.form-actions button')[1] as HTMLButtonElement;
+    requestButton.click();
+    fixture.detectChanges();
+
+    expect(createReservation).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Notas opcionales');
+
+    component.reservationRequestForm.controls.notes.setValue('  Llevo arco de préstamo.  ');
+    fixture.detectChanges();
+
+    const modalForm = fixture.nativeElement.querySelector('.reservation-request-form') as HTMLFormElement;
+    modalForm.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(createReservation).toHaveBeenCalledWith({
+      reservationDate: component.form.controls.reservationDate.value,
+      timeSlot: component.form.controls.timeSlot.value,
+      notes: 'Llevo arco de préstamo.'
+    });
+    expect(fixture.nativeElement.textContent).toContain('La solicitud de reserva se envió correctamente y quedó pendiente de revisión.');
+    expect(fixture.nativeElement.textContent).not.toContain('Notas opcionales');
   });
 
   it('blocks reservation submission when the current selection has no capacity', async () => {
@@ -265,5 +301,24 @@ describe('ReservationsPageComponent', () => {
         }
       ]
     }).compileComponents();
+  }
+
+  function buildReservationResponse(overrides: Partial<Record<string, unknown>> = {}) {
+    return {
+      reservationId: 42,
+      memberId: 7,
+      targetId: 3,
+      targetCode: 'D-03',
+      reservationDate: '2026-06-26',
+      timeSlot: 'MORNING',
+      status: 'PENDING',
+      requestType: 'STANDARD',
+      approvedByMonitorId: null,
+      approvedAt: null,
+      notes: null,
+      createdAt: '2026-06-20T10:00:00Z',
+      updatedAt: '2026-06-20T10:00:00Z',
+      ...overrides
+    };
   }
 });

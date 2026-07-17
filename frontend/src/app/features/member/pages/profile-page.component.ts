@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MemberProfile } from '../../../core/auth/auth.models';
@@ -9,11 +10,14 @@ import {
 } from '../../../core/member/member-profile.models';
 import { MemberProfileService } from '../../../core/member/member-profile.service';
 import {
-  BOW_CATEGORY_OPTIONS,
   BOW_TYPE_OPTIONS,
-  COMPETITION_CATEGORY_OPTIONS
+  COMPETITION_CATEGORY_OPTIONS,
+  normalizeCompetitionCategorySelection,
+  normalizeBowCategorySelection,
+  resolveBowCategoryOptions,
+  shouldShowBowCategoryChoice
 } from '../../../shared/constants/member-options';
-import { formatDate, formatDateTime, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
+import { formatAccountStatus, formatDate, formatDateTime, formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
 
 interface ProfileForm {
@@ -43,6 +47,7 @@ interface AdminVerificationForm {
 export class ProfilePageComponent {
   private readonly authState = inject(AuthStateService);
   private readonly memberProfileService = inject(MemberProfileService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly member = this.authState.member;
   protected readonly roles = computed(() => this.member()?.roles ?? []);
@@ -58,10 +63,12 @@ export class ProfilePageComponent {
   });
 
   protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
-  protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
+  protected readonly bowCategoryOptions = signal<readonly string[]>([]);
   protected readonly competitionCategoryOptions = COMPETITION_CATEGORY_OPTIONS;
+  protected readonly shouldShowBowCategory = signal(false);
   protected readonly formatDate = formatDate;
   protected readonly formatDateTime = formatDateTime;
+  protected readonly formatAccountStatus = formatAccountStatus;
   protected readonly formatEnum = formatEnum;
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
@@ -112,6 +119,16 @@ export class ProfilePageComponent {
 
   constructor() {
     const currentMember = this.member();
+    const bowTypeControl = this.form.controls.bowType;
+    const bowCategoryControl = this.form.controls.bowCategory;
+
+    this.syncBowCategoryField(bowTypeControl.value);
+    bowTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.syncBowCategoryField(value);
+    });
+    bowCategoryControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.syncBowCategoryField(bowTypeControl.value);
+    });
 
     if (currentMember) {
       this.syncForm(currentMember);
@@ -221,7 +238,7 @@ export class ProfilePageComponent {
       phone: rawValue.phone.trim(),
       bowType: rawValue.bowType || null,
       bowCategory: rawValue.bowCategory || null,
-      competitionCategory: rawValue.competitionCategory || null
+      competitionCategory: normalizeCompetitionCategorySelection(rawValue.competitionCategory) || null
     };
   }
 
@@ -233,10 +250,12 @@ export class ProfilePageComponent {
         phone: member.phone ?? '',
         bowType: member.bowType ?? '',
         bowCategory: member.bowCategory ?? '',
-        competitionCategory: member.competitionCategory ?? ''
+        competitionCategory: normalizeCompetitionCategorySelection(member.competitionCategory)
       },
       { emitEvent: false }
     );
+
+    this.syncBowCategoryField(member.bowType ?? '');
 
     this.adminContactForm.reset(
       {
@@ -245,6 +264,18 @@ export class ProfilePageComponent {
       },
       { emitEvent: false }
     );
+  }
+
+  private syncBowCategoryField(bowType: string): void {
+    this.shouldShowBowCategory.set(shouldShowBowCategoryChoice(bowType));
+    this.bowCategoryOptions.set(resolveBowCategoryOptions(bowType));
+
+    const bowCategoryControl = this.form.controls.bowCategory;
+    const normalizedBowCategory = normalizeBowCategorySelection(bowType, bowCategoryControl.value);
+
+    if (bowCategoryControl.value !== normalizedBowCategory) {
+      bowCategoryControl.setValue(normalizedBowCategory, { emitEvent: false });
+    }
   }
 
   private async requestAdminContactChange(): Promise<void> {

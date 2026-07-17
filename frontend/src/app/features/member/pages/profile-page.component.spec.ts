@@ -189,4 +189,128 @@ describe('ProfilePageComponent', () => {
     expect(text).toContain('10 minutos desde la solicitud');
     expect(text).not.toContain('Ingresá el código enviado a a***n@example.com.');
   });
+
+  it('renders disabled account status as baja in the member summary', async () => {
+    const member = {
+      id: 12,
+      firstName: 'Lucía',
+      lastName: 'Pérez',
+      email: 'lucia@example.com',
+      phone: '123456789',
+      birthDate: '1995-04-10',
+      dni: '12345678',
+      licenseNumber: 'ARQ-100',
+      licenseExpiryDate: '2026-12-31',
+      accountStatus: 'DISABLED',
+      memberType: 'STUDENT',
+      bowType: 'RECURVE',
+      bowCategory: 'SENIOR',
+      competitionCategory: 'DISABLED',
+      roles: ['ROLE_STUDENT']
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [ProfilePageComponent],
+      providers: [
+        {
+          provide: AuthStateService,
+          useValue: {
+            member: signal(member)
+          }
+        },
+        {
+          provide: MemberProfileService,
+          useValue: {
+            loadProfile: vi.fn(async () => member),
+            updateProfile: vi.fn(async () => member)
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ProfilePageComponent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('Estado de la cuenta');
+    expect(text).toContain('Baja');
+    expect(text).not.toContain('Adaptado');
+  });
+
+  it('auto-fills non-recurve categories and hides the extra category selector', async () => {
+    const updateProfile = vi.fn(async (request) => ({
+      id: 12,
+      firstName: request.firstName,
+      lastName: request.lastName,
+      email: 'lucia@example.com',
+      phone: request.phone,
+      birthDate: '1995-04-10',
+      dni: '12345678',
+      licenseNumber: 'ARQ-100',
+      licenseExpiryDate: '2026-12-31',
+      accountStatus: 'ACTIVE',
+      memberType: 'STUDENT',
+      bowType: request.bowType,
+      bowCategory: request.bowCategory,
+      competitionCategory: request.competitionCategory,
+      roles: ['ROLE_STUDENT']
+    }));
+    const member = {
+      id: 12,
+      firstName: 'Lucía',
+      lastName: 'Pérez',
+      email: 'lucia@example.com',
+      phone: '123456789',
+      birthDate: '1995-04-10',
+      dni: '12345678',
+      licenseNumber: 'ARQ-100',
+      licenseExpiryDate: '2026-12-31',
+      accountStatus: 'ACTIVE',
+      memberType: 'STUDENT',
+      bowType: 'RECURVE',
+      bowCategory: 'OLYMPIC',
+      competitionCategory: 'SENIOR',
+      roles: ['ROLE_STUDENT']
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [ProfilePageComponent],
+      providers: [
+        {
+          provide: AuthStateService,
+          useValue: {
+            member: signal(member)
+          }
+        },
+        {
+          provide: MemberProfileService,
+          useValue: {
+            loadProfile: vi.fn(async () => member),
+            updateProfile
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ProfilePageComponent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    fixture.componentInstance['form'].patchValue({ bowType: 'COMPOUND', bowCategory: '' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['form'].controls.bowCategory.value).toBe('COMPOUND');
+    expect(fixture.nativeElement.textContent).not.toContain('Categoría de arco');
+
+    await fixture.componentInstance['saveProfile']();
+
+    expect(updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        bowType: 'COMPOUND',
+        bowCategory: 'COMPOUND'
+      })
+    );
+  });
 });

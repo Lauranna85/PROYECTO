@@ -5,6 +5,8 @@ import java.util.Set;
 
 public record MemberRequestDecisionResponse(
         Long memberId,
+        String firstName,
+        String lastName,
         String accountStatus,
         String memberType,
         Set<String> roles,

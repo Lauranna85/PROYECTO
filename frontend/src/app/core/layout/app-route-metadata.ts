@@ -36,21 +36,6 @@ const shellRouteDefinitions: RouteMetadata[] = [
       import('../../features/public/pages/initiation-courses-page.component').then((m) => m.InitiationCoursesPageComponent)
   },
   {
-    path: 'clasificaciones-fata',
-    navigation: {
-      label: 'Clasificaciones FATA',
-      description: 'Clasificaciones FATA visibles desde la web pública del club.',
-      iconKey: 'championships'
-    },
-    dashboardCard: {
-      eyebrow: 'Consulta pública',
-      title: 'Clasificaciones FATA',
-      description: 'Acceso directo a las clasificaciones FATA publicadas por temporada.',
-      actionLabel: 'Ver clasificaciones FATA'
-    },
-    loadComponent: () => import('../../features/public/pages/fata-rankings-page.component').then((m) => m.FataRankingsPageComponent)
-  },
-  {
     path: 'member/profile',
     canActivate: [authGuard],
     navigation: {
@@ -119,16 +104,15 @@ const shellRouteDefinitions: RouteMetadata[] = [
   },
   {
     path: 'palmares',
-    canActivate: [authGuard],
     navigation: {
       label: 'Palmarés',
-      description: 'Circuito deportivo, resultados y avisos vinculados al palmarés del club.',
+      description: 'Consulta pública de rankings FATA y seguimiento deportivo del club en un solo recorrido.',
       iconKey: 'championships'
     },
     dashboardCard: {
-      eyebrow: 'Flujo operativo',
+      eyebrow: 'Consulta deportiva',
       title: 'Palmarés',
-      description: 'Seguimiento del palmarés deportivo, resultados publicados y participación.',
+      description: 'Rankings FATA abiertos, resultados publicados y seguimiento de participación en una misma vista.',
       actionLabel: 'Ver palmarés'
     },
     loadComponent: () => import('../../features/palmares/pages/palmares-page.component').then((m) => m.MemberPalmaresPageComponent)
@@ -239,7 +223,9 @@ export const dashboardCards: DashboardCard[] = [...standaloneRouteDefinitions, .
     : []
 );
 
-export const shellChildRoutes: Routes = shellRouteDefinitions.map(toRoute);
+export const shellChildRoutes: Routes = [
+  ...shellRouteDefinitions.map(toRoute)
+];
 
 export const routes: Routes = [
   {

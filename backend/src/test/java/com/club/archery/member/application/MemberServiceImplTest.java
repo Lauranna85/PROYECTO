@@ -144,7 +144,7 @@ class MemberServiceImplTest {
     }
 
     @Test
-    void updateMemberAsAdminShouldChangeAdministrativeFieldsAndFunctionalRole() {
+    void updateMemberAsAdminShouldChangeAdministrativeFieldsAndAllowDisabledStatus() {
         Member member = sampleMember();
         Role monitorRole = new Role();
         monitorRole.setCode(RoleCode.ROLE_MONITOR);
@@ -166,7 +166,7 @@ class MemberServiceImplTest {
                 "LIC-77",
                 LocalDate.of(2031, 7, 1),
                 MemberType.MONITOR,
-                AdminEditableAccountStatus.REJECTED,
+                AdminEditableAccountStatus.DISABLED,
                 BowType.COMPOUND,
                 BowCategory.COMPOUND,
                 CompetitionCategory.U21
@@ -175,7 +175,7 @@ class MemberServiceImplTest {
         assertThat(response.email()).isEqualTo("coach@example.com");
         assertThat(response.dni()).isEqualTo("87654321Z");
         assertThat(response.memberType()).isEqualTo("MONITOR");
-        assertThat(response.accountStatus()).isEqualTo("REJECTED");
+        assertThat(response.accountStatus()).isEqualTo("DISABLED");
         assertThat(response.roles()).containsExactly("ROLE_MONITOR");
     }
 

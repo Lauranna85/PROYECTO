@@ -33,8 +33,8 @@ export class AdminService {
     return firstValueFrom(this.adminApi.updateMember(memberId, request));
   }
 
-  deleteMember(memberId: number): Promise<AdminMemberActionResponse> {
-    return firstValueFrom(this.adminApi.deleteMember(memberId));
+  disableMember(memberId: number): Promise<AdminMemberActionResponse> {
+    return firstValueFrom(this.adminApi.disableMember(memberId));
   }
 
   getMemberDirectorySummary(): Promise<AdminMemberDirectorySummary> {

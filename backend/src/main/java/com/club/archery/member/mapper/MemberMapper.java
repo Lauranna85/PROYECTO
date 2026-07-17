@@ -105,6 +105,8 @@ public class MemberMapper {
         String action = member.getAccountStatus() == AccountStatus.ACTIVE ? "aprobada" : "rechazada";
         return new MemberRequestDecisionResponse(
                 member.getId(),
+                member.getFirstName(),
+                member.getLastName(),
                 member.getAccountStatus().name(),
                 member.getMemberType().name(),
                 toRoleNames(member),

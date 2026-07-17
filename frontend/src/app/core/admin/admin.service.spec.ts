@@ -155,13 +155,13 @@ describe('AdminService', () => {
 
     await expect(updatePromise).resolves.toMatchObject({ firstName: 'Alicia' });
 
-    const deletePromise = adminService.deleteMember(7);
+    const disablePromise = adminService.disableMember(7);
 
-    const deleteRequest = httpTestingController.expectOne('/api/v1/admin/members/7');
-    expect(deleteRequest.request.method).toBe('DELETE');
-    deleteRequest.flush({ memberId: 7, accountStatus: 'DISABLED', message: 'Removed.' });
+    const disableRequest = httpTestingController.expectOne('/api/v1/admin/members/7');
+    expect(disableRequest.request.method).toBe('DELETE');
+    disableRequest.flush({ memberId: 7, accountStatus: 'DISABLED', message: 'Removed.' });
 
-    await expect(deletePromise).resolves.toMatchObject({ accountStatus: 'DISABLED' });
+    await expect(disablePromise).resolves.toMatchObject({ accountStatus: 'DISABLED' });
 
     const reservationsPromise = adminService.listReservations();
 

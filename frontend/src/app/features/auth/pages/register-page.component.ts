@@ -7,10 +7,13 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { RegisterMemberRequest, RegistrationResponse } from '../../../core/auth/auth.models';
 import {
-  BOW_CATEGORY_OPTIONS,
   BOW_TYPE_OPTIONS,
   COMPETITION_CATEGORY_OPTIONS,
-  MEMBER_TYPE_OPTIONS
+  normalizeCompetitionCategorySelection,
+  MEMBER_TYPE_OPTIONS,
+  normalizeBowCategorySelection,
+  resolveBowCategoryOptions,
+  shouldShowBowCategoryChoice
 } from '../../../shared/constants/member-options';
 import { formatEnum, resolveErrorMessage } from '../../../shared/utils/page-helpers';
 import { SectionCardComponent } from '../../../shared/ui/section-card.component';
@@ -43,13 +46,14 @@ export class RegisterPageComponent {
 
   protected readonly memberTypeOptions = MEMBER_TYPE_OPTIONS;
   protected readonly bowTypeOptions = BOW_TYPE_OPTIONS;
-  protected readonly bowCategoryOptions = BOW_CATEGORY_OPTIONS;
   protected readonly competitionCategoryOptions = COMPETITION_CATEGORY_OPTIONS;
   protected readonly formatEnum = formatEnum;
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly registrationResult = signal<RegistrationResponse | null>(null);
   protected readonly shouldShowCompetitionCategory = signal(false);
+  protected readonly shouldShowBowCategory = signal(false);
+  protected readonly bowCategoryOptions = signal<readonly string[]>([]);
   protected readonly today = toIsoDate(new Date());
   protected readonly form = new FormGroup<RegisterForm>({
     firstName: new FormControl('', {
@@ -105,10 +109,19 @@ export class RegisterPageComponent {
 
   constructor() {
     const memberTypeControl = this.form.controls.memberType;
+    const bowTypeControl = this.form.controls.bowType;
+    const bowCategoryControl = this.form.controls.bowCategory;
 
     this.syncCompetitionCategoryField(memberTypeControl.value);
+    this.syncBowCategoryField(bowTypeControl.value);
     memberTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.syncCompetitionCategoryField(value);
+    });
+    bowTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.syncBowCategoryField(value);
+    });
+    bowCategoryControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.syncBowCategoryField(bowTypeControl.value);
     });
   }
 
@@ -147,7 +160,7 @@ export class RegisterPageComponent {
       memberType: rawValue.memberType,
       bowType: rawValue.bowType || null,
       bowCategory: rawValue.bowCategory || null,
-      competitionCategory: rawValue.competitionCategory || null
+      competitionCategory: normalizeCompetitionCategorySelection(rawValue.competitionCategory) || null
     };
   }
 
@@ -158,6 +171,18 @@ export class RegisterPageComponent {
 
     if (!shouldShowCompetitionCategory && this.form.controls.competitionCategory.value) {
       this.form.controls.competitionCategory.reset('', { emitEvent: false });
+    }
+  }
+
+  private syncBowCategoryField(bowType: string): void {
+    this.shouldShowBowCategory.set(shouldShowBowCategoryChoice(bowType));
+    this.bowCategoryOptions.set(resolveBowCategoryOptions(bowType));
+
+    const bowCategoryControl = this.form.controls.bowCategory;
+    const normalizedBowCategory = normalizeBowCategorySelection(bowType, bowCategoryControl.value);
+
+    if (bowCategoryControl.value !== normalizedBowCategory) {
+      bowCategoryControl.setValue(normalizedBowCategory, { emitEvent: false });
     }
   }
 

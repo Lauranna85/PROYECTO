@@ -17,6 +17,9 @@ import { SectionCardComponent } from '../../../shared/ui/section-card.component'
 interface ReservationSearchForm {
   reservationDate: FormControl<string>;
   timeSlot: FormControl<ReservationTimeSlot>;
+}
+
+interface ReservationRequestForm {
   notes: FormControl<string>;
 }
 
@@ -46,6 +49,7 @@ export class ReservationsPageComponent {
   protected readonly isAvailabilityLoading = signal(false);
   protected readonly isReservationSubmitting = signal(false);
   protected readonly isPendingLoading = signal(false);
+  protected readonly isReservationRequestOpen = signal(false);
   protected readonly busyActionKey = signal<string | null>(null);
   protected readonly availabilityErrorMessage = signal<string | null>(null);
   protected readonly reservationErrorMessage = signal<string | null>(null);
@@ -60,7 +64,9 @@ export class ReservationsPageComponent {
     timeSlot: new FormControl<ReservationTimeSlot>('MORNING', {
       nonNullable: true,
       validators: [Validators.required]
-    }),
+    })
+  });
+  protected readonly reservationRequestForm = new FormGroup<ReservationRequestForm>({
     notes: new FormControl('', {
       nonNullable: true
     })
@@ -103,7 +109,7 @@ export class ReservationsPageComponent {
     }
   }
 
-  protected async createReservation(): Promise<void> {
+  protected openReservationRequest(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -114,12 +120,30 @@ export class ReservationsPageComponent {
       return;
     }
 
+    this.reservationErrorMessage.set(null);
+    this.isReservationRequestOpen.set(true);
+  }
+
+  protected closeReservationRequest(): void {
+    if (this.isReservationSubmitting()) {
+      return;
+    }
+
+    this.resetReservationRequest();
+  }
+
+  protected async createReservation(): Promise<void> {
+    if (!this.isReservationRequestOpen()) {
+      return;
+    }
+
     this.isReservationSubmitting.set(true);
     this.reservationErrorMessage.set(null);
     this.successMessage.set(null);
 
     try {
-      const { reservationDate, timeSlot, notes } = this.form.getRawValue();
+      const { reservationDate, timeSlot } = this.form.getRawValue();
+      const { notes } = this.reservationRequestForm.getRawValue();
       const reservation = await this.reservationService.createReservation({
         reservationDate,
         timeSlot,
@@ -132,6 +156,7 @@ export class ReservationsPageComponent {
           ? 'La solicitud de reserva se envió correctamente y quedó pendiente de revisión.'
           : 'La reserva se creó correctamente y ya está aprobada.'
       );
+      this.resetReservationRequest();
       await this.loadAvailability();
       if (this.isReviewer()) {
         await this.loadPendingReservations();
@@ -141,6 +166,11 @@ export class ReservationsPageComponent {
     } finally {
       this.isReservationSubmitting.set(false);
     }
+  }
+
+  private resetReservationRequest(): void {
+    this.isReservationRequestOpen.set(false);
+    this.reservationRequestForm.reset({ notes: '' });
   }
 
   protected async loadPendingReservations(): Promise<void> {
@@ -211,6 +241,7 @@ export class ReservationsPageComponent {
     this.availability.set(null);
     this.availabilityErrorMessage.set(null);
     this.reservationErrorMessage.set(null);
+    this.resetReservationRequest();
   }
 
   private matchesCurrentSelection(reservationDate: string, timeSlot: ReservationTimeSlot): boolean {

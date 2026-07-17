@@ -29,6 +29,8 @@ describe('MemberApprovalsPageComponent', () => {
     ]);
     approveMemberRequest.mockResolvedValue({
       memberId: 21,
+      firstName: 'Jordan',
+      lastName: 'Applicant',
       accountStatus: 'ACTIVE',
       memberType: 'STUDENT',
       roles: ['ROLE_STUDENT'],
@@ -37,6 +39,8 @@ describe('MemberApprovalsPageComponent', () => {
     });
     rejectMemberRequest.mockResolvedValue({
       memberId: 21,
+      firstName: 'Jordan',
+      lastName: 'Applicant',
       accountStatus: 'REJECTED',
       memberType: 'STUDENT',
       roles: ['ROLE_STUDENT'],
@@ -112,6 +116,7 @@ describe('MemberApprovalsPageComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Fecha de aprobación');
     expect(fixture.nativeElement.textContent).toContain('25 jun 2026, 13:00');
+    expect(fixture.nativeElement.textContent).toContain('Jordan Applicant');
   });
 
   async function configureTestingModule(): Promise<void> {

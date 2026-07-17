@@ -209,9 +209,11 @@ class MemberControllerSecurityTest {
     }
 
     @Test
-    void updateAdminMemberShouldRejectDisabledStatusInGenericEditFlow() throws Exception {
+    void updateAdminMemberShouldAllowDisabledStatusInGenericEditFlow() throws Exception {
         when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
         when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
+        when(memberService.updateMemberAsAdmin(org.mockito.ArgumentMatchers.eq(11L), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(memberProfileResponse());
 
         mockMvc.perform(put("/api/v1/admin/members/11")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token")
@@ -233,9 +235,10 @@ class MemberControllerSecurityTest {
                                   "competitionCategory": "U21"
                                  }
                                  """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7));
 
-        verifyNoInteractions(memberService);
+        verify(memberService).updateMemberAsAdmin(org.mockito.ArgumentMatchers.eq(11L), org.mockito.ArgumentMatchers.any());
     }
 
     @Test

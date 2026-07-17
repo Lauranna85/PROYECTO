@@ -155,6 +155,35 @@ describe('RegisterPageComponent', () => {
     );
   });
 
+  it('auto-fills traditional and compound categories while only prompting recurve subcategories', async () => {
+    await configureTestingModule();
+
+    const fixture = TestBed.createComponent(RegisterPageComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance['form'].patchValue({ bowType: 'TRADITIONAL', bowCategory: '' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['form'].controls.bowCategory.value).toBe('TRADITIONAL');
+    expect(fixture.nativeElement.textContent).not.toContain('Categoría de arco');
+
+    fixture.componentInstance['form'].patchValue({ bowType: 'RECURVE', bowCategory: 'COMPOUND' });
+    fixture.detectChanges();
+
+    const options = Array.from(fixture.nativeElement.querySelectorAll('select[formcontrolname="bowCategory"] option')).map(
+      (option) => (option as HTMLOptionElement).value
+    );
+
+    expect(fixture.componentInstance['form'].controls.bowCategory.value).toBe('');
+    expect(options).toEqual(['', 'OLYMPIC', 'BAREBOW']);
+
+    fixture.componentInstance['form'].patchValue({ bowType: 'COMPOUND' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['form'].controls.bowCategory.value).toBe('COMPOUND');
+    expect(fixture.nativeElement.textContent).not.toContain('Categoría de arco');
+  });
+
   async function configureTestingModule(): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [RegisterPageComponent],

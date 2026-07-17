@@ -4,8 +4,7 @@ import com.club.archery.member.domain.AccountStatus;
 
 public enum AdminEditableAccountStatus {
     ACTIVE(AccountStatus.ACTIVE),
-    PENDING_APPROVAL(AccountStatus.PENDING_APPROVAL),
-    REJECTED(AccountStatus.REJECTED);
+    DISABLED(AccountStatus.DISABLED);
 
     private final AccountStatus accountStatus;
 
