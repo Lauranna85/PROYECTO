@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.club.archery.common.api.GlobalExceptionHandler;
+import com.club.archery.fata.api.dto.FataAthleteSearchResponse;
 import com.club.archery.fata.api.dto.FataLatestRankingResponse;
 import com.club.archery.fata.api.dto.FataRankingEntryResponse;
 import com.club.archery.fata.api.dto.FataRankingGroupResponse;
@@ -105,6 +106,35 @@ class FataControllerTest {
                 .andExpect(jsonPath("$.totalEntries").value(1))
                 .andExpect(jsonPath("$.groups[0].category").value("CM"))
                 .andExpect(jsonPath("$.groups[0].entries[0].clubName").value("CLUB ASIRIO DE TIRO CON ARCO"));
+    }
+
+    @Test
+    void athleteSearchShouldRequireAuthenticatedMembersAndSerializeMatchingGroups() throws Exception {
+        authenticate("member-token");
+        when(fataQueryService.searchLatestRankingByAthlete("FATA_SALA_2025_2026", "rodriguez")).thenReturn(new FataAthleteSearchResponse(
+                "FATA_SALA_2025_2026",
+                "https://resultados.fatarco.es/2026/raus.php",
+                null,
+                LocalDateTime.of(2026, 7, 2, 12, 0),
+                42,
+                1,
+                List.of(new FataRankingGroupResponse(
+                        "CM",
+                        "COMPUESTO",
+                        "CM",
+                        List.of(new FataRankingEntryResponse(1, "AGUSTIN RODRIGUEZ GUTIERREZ", "CLUB ASIRIO DE TIRO CON ARCO", new BigDecimal("1716")))
+                ))
+        ));
+
+        mockMvc.perform(get("/api/v1/fata/rankings/search")
+                        .param("sourceCode", "FATA_SALA_2025_2026")
+                        .param("q", "rodriguez")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sourceCode").value("FATA_SALA_2025_2026"))
+                .andExpect(jsonPath("$.totalPublishedEntries").value(42))
+                .andExpect(jsonPath("$.totalMatchingEntries").value(1))
+                .andExpect(jsonPath("$.groups[0].entries[0].athleteName").value("AGUSTIN RODRIGUEZ GUTIERREZ"));
     }
 
     private void authenticate(String token) {

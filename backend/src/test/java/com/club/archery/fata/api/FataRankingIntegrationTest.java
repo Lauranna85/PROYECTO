@@ -130,6 +130,25 @@ class FataRankingIntegrationTest {
                 .andExpect(jsonPath("$.groups[0].entries[0].athleteName").value("ALVARO DE LOS SANTOS SANCHEZ"))
                 .andExpect(jsonPath("$.groups[0].entries[0].clubName").value("CLUB ASIRIO DE TIRO CON ARCO"))
                 .andExpect(jsonPath("$.groups[0].entries[1].athleteName").value("MARTIN REBOLLO GARRIDO"));
+
+        mockMvc.perform(get("/api/v1/fata/rankings/search")
+                        .param("sourceCode", SOURCE_CODE)
+                        .param("q", "los santos")
+                        .with(user("member").roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sourceCode").value(SOURCE_CODE))
+                .andExpect(jsonPath("$.totalPublishedEntries").value(2))
+                .andExpect(jsonPath("$.totalMatchingEntries").value(1))
+                .andExpect(jsonPath("$.groups.length()").value(1))
+                .andExpect(jsonPath("$.groups[0].entries.length()").value(1))
+                .andExpect(jsonPath("$.groups[0].entries[0].athleteName").value("ALVARO DE LOS SANTOS SANCHEZ"));
+
+        mockMvc.perform(get("/api/v1/fata/rankings/search")
+                        .param("sourceCode", SOURCE_CODE)
+                        .param("q", "   ")
+                        .with(user("member").roles("STUDENT")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("La búsqueda de deportista no puede estar vacía."));
     }
 
     @Test

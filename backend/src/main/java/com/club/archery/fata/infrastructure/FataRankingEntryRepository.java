@@ -4,7 +4,7 @@ import com.club.archery.fata.domain.FataRankingEntry;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface FataRankingEntryRepository extends JpaRepository<FataRankingEntry, Long> {
+public interface FataRankingEntryRepository extends JpaRepository<FataRankingEntry, Long>, FataRankingEntrySearchRepository {
 
     long countBySnapshot_Id(Long snapshotId);
 
