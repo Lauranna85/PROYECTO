@@ -86,7 +86,6 @@ export class AdminMembersPageComponent {
 
   constructor() {
     const bowTypeControl = this.editForm.controls.bowType;
-    const bowCategoryControl = this.editForm.controls.bowCategory;
 
     this.syncBowCategoryField(bowTypeControl.value);
     this.searchControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
@@ -101,11 +100,8 @@ export class AdminMembersPageComponent {
         canSearch: normalizedQuery.length > 0
       });
     });
-    bowTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
-      this.syncBowCategoryField(value);
-    });
-    bowCategoryControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncBowCategoryField(bowTypeControl.value);
+    this.editForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.syncBowCategoryField(this.editForm.controls.bowType.getRawValue());
     });
   }
 

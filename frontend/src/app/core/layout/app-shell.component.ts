@@ -10,6 +10,7 @@ import { NavigationItem } from './navigation.model';
 
 const REDUNDANT_SUBMENU_CHILD_COUNT = 1;
 const SETTINGS_MENU_KEY = 'settings-menu';
+const SUBMENU_CLOSE_DELAY_MS = 120;
 
 const adminNavigationItems: readonly NavigationItem[] = [
   {
@@ -24,7 +25,7 @@ const adminNavigationItems: readonly NavigationItem[] = [
   {
     label: 'Palmarés',
     route: '/palmares',
-    description: 'Entrada unificada al palmarés público y al seguimiento deportivo del club.',
+    description: 'Entrada unificada al palmarés para socios y al seguimiento deportivo del club.',
     iconKey: 'championships',
     requiresAuthentication: true,
     requiresAdmin: true
@@ -82,6 +83,7 @@ export class AppShellComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly openMenuKey = signal<string | null>(null);
+  private closeSubmenuTimerId: number | null = null;
 
   protected readonly isAuthenticated = this.authState.isAuthenticated;
   protected readonly currentMember = this.authState.member;
@@ -140,10 +142,12 @@ export class AppShellComponent {
   }
 
   protected openSubmenu(route: string): void {
+    this.cancelScheduledSubmenuClose();
     this.openMenuKey.set(route);
   }
 
   protected toggleSubmenu(route: string): void {
+    this.cancelScheduledSubmenuClose();
     this.openMenuKey.update((currentRoute) => (currentRoute === route ? null : route));
   }
 
@@ -153,6 +157,14 @@ export class AppShellComponent {
 
   protected handleMenuFocusIn(route: string): void {
     this.openSubmenu(route);
+  }
+
+  protected scheduleSubmenuClose(): void {
+    this.cancelScheduledSubmenuClose();
+    this.closeSubmenuTimerId = window.setTimeout(() => {
+      this.closeSubmenuTimerId = null;
+      this.closeSubmenu();
+    }, SUBMENU_CLOSE_DELAY_MS);
   }
 
   protected handleMenuFocusOut(event: FocusEvent): void {
@@ -181,7 +193,17 @@ export class AppShellComponent {
   }
 
   protected closeSubmenu(): void {
+    this.cancelScheduledSubmenuClose();
     this.openMenuKey.set(null);
+  }
+
+  private cancelScheduledSubmenuClose(): void {
+    if (this.closeSubmenuTimerId === null) {
+      return;
+    }
+
+    window.clearTimeout(this.closeSubmenuTimerId);
+    this.closeSubmenuTimerId = null;
   }
 
   protected async logout(): Promise<void> {

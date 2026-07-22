@@ -152,14 +152,12 @@
 }
 
 .header-actions,
-.account-controls,
-.member-pill {
+.account-controls {
   display: inline-flex;
   align-items: center;
 }
 
-.header-actions,
-.member-pill {
+.header-actions {
   min-height: 3.15rem;
   padding: 0.7rem 1rem;
   border-radius: 999px;
@@ -427,6 +425,20 @@
 .settings-menu {
   right: 0;
   left: auto;
+  min-width: 14rem;
+}
+
+.settings-menu__member {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.2rem 1rem 0.7rem;
+  margin-bottom: 0.2rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.settings-menu__member-label {
+  font-weight: 700;
+  color: #f8fafc;
 }
 
 .page-content {
@@ -469,11 +481,6 @@
 
   .account-controls {
     justify-content: flex-start;
-  }
-
-  .member-pill {
-    flex: 1 1 auto;
-    justify-content: center;
   }
 
   .page-content--admin,

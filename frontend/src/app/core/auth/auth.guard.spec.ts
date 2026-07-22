@@ -65,6 +65,22 @@ describe('authGuard', () => {
     expect(createUrlTree).not.toHaveBeenCalled();
   });
 
+  it('redirects anonymous users who try to open palmares to login with redirect intent', () => {
+    const authState = TestBed.inject(AuthStateService);
+    vi.mocked(authState.isAuthenticated).mockReturnValue(false);
+
+    const result = TestBed.runInInjectionContext(() =>
+      authGuard({} as ActivatedRouteSnapshot, { url: '/palmares' } as RouterStateSnapshot)
+    );
+
+    expect(result).toEqual({
+      commands: ['/login'],
+      queryParams: {
+        redirectTo: '/palmares'
+      }
+    });
+  });
+
   it('redirects authenticated users away from the guest-only login route', () => {
     const authState = TestBed.inject(AuthStateService);
     vi.mocked(authState.isAuthenticated).mockReturnValue(true);

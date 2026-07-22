@@ -47,7 +47,7 @@ describe('FataService', () => {
     }
   });
 
-  it('lists public sources without requiring an authorization header', async () => {
+  it('omits the authorization header when listing sources without an active member session', async () => {
     const promise = fataService.listSources();
 
     const request = httpTestingController.expectOne('/api/v1/fata/sources');

@@ -120,14 +120,10 @@ export class ProfilePageComponent {
   constructor() {
     const currentMember = this.member();
     const bowTypeControl = this.form.controls.bowType;
-    const bowCategoryControl = this.form.controls.bowCategory;
 
     this.syncBowCategoryField(bowTypeControl.value);
-    bowTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
-      this.syncBowCategoryField(value);
-    });
-    bowCategoryControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncBowCategoryField(bowTypeControl.value);
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.syncBowCategoryField(this.form.controls.bowType.getRawValue());
     });
 
     if (currentMember) {

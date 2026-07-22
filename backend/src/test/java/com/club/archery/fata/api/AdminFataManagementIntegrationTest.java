@@ -84,7 +84,7 @@ class AdminFataManagementIntegrationTest {
     }
 
     @Test
-    void adminCreatedSourceShouldPersistAndAppearInAdminAndPublicListings() throws Exception {
+    void adminCreatedSourceShouldPersistAndAppearInAdminAndMemberListings() throws Exception {
         mockMvc.perform(post("/api/v1/admin/fata/sources")
                         .with(user("admin").roles("ADMIN"))
                         .contentType("application/json")
@@ -114,14 +114,15 @@ class AdminFataManagementIntegrationTest {
                 .andExpect(jsonPath("$[*].sourceCode", hasItem(SOURCE_CODE)))
                 .andExpect(jsonPath("$[?(@.sourceCode=='" + SOURCE_CODE + "')].sourceName", hasItem("Liga andaluza")));
 
-        mockMvc.perform(get("/api/v1/fata/sources"))
+        mockMvc.perform(get("/api/v1/fata/sources")
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].sourceCode", hasItem(SOURCE_CODE)))
                 .andExpect(jsonPath("$[?(@.sourceCode=='" + SOURCE_CODE + "')].active", hasItem(true)));
     }
 
     @Test
-    void adminCreatedSourceShouldSyncAndExposeLatestRankingPublicly() throws Exception {
+    void adminCreatedSourceShouldSyncAndExposeLatestRankingToMembers() throws Exception {
         String overviewFixture = readFixture("fixtures/fata/ranking-2025-index-integration.html");
         String categoryFixture = readFixture("fixtures/fata/ranking-2025-category-cm.html");
         String detail1743Fixture = readFixture("fixtures/fata/ranking-2025-detail-1743.html");
@@ -154,7 +155,8 @@ class AdminFataManagementIntegrationTest {
                 .andExpect(jsonPath("$.status").value("SUCCEEDED"))
                 .andExpect(jsonPath("$.entriesImported").value(2));
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", LATEST_RANKING_SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", LATEST_RANKING_SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sourceCode").value(LATEST_RANKING_SOURCE_CODE))
                 .andExpect(jsonPath("$.sourceUrl").value(LATEST_RANKING_SOURCE_URL))
@@ -167,7 +169,7 @@ class AdminFataManagementIntegrationTest {
     }
 
     @Test
-    void deactivatedSourceShouldRemainVisibleToAdminButDisappearFromPublicListing() throws Exception {
+    void deactivatedSourceShouldRemainVisibleToAdminButDisappearFromMemberListing() throws Exception {
         createManagedSource();
 
         mockMvc.perform(patch("/api/v1/admin/fata/sources/{sourceCode}/activation", SOURCE_CODE)
@@ -185,13 +187,14 @@ class AdminFataManagementIntegrationTest {
                 .andExpect(jsonPath("$[*].sourceCode", hasItem(SOURCE_CODE)))
                 .andExpect(jsonPath("$[?(@.sourceCode=='" + SOURCE_CODE + "')].active", hasItem(false)));
 
-        mockMvc.perform(get("/api/v1/fata/sources"))
+        mockMvc.perform(get("/api/v1/fata/sources")
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].sourceCode").value(org.hamcrest.Matchers.not(hasItem(SOURCE_CODE))));
     }
 
     @Test
-    void deactivatedSourceShouldNotExposeLatestRankingPublicly() throws Exception {
+    void deactivatedSourceShouldNotExposeLatestRankingToMembers() throws Exception {
         String overviewFixture = readFixture("fixtures/fata/ranking-2025-index-integration.html");
         String categoryFixture = readFixture("fixtures/fata/ranking-2025-category-cm.html");
         String detail1743Fixture = readFixture("fixtures/fata/ranking-2025-detail-1743.html");
@@ -213,7 +216,8 @@ class AdminFataManagementIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(false));
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", "FATA_AIRE_LIBRE_2024_2025"))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", "FATA_AIRE_LIBRE_2024_2025")
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("La fuente de palmarés solicitada no existe."));
     }

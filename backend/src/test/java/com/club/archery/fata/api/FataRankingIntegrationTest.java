@@ -69,6 +69,10 @@ class FataRankingIntegrationTest {
         fataRankingEntryRepository.deleteAll();
         fataRankingSnapshotRepository.deleteAll();
         fataSyncRunRepository.deleteAll();
+        fataSourceRepository.findByCode(SOURCE_CODE).ifPresent(source -> {
+            source.setActive(true);
+            fataSourceRepository.save(source);
+        });
     }
 
     @Test
@@ -83,7 +87,8 @@ class FataRankingIntegrationTest {
         when(fataHttpClient.fetch(DETAIL_URL_1743)).thenReturn(detail1743Fixture);
         when(fataHttpClient.fetch(DETAIL_URL_1592)).thenReturn(detail1592Fixture);
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Todavía no hay un palmarés sincronizado para esta fuente."));
 
@@ -112,7 +117,8 @@ class FataRankingIntegrationTest {
         assertThat(entries.get(0).getPoints()).isEqualByComparingTo(new BigDecimal("75"));
         assertThat(entries.get(1).getPoints()).isEqualByComparingTo(new BigDecimal("50"));
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sourceCode").value(SOURCE_CODE))
                 .andExpect(jsonPath("$.totalEntries").value(2))
@@ -151,7 +157,8 @@ class FataRankingIntegrationTest {
         assertThat(fataRankingSnapshotRepository.findAllBySource_IdOrderByFetchedAtDescIdDesc(source.getId())).isEmpty();
         assertThat(fataRankingEntryRepository.findAll()).isEmpty();
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Todavía no hay un palmarés sincronizado para esta fuente."));
     }

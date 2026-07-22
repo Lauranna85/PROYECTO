@@ -12,6 +12,7 @@ import com.club.archery.fata.api.dto.FataRankingGroupResponse;
 import com.club.archery.fata.api.dto.FataSourceSummaryResponse;
 import com.club.archery.fata.application.FataQueryService;
 import com.club.archery.reservation.api.ReservationAuthorizationService;
+import com.club.archery.security.AuthenticatedMemberPrincipal;
 import com.club.archery.security.JwtAuthenticationFilter;
 import com.club.archery.security.JwtTokenService;
 import com.club.archery.security.MemberAuthenticationService;
@@ -25,6 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(controllers = FataController.class)
@@ -47,7 +50,8 @@ class FataControllerTest {
     private ReservationAuthorizationService reservationAuthorizationService;
 
     @Test
-    void listSourcesShouldBePublicAndSerializeSummary() throws Exception {
+    void listSourcesShouldRequireAuthenticatedMembersAndSerializeSummary() throws Exception {
+        authenticate("member-token");
         when(fataQueryService.listSources()).thenReturn(List.of(
                 new FataSourceSummaryResponse(
                         "FATA_SALA_2025_2026",
@@ -68,7 +72,8 @@ class FataControllerTest {
                 )
         ));
 
-        mockMvc.perform(get("/api/v1/fata/sources"))
+        mockMvc.perform(get("/api/v1/fata/sources")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].sourceCode").value("FATA_SALA_2025_2026"))
                 .andExpect(jsonPath("$[0].sourceName").value("Sala"))
@@ -77,7 +82,8 @@ class FataControllerTest {
     }
 
     @Test
-    void latestRankingShouldBePublicAndSerializeGroups() throws Exception {
+    void latestRankingShouldRequireAuthenticatedMembersAndSerializeGroups() throws Exception {
+        authenticate("member-token");
         when(fataQueryService.getLatestRanking("FATA_SALA_2025_2026")).thenReturn(new FataLatestRankingResponse(
                 "FATA_SALA_2025_2026",
                 "https://resultados.fatarco.es/2026/raus.php",
@@ -92,11 +98,23 @@ class FataControllerTest {
                 ))
         ));
 
-        mockMvc.perform(get("/api/v1/fata/rankings/FATA_SALA_2025_2026/latest"))
+        mockMvc.perform(get("/api/v1/fata/rankings/FATA_SALA_2025_2026/latest")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer member-token"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sourceCode").value("FATA_SALA_2025_2026"))
                 .andExpect(jsonPath("$.totalEntries").value(1))
                 .andExpect(jsonPath("$.groups[0].category").value("CM"))
                 .andExpect(jsonPath("$.groups[0].entries[0].clubName").value("CLUB ASIRIO DE TIRO CON ARCO"));
+    }
+
+    private void authenticate(String token) {
+        AuthenticatedMemberPrincipal principal = new AuthenticatedMemberPrincipal(
+                7L,
+                "member@example.com",
+                "ACTIVE",
+                List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
+        );
+        when(jwtTokenService.extractMemberId(token)).thenReturn(7L);
+        when(memberAuthenticationService.loadActivePrincipal(7L)).thenReturn(java.util.Optional.of(principal));
     }
 }

@@ -37,7 +37,7 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/fata/**").permitAll()
+                        .requestMatchers("/api/v1/fata/**").authenticated()
                         .requestMatchers("/api/v1/admin/fata/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/palmares/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/members/**").hasRole("ADMIN")

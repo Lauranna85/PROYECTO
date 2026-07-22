@@ -110,18 +110,14 @@ export class RegisterPageComponent {
   constructor() {
     const memberTypeControl = this.form.controls.memberType;
     const bowTypeControl = this.form.controls.bowType;
-    const bowCategoryControl = this.form.controls.bowCategory;
 
     this.syncCompetitionCategoryField(memberTypeControl.value);
     this.syncBowCategoryField(bowTypeControl.value);
     memberTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.syncCompetitionCategoryField(value);
     });
-    bowTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
-      this.syncBowCategoryField(value);
-    });
-    bowCategoryControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncBowCategoryField(bowTypeControl.value);
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.syncBowCategoryField(this.form.controls.bowType.getRawValue());
     });
   }
 

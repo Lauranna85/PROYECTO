@@ -25,6 +25,7 @@ describe('InitiationCoursesPageComponent', () => {
     expect(text).toContain(`Inscripción pública ${year}`);
     expect(text).toContain('validación de DNI');
     expect(text).not.toContain('Acceso de socios');
-    expect(externalLinks.length).toBeGreaterThan(0);
+    expect(text).not.toContain('Volver a la portada');
+    expect(externalLinks).toHaveLength(1);
   });
 });

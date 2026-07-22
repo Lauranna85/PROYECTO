@@ -11,6 +11,7 @@ class DummyRouteComponent {}
 
 describe('AppShellComponent', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     TestBed.resetTestingModule();
   });
@@ -56,7 +57,7 @@ describe('AppShellComponent', () => {
     expect(text).toContain('Acceso de socios');
     expect(text).toContain('Inicio');
     expect(text).toContain('Próximos cursos');
-    expect(text).toContain('Palmarés');
+    expect(text).not.toContain('Palmarés');
     expect(text).not.toContain('Perfil');
     expect(text).not.toContain('Reservas');
     expect(text).not.toContain('Entrenamiento');
@@ -108,6 +109,7 @@ describe('AppShellComponent', () => {
     const text = fixture.nativeElement.textContent;
     const navText = fixture.nativeElement.querySelector('nav')?.textContent ?? '';
     const settingsTrigger = fixture.nativeElement.querySelector('.settings-trigger');
+    const settingsMemberLabel = fixture.nativeElement.querySelector('.settings-menu__member-label');
 
     expect(text).toContain('Perfil');
     expect(text).toContain('Reservas');
@@ -121,6 +123,8 @@ describe('AppShellComponent', () => {
     expect(text).not.toContain('Administración');
     expect(text).toContain('Cerrar sesión');
     expect(settingsTrigger).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.member-pill')).toBeNull();
+    expect(settingsMemberLabel?.textContent).toContain('Lucía Pérez');
     expect(fixture.nativeElement.querySelector('nav')).not.toBeNull();
   });
 
@@ -168,6 +172,7 @@ describe('AppShellComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Crear clase');
     expect(fixture.nativeElement.querySelectorAll('.nav-link--toggle').length).toBe(2);
     expect(fixture.nativeElement.querySelector('.settings-trigger')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.member-pill')).toBeNull();
   });
 
   it('keeps admins in the dedicated admin shell outside the admin area too', async () => {
@@ -560,6 +565,8 @@ describe('AppShellComponent', () => {
   });
 
   it('opens and closes the settings menu on hover without requiring a click', async () => {
+    vi.useFakeTimers();
+
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
@@ -600,6 +607,7 @@ describe('AppShellComponent', () => {
     const component = fixture.componentInstance as unknown as {
       isSettingsMenuOpen: () => boolean;
       handleMenuHover: (route: string) => void;
+      scheduleSubmenuClose: () => void;
       closeSubmenu: () => void;
     };
 
@@ -612,6 +620,14 @@ describe('AppShellComponent', () => {
 
     expect(component.isSettingsMenuOpen()).toBe(true);
     expect(fixture.nativeElement.querySelector('.settings-entry').classList.contains('nav-entry--open')).toBe(true);
+    expect(fixture.nativeElement.querySelector('.settings-menu__member-label')?.textContent).toContain('Lucía Pérez');
+
+    component.scheduleSubmenuClose();
+    component.handleMenuHover('settings-menu');
+    vi.advanceTimersByTime(200);
+    fixture.detectChanges();
+
+    expect(component.isSettingsMenuOpen()).toBe(true);
 
     component.closeSubmenu();
     fixture.detectChanges();
@@ -620,6 +636,8 @@ describe('AppShellComponent', () => {
   });
 
   it('opens a privileged navigation submenu on hover and closes it on mouse leave', async () => {
+    vi.useFakeTimers();
+
     await TestBed.configureTestingModule({
       imports: [AppShellComponent],
       providers: [
@@ -660,7 +678,7 @@ describe('AppShellComponent', () => {
     const component = fixture.componentInstance as unknown as {
       isSubmenuOpen: (route: string) => boolean;
       handleMenuHover: (route: string) => void;
-      closeSubmenu: () => void;
+      scheduleSubmenuClose: () => void;
     };
 
     fixture.detectChanges();
@@ -672,7 +690,12 @@ describe('AppShellComponent', () => {
 
     expect(component.isSubmenuOpen('/classes')).toBe(true);
 
-    component.closeSubmenu();
+    component.scheduleSubmenuClose();
+    fixture.detectChanges();
+
+    expect(component.isSubmenuOpen('/classes')).toBe(true);
+
+    vi.advanceTimersByTime(121);
     fixture.detectChanges();
 
     expect(component.isSubmenuOpen('/classes')).toBe(false);

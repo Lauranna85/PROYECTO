@@ -1,21 +1,22 @@
 <div class="home-page">
-  <section class="hero-banner">
-    <div class="hero-copy">
-      <p class="hero-eyebrow">Club de tiro con arco</p>
-      <h1>{{ heroTitle() }}</h1>
-      <p class="hero-description">{{ heroDescription() }}</p>
+  <section class="hero-banner" [class.hero-banner--authenticated]="isAuthenticated()">
+    @if (!isAuthenticated()) {
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Club de tiro con arco</p>
+        <h1>{{ heroTitle }}</h1>
+        <p class="hero-description">{{ heroDescription }}</p>
 
-      <div class="hero-actions">
-        @for (action of heroActions(); track action.label) {
-          @if (action.route) {
-            <a [routerLink]="action.route" class="hero-action" [class.hero-action--secondary]="action.tone === 'secondary'">
-              {{ action.label }}
-            </a>
+        <div class="hero-actions">
+          @for (action of heroActions; track action.label) {
+            @if (action.route) {
+              <a [routerLink]="action.route" class="hero-action" [class.hero-action--secondary]="action.tone === 'secondary'">
+                {{ action.label }}
+              </a>
+            }
           }
-        }
+        </div>
       </div>
-
-    </div>
+    }
 
     <div class="hero-slider" [attr.data-accent]="activeHeroSlide().accent">
       <div class="hero-slider__media">

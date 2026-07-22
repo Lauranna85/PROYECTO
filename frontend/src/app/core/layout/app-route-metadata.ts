@@ -104,15 +104,16 @@ const shellRouteDefinitions: RouteMetadata[] = [
   },
   {
     path: 'palmares',
+    canActivate: [authGuard],
     navigation: {
       label: 'Palmarés',
-      description: 'Consulta pública de rankings FATA y seguimiento deportivo del club en un solo recorrido.',
+      description: 'Consulta exclusiva para socios de rankings FATA y seguimiento deportivo del club en un solo recorrido.',
       iconKey: 'championships'
     },
     dashboardCard: {
-      eyebrow: 'Consulta deportiva',
+      eyebrow: 'Área de socios',
       title: 'Palmarés',
-      description: 'Rankings FATA abiertos, resultados publicados y seguimiento de participación en una misma vista.',
+      description: 'Rankings FATA, resultados publicados y seguimiento de participación disponibles solo dentro del área de socios.',
       actionLabel: 'Ver palmarés'
     },
     loadComponent: () => import('../../features/palmares/pages/palmares-page.component').then((m) => m.MemberPalmaresPageComponent)

@@ -106,7 +106,8 @@ class FataRausIntegrationTest {
         assertThat(entries.get(0).getPoints()).isEqualByComparingTo(new BigDecimal("1716"));
         assertThat(entries.get(1).getPoints()).isEqualByComparingTo(new BigDecimal("1714"));
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sourceCode").value(SOURCE_CODE))
                 .andExpect(jsonPath("$.totalEntries").value(2))
@@ -122,7 +123,8 @@ class FataRausIntegrationTest {
 
     @Test
     void latestRankingShouldReturnNotFoundBeforeFirstRausSync() throws Exception {
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Todavía no hay un palmarés sincronizado para esta fuente."));
     }
@@ -150,7 +152,8 @@ class FataRausIntegrationTest {
         assertThat(fataRankingSnapshotRepository.findAllBySource_IdOrderByFetchedAtDescIdDesc(source.getId())).isEmpty();
         assertThat(fataRankingEntryRepository.findAll()).isEmpty();
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Todavía no hay un palmarés sincronizado para esta fuente."));
     }
@@ -205,7 +208,8 @@ class FataRausIntegrationTest {
         assertThat(snapshots.get(0).getId()).isEqualTo(firstSnapshot.getId());
         assertThat(fataRankingEntryRepository.findAllBySnapshot_IdOrderByRankingPositionAscIdAsc(firstSnapshot.getId())).hasSize(2);
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sourceCode").value(SOURCE_CODE))
                 .andExpect(jsonPath("$.fetchedAt").value("2026-07-03T12:00:00"))
@@ -253,7 +257,8 @@ class FataRausIntegrationTest {
         assertThat(snapshots).hasSize(1);
         assertThat(fataRankingEntryRepository.findAllBySnapshot_IdOrderByRankingPositionAscIdAsc(snapshots.get(0).getId())).hasSize(2);
 
-        mockMvc.perform(get("/api/v1/fata/sources"))
+        mockMvc.perform(get("/api/v1/fata/sources")
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].sourceCode").value(hasItem(SOURCE_CODE)))
                 .andExpect(jsonPath("$[?(@.sourceCode == '" + SOURCE_CODE + "')].active").value(hasItem(true)))

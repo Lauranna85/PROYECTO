@@ -74,12 +74,6 @@ h1 {
   padding-left: 1.25rem;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-}
-
 .action {
   display: inline-flex;
   align-items: center;
@@ -98,24 +92,8 @@ h1 {
   color: #0f172a;
 }
 
-.action--secondary {
-  border-color: rgba(148, 163, 184, 0.35);
-  background: #f8fafc;
-  color: #0f172a;
-}
-
 @media (max-width: 800px) {
   .info-grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .actions {
-    flex-direction: column;
-  }
-
-  .action {
-    width: 100%;
   }
 }

@@ -29,11 +29,13 @@ describe('HomePageComponent', () => {
 
     const text = fixture.nativeElement.textContent;
 
+    expect(fixture.nativeElement.querySelector('.hero-copy')).not.toBeNull();
     expect(text).toContain('Tiro con arco, formación y vida de club en un mismo lugar');
-    expect(text).toContain('Descubrí entrenamientos, palmarés y todo lo necesario para sumarte a la comunidad del club.');
+    expect(text).toContain('Descubrí entrenamientos, cursos de iniciación y todo lo necesario para sumarte a la comunidad del club.');
     expect(text).toContain('Cursos de iniciación');
     expect(text).toContain('Acceso de socios');
     expect(text).toContain('Entrenamientos con foco y continuidad');
+    expect(text).not.toContain('Palmarés');
     expect(text).not.toContain('Secciones principales del club');
     expect(text).not.toContain('Secciones activas');
     expect(text).not.toContain('Cursos abiertos');
@@ -41,7 +43,7 @@ describe('HomePageComponent', () => {
     expect(text).not.toContain('Solicitar alta');
   });
 
-  it('renders authenticated shortcuts for members', async () => {
+  it('keeps the authenticated hero focused on the carousel', async () => {
     await TestBed.configureTestingModule({
       imports: [HomePageComponent],
       providers: [
@@ -66,11 +68,16 @@ describe('HomePageComponent', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
+    const heroText = fixture.nativeElement.querySelector('.hero-banner')?.textContent ?? '';
 
-    expect(text).toContain('Bienvenida, Lucía Pérez');
-    expect(text).toContain('Ir a mi perfil');
-    expect(text).toContain('Ver reservas');
+    expect(fixture.nativeElement.querySelector('.hero-copy')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.hero-banner--authenticated')).not.toBeNull();
+    expect(heroText).not.toContain('Bienvenida, Lucía Pérez');
+    expect(heroText).not.toContain('Ir a mi perfil');
+    expect(heroText).not.toContain('Ver reservas');
+    expect(heroText).toContain('Entrenamientos con foco y continuidad');
     expect(text).toContain('Ver palmarés');
+    expect(text).toContain('Área de socios');
     expect(text).not.toContain('Cursos de iniciación');
     expect(text).not.toContain('Secciones activas');
   });

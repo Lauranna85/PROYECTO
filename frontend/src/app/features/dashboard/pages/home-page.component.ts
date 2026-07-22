@@ -22,44 +22,20 @@ export class HomePageComponent {
     )
   );
   protected readonly isAuthenticated = this.authState.isAuthenticated;
-  protected readonly currentMember = this.authState.member;
   protected readonly activeHeroIndex = signal(0);
   protected readonly heroSlides: HeroSlide[] = HERO_SLIDES;
   protected readonly activeHeroSlide = computed(() => this.heroSlides[this.activeHeroIndex()]);
-  protected readonly memberName = computed(() => {
-    const member = this.currentMember();
-
-    if (!member) {
-      return 'Club listo para una nueva jornada';
-    }
-
-    return `${member.firstName} ${member.lastName}`.trim() || member.email;
-  });
-  protected readonly heroTitle = computed(() =>
-    this.isAuthenticated()
-      ? `Bienvenida, ${this.memberName()}`
-      : 'Tiro con arco, formación y vida de club en un mismo lugar'
-  );
-  protected readonly heroDescription = computed(() =>
-    this.isAuthenticated()
-      ? 'Entrá a tu próxima reserva, seguí tu agenda deportiva y mantené a mano las secciones clave del club.'
-      : 'Descubrí entrenamientos, palmarés y todo lo necesario para sumarte a la comunidad del club.'
-  );
-  protected readonly heroActions = computed<HeroAction[]>(() =>
-    this.isAuthenticated()
-      ? [
-          { label: 'Ir a mi perfil', route: '/member/profile', tone: 'primary' as const },
-          { label: 'Ver reservas', route: '/reservations', tone: 'secondary' as const }
-        ]
-      : [
-          {
-            label: 'Cursos de iniciación',
-            route: INITIATION_COURSES_ROUTE,
-            tone: 'primary' as const
-          },
-          { label: 'Acceso de socios', route: '/login', tone: 'secondary' as const }
-        ]
-  );
+  protected readonly heroTitle = 'Tiro con arco, formación y vida de club en un mismo lugar';
+  protected readonly heroDescription =
+    'Descubrí entrenamientos, cursos de iniciación y todo lo necesario para sumarte a la comunidad del club.';
+  protected readonly heroActions: readonly HeroAction[] = [
+    {
+      label: 'Cursos de iniciación',
+      route: INITIATION_COURSES_ROUTE,
+      tone: 'primary' as const
+    },
+    { label: 'Acceso de socios', route: '/login', tone: 'secondary' as const }
+  ];
   protected readonly spotlightCards = computed(() => this.scopeCards().map((card) => ({ ...card, theme: resolveCardTheme(card.route) })));
 
   constructor() {
@@ -115,8 +91,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     eyebrow: 'Calendario competitivo',
-    title: 'Palmarés y seguimiento en el mismo entorno',
-    description: 'Resultados, noticias internas y actividad deportiva reunidos en una experiencia sobria.',
+    title: 'Actividad deportiva con seguimiento para socios',
+    description: 'La actividad competitiva y el seguimiento interno quedan disponibles dentro del área de socios.',
     accent: 'crimson',
     imageUrl: 'https://www.worldarchery.sport/sites/default/files/styles/full_desktop/public/2026-06/Group%202_5.jpg.webp',
     imageAlt: 'Competencia de tiro con arco en curso',

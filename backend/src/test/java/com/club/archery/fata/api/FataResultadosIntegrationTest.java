@@ -83,7 +83,8 @@ class FataResultadosIntegrationTest {
         when(fataHttpClient.fetch(DETAIL_URL_531)).thenReturn(detail531Fixture);
         when(fataHttpClient.fetch(DETAIL_URL_532)).thenReturn(detail532Fixture);
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Todavía no hay un palmarés sincronizado para esta fuente."));
 
@@ -114,7 +115,8 @@ class FataResultadosIntegrationTest {
         assertThat(entries.get(0).getPoints()).isEqualByComparingTo(new BigDecimal("66"));
         assertThat(entries.get(1).getPoints()).isEqualByComparingTo(new BigDecimal("60"));
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sourceCode").value(SOURCE_CODE))
                 .andExpect(jsonPath("$.totalEntries").value(2))
@@ -153,7 +155,8 @@ class FataResultadosIntegrationTest {
         assertThat(fataRankingSnapshotRepository.findAllBySource_IdOrderByFetchedAtDescIdDesc(source.getId())).isEmpty();
         assertThat(fataRankingEntryRepository.findAll()).isEmpty();
 
-        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE))
+        mockMvc.perform(get("/api/v1/fata/rankings/{sourceCode}/latest", SOURCE_CODE)
+                        .with(user("member").roles("STUDENT")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Todavía no hay un palmarés sincronizado para esta fuente."));
     }
