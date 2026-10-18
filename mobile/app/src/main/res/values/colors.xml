@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="color_primary">#0F4C81</color>
+    <color name="color_primary_variant">#0B3559</color>
+    <color name="color_primary_container">#D7E7F7</color>
+    <color name="screen_background">#F4F7FB</color>
+    <color name="text_primary">#17212B</color>
+    <color name="text_secondary">#566575</color>
+    <color name="card_stroke">#D6E0EA</color>
+    <color name="bottom_nav_tint">#1B4F82</color>
+</resources>

@@ -1,0 +1,13 @@
+## Copy this file to local.properties and adjust sdk.dir for your machine.
+## This file is intentionally tracked as an example only.
+## The real local.properties is ignored by Git.
+
+# Windows example
+sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk
+
+# Optional Gradle property note:
+# mobileApiBaseUrl is NOT read from local.properties by this project.
+# Define it in one of these places instead:
+#   1) %USERPROFILE%\.gradle\gradle.properties
+#   2) mobile/gradle.properties (local-only change)
+#   3) Gradle command line: -PmobileApiBaseUrl=http://10.0.2.2:8080/api/v1/

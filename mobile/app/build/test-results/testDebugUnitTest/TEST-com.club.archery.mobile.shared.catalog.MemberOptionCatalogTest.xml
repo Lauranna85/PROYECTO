@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.club.archery.mobile.shared.catalog.MemberOptionCatalogTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-07-21T16:27:50" hostname="GE63VR-7RE" time="0.003">
+  <properties/>
+  <testcase name="traditional auto-fills its own category without extra choice" classname="com.club.archery.mobile.shared.catalog.MemberOptionCatalogTest" time="0.001"/>
+  <testcase name="compound auto-fills its own category without extra choice" classname="com.club.archery.mobile.shared.catalog.MemberOptionCatalogTest" time="0.0"/>
+  <testcase name="recurve keeps only recurve subcategory choices" classname="com.club.archery.mobile.shared.catalog.MemberOptionCatalogTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

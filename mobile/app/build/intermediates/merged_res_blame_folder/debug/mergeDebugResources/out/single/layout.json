@@ -1,0 +1,70 @@
+[
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_fata_ranking_group.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_fata_ranking_group.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_class_session.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_class_session.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_class_session_cancellation_box.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_class_session_cancellation_box.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\activity_main.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\fragment_feature_placeholder.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\fragment_feature_placeholder.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_fata_ranking_entry.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_fata_ranking_entry.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_palmares_result.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_palmares_result.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\fragment_dashboard.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\fragment_dashboard.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_pending_enrollment.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_pending_enrollment.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\fragment_palmares.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\fragment_palmares.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_class_session_student_box.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_class_session_student_box.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\fragment_profile.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\fragment_profile.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\fragment_classes.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\fragment_classes.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\fragment_auth.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\fragment_auth.xml"
+    },
+    {
+        "merged": "com.club.archery.mobile.app-mergeDebugResources-38:/layout/fragment_palmares.xml",
+        "source": "com.club.archery.mobile.app-main-41:/layout/fragment_palmares.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\fragment_reservations.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\fragment_reservations.xml"
+    },
+    {
+        "merged": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-mergeDebugResources-38:\\layout\\item_home_carousel_slide.xml",
+        "source": "C:\\Users\\LauraMSI\\.gradle\\daemon\\8.12\\com.club.archery.mobile.app-main-41:\\layout\\item_home_carousel_slide.xml"
+    }
+]
