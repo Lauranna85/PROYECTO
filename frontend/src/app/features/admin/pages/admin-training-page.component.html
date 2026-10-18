@@ -1,0 +1,152 @@
+<app-section-card
+  eyebrow="Administración"
+  title="Entrenamientos por fecha"
+  description="Revisión administrativa de clases creadas por monitores con eliminación definitiva y trazabilidad diaria."
+>
+  <div class="status-stack">
+    @if (errorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (successMessage(); as message) {
+      <div class="status-box status-box--success" role="status">{{ message }}</div>
+    }
+  </div>
+
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="summary-label">Consulta por fecha</span>
+      <h3>Seleccioná un día para revisar clases creadas por monitores</h3>
+      <p>Este panel no reemplaza el flujo operativo de monitores. Solo sirve para auditar entrenamientos por fecha y eliminarlos definitivamente cuando haga falta.</p>
+    </div>
+
+    <div class="hero-actions">
+      <label class="date-filter">
+        <span>Fecha de consulta</span>
+        <input type="date" [value]="selectedDate()" (input)="updateSelectedDate($any($event.target).value)" />
+      </label>
+
+      <div class="panel-actions">
+        <button type="button" class="secondary-button" [disabled]="selectedDate() === today || isLoading()" (click)="resetSelectedDate()">
+          Volver a hoy
+        </button>
+        <button type="button" class="secondary-button" [disabled]="isLoading()" (click)="loadTrainingClasses()">
+          {{ isLoading() ? 'Actualizando entrenamientos...' : 'Actualizar entrenamientos' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-row">
+    <article class="summary-card">
+      <span class="summary-label">Clases</span>
+      <strong>{{ totals().total }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Solicitudes</span>
+      <strong>{{ totals().requested }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Confirmadas</span>
+      <strong>{{ totals().confirmed }}</strong>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Rechazadas</span>
+      <strong>{{ totals().rejected }}</strong>
+    </article>
+  </section>
+
+  <div class="info-box">
+    <strong>{{ selectedDateLabel() }}</strong>
+    <p>Solo aparecen clases creadas por monitores en la fecha seleccionada. La acción disponible es <strong>eliminación definitiva</strong>: borra la clase y todas sus inscripciones asociadas. Para publicar, gestionar o cancelar clases usá el flujo operativo de <a routerLink="/classes">entrenamiento</a>.</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="status-box status-box--info" aria-live="polite">Cargando entrenamientos...</div>
+  } @else if (trainingClasses().length === 0) {
+    <div class="empty-state">
+      <p>No hay clases creadas por monitores para {{ selectedDateLabel() }}.</p>
+    </div>
+  } @else {
+    <section class="table-panel">
+      <div class="table-panel__header">
+        <div>
+          <span class="summary-label">Entrenamientos del día</span>
+          <strong>{{ trainingClasses().length }} clases visibles</strong>
+        </div>
+        <p>Vista administrativa por monitor, turno, estado e impacto sobre inscripciones.</p>
+      </div>
+
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              <th>Monitor</th>
+              <th>Fecha</th>
+              <th>Turno</th>
+              <th>Arco</th>
+              <th>Estado</th>
+              <th>Inscripciones</th>
+              <th>Notas</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (classSession of trainingClasses(); track classSession.id) {
+              <tr>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ classSession.createdByMonitorName }}</strong>
+                    <span>Clase #{{ classSession.id }}</span>
+                  </div>
+                </td>
+                <td>{{ formatDate(classSession.classDate) }}</td>
+                <td>{{ formatEnum(classSession.timeSlot) }}</td>
+                <td>
+                  <div class="cell-stack">
+                    <strong>{{ formatEnum(classSession.bowType) }}</strong>
+                    <span>{{ formatEnum(classSession.bowCategory) }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <span
+                      class="status-pill"
+                      [class.status-pill--success]="classSession.status === 'PUBLISHED'"
+                      [class.status-pill--muted]="classSession.status !== 'PUBLISHED'"
+                    >
+                      {{ formatEnum(classSession.status) }}
+                    </span>
+                    @if (classSession.cancelledAt) {
+                      <span>Cancelada {{ formatDateTime(classSession.cancelledAt) }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <span>Solicitadas {{ classSession.requestedEnrollments }}</span>
+                    <span>Confirmadas {{ classSession.confirmedEnrollments }}</span>
+                    <span>Rechazadas {{ classSession.rejectedEnrollments }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="cell-stack">
+                    <span>{{ classSession.notes?.trim() || 'Sin notas' }}</span>
+                    @if (classSession.cancellationReason?.trim()) {
+                      <span>Motivo: {{ classSession.cancellationReason }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <button type="button" class="danger-button" [disabled]="isDeleting(classSession.id)" (click)="deleteTrainingClass(classSession)">
+                    {{ isDeleting(classSession.id) ? 'Eliminando...' : 'Eliminar' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</app-section-card>

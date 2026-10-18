@@ -1,0 +1,187 @@
+<app-section-card
+  eyebrow="Palmarés"
+  title="Palmarés del club"
+  description="Rankings FATA, resultados publicados y seguimiento deportivo solo para socios en una sola experiencia."
+>
+  <div class="status-stack">
+    @if (fataListErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+
+    @if (fataRankingErrorMessage(); as message) {
+      <div class="status-box status-box--error" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  <div class="palmares-surface palmares-surface--spaced">
+    <div class="section-heading">
+      <h2>Rankings FATA</h2>
+      <p>
+        Consulta para socios de los rankings sincronizados desde FATA integrada en el recorrido del club, sin un menú separado.
+      </p>
+    </div>
+
+    <div class="page-layout">
+      <section class="panel panel--source-selector">
+        <div class="section-heading">
+          <h3>Fuente del ranking</h3>
+          <p>Elegí una temporada o circuito sin ocupar espacio con tarjetas repetidas.</p>
+        </div>
+
+        @if (isFataSourcesLoading()) {
+          <div class="status-box status-box--info" aria-live="polite">Cargando rankings FATA...</div>
+        } @else if (fataSources().length === 0) {
+          <div class="empty-state">
+            <p>No hay rankings FATA publicados para mostrar.</p>
+          </div>
+        } @else {
+          <div class="source-selector-card">
+            <label class="source-selector-field">
+              Fuente disponible
+              <select
+                [value]="selectedFataSourceCode() ?? ''"
+                [disabled]="isFataRankingLoading()"
+                (change)="handleFataSourceSelection($any($event.target).value)"
+              >
+                <option value="">Seleccioná una fuente</option>
+                @for (source of fataSources(); track source.sourceCode) {
+                  <option [value]="source.sourceCode">{{ fataSourceLabel(source) }}</option>
+                }
+              </select>
+            </label>
+
+            @if (selectedFataSource(); as source) {
+              <p class="card-meta card-meta--centered">
+                <strong>{{ fataSourceLabel(source) }}</strong>
+                ·
+                {{ fataSourceOperationalNote(source) }}
+              </p>
+            }
+          </div>
+        }
+      </section>
+
+      @if (hasSelectedFataSource()) {
+        <section class="panel panel--ranking-results">
+          <div class="section-heading">
+            <h3>Ranking más reciente</h3>
+            <p>Al elegir la fuente vas a ver automáticamente el top 3 de cada categoría y después podés refinar por deportista.</p>
+          </div>
+
+          <form class="filter-grid filter-grid--compact" [formGroup]="fataRankingFilterForm" (ngSubmit)="searchFataRanking()">
+            <label>
+              Buscar deportista
+              <input type="text" formControlName="athleteQuery" placeholder="Nombre y apellidos" />
+            </label>
+
+            <div class="panel-actions panel-actions--tight filter-actions filter-actions--split">
+              <button type="submit" [disabled]="isFataRankingLoading() || !selectedFataSourceCode()">
+                {{ isFataRankingLoading() ? 'Buscando ranking...' : 'Buscar en ranking' }}
+              </button>
+              <button type="button" class="secondary-button" [disabled]="isFataRankingLoading() || !selectedFataSourceCode()" (click)="showFullFataRanking()">
+                Ver ranking completo
+              </button>
+              <button type="button" class="secondary-button" [disabled]="isFataRankingLoading()" (click)="clearFataRankingView()">
+                Limpiar
+              </button>
+            </div>
+          </form>
+
+          @if (isFataRankingLoading()) {
+            <div class="status-box status-box--info" aria-live="polite">Cargando ranking...</div>
+          } @else if (!hasLoadedFataRanking()) {
+            <div class="empty-state">
+              <p>Seleccioná una fuente para mostrar automáticamente el top 3 de cada categoría.</p>
+            </div>
+          } @else if (fataEmptyRankingMessage(); as message) {
+            <div class="empty-state">
+              <p>{{ message }}</p>
+            </div>
+          } @else if (latestFataRanking(); as ranking) {
+            <div class="ranking-summary-card">
+              <div class="ranking-summary-card__header">
+                <div>
+                  <span class="summary-label">Ranking cargado</span>
+                  <h3>{{ selectedFataSourceLabel(ranking.sourceCode) }}</h3>
+                </div>
+
+                <a class="summary-link" [href]="ranking.sourceUrl" target="_blank" rel="noreferrer noopener">Abrir fuente FATA original</a>
+              </div>
+
+              <p class="card-meta">
+                @if (isShowingFullFataRanking()) {
+                  Mostrando el ranking completo de {{ selectedFataSourceLabel(ranking.sourceCode) }} publicado el {{ formatDate(ranking.rankingDate) }}.
+                } @else if (!fataRankingSearchQuery()) {
+                  Mostrando el top 3 de cada categoría de {{ selectedFataSourceLabel(ranking.sourceCode) }} (ranking del {{ formatDate(ranking.rankingDate) }}).
+                } @else {
+                  Mostrando coincidencias para {{ fataRankingSearchQuery() }} en {{ selectedFataSourceLabel(ranking.sourceCode) }} (ranking del {{ formatDate(ranking.rankingDate) }}).
+                }
+              </p>
+            </div>
+
+            @if (fataSearchEmptyMessage(); as message) {
+              <div class="empty-state">
+                <p>{{ message }}</p>
+              </div>
+            } @else {
+              <div class="group-list">
+              @for (group of displayedFataRankingGroups(); track group.category + '-' + group.competitionCategory + '-' + $index) {
+                <article class="group-card">
+                  <div class="group-card__header">
+                    <div>
+                      <span class="summary-label">Grupo</span>
+                      <h3>{{ fataGroupTitle(group) }}</h3>
+                    </div>
+
+                    <span class="group-card__meta">{{ group.entries.length }} deportistas</span>
+                  </div>
+
+                  <p class="card-meta">
+                    {{ group.bowType || 'Arco no informado' }} · {{ group.competitionCategory || 'Categoría no informada' }}
+                  </p>
+
+                  <div class="ranking-table" role="table" [attr.aria-label]="'Clasificación del grupo ' + fataGroupTitle(group)">
+                    <div class="ranking-table__head" role="rowgroup">
+                      <div role="row" class="ranking-table__header-row">
+                        <span role="columnheader">Pos.</span>
+                        <span role="columnheader">Deportista</span>
+                        <span role="columnheader">Club</span>
+                        <span role="columnheader">Puntos</span>
+                      </div>
+                    </div>
+
+                    <div class="ranking-table__body" role="rowgroup">
+                      @for (entry of group.entries; track entry.athleteName + '-' + $index) {
+                        <div role="row" class="ranking-table__row">
+                          <span role="cell" class="ranking-table__position">{{ entry.rankingPosition ?? '—' }}</span>
+                          <span role="cell" class="ranking-table__athlete">{{ entry.athleteName }}</span>
+                          <span role="cell" class="ranking-table__club">{{ entry.clubName || 'No informado' }}</span>
+                          <span role="cell" class="ranking-table__points">{{ entry.points ?? '—' }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </article>
+              }
+              </div>
+            }
+          } @else {
+            <div class="empty-state">
+              <p>Seleccioná una fuente para consultar su ranking.</p>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </div>
+
+  @if (!isAuthenticated()) {
+    <div class="palmares-surface palmares-surface--spaced">
+      <div class="info-box">
+        <strong>Seguimiento para socios</strong>
+        <p>Si sos socio y necesitás avisar participaciones o revisar tus resultados publicados, ingresá con tu cuenta desde este mismo recorrido.</p>
+        <a routerLink="/login">Acceso de socios</a>
+      </div>
+    </div>
+  }
+</app-section-card>

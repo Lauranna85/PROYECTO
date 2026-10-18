@@ -1,0 +1,379 @@
+.status-stack {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.palmares-surface {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.04);
+}
+
+.palmares-surface--spaced {
+  margin-top: 1.5rem;
+}
+
+.section-heading {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.section-heading h2,
+.section-heading h3,
+.section-heading h4,
+.section-heading p,
+.info-box p,
+.info-box strong,
+.card-meta {
+  margin: 0;
+}
+
+.section-heading p,
+.summary-label,
+.card-meta,
+a {
+  color: #64748b;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.filter-actions {
+  grid-column: 1 / -1;
+}
+
+.filter-grid--compact {
+  margin-top: 1rem;
+}
+
+.filter-actions--split {
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  border-radius: 0.9rem;
+  border: 1px solid #cbd5e1;
+  padding: 1rem;
+  font: inherit;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.info-box,
+.status-box {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #f8fafc;
+  border: 1px solid #dbe4f0;
+}
+
+.info-box {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+}
+
+.panel {
+  min-width: 0;
+}
+
+.panel--source-selector {
+  width: min(100%, 46rem);
+  justify-self: center;
+}
+
+.panel--ranking-results {
+  width: 100%;
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.panel-actions--tight {
+  margin-top: 1rem;
+}
+
+button {
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.secondary-button {
+  background: #ffffff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+.status-box {
+  text-align: center;
+  font-weight: 600;
+}
+
+.status-box--info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.status-box--error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.group-list,
+.ranking-table__body {
+  display: grid;
+}
+
+.group-list {
+  gap: 1rem;
+}
+
+.group-list {
+  margin-top: 1rem;
+}
+
+.source-selector-card,
+.ranking-summary-card,
+.group-card {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #f8fafc;
+  border: 1px solid #dbe4f0;
+}
+
+.source-selector-card,
+.ranking-summary-card,
+.group-card,
+.source-selector-field {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.source-selector-card {
+  justify-items: center;
+  text-align: center;
+}
+
+.source-selector-field,
+.source-selector-card .card-meta {
+  width: 100%;
+}
+
+.source-selector-field select {
+  width: 100%;
+}
+
+.source-selector-card .card-meta {
+  text-align: left;
+}
+
+.card-meta--centered {
+  text-align: center !important;
+}
+
+.ranking-summary-card__header,
+.ranking-table__header-row,
+.ranking-table__row {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+}
+
+.ranking-summary-card__header {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.summary-link {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+}
+
+.empty-state {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+.group-card__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: start;
+}
+
+.group-card__header h3 {
+  margin: 0;
+}
+
+.group-card__meta {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.ranking-table {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ranking-table__header-row,
+.ranking-table__row {
+  grid-template-columns: minmax(56px, 72px) minmax(0, 1.7fr) minmax(0, 1.4fr) minmax(90px, 120px);
+}
+
+.ranking-table__head {
+  padding: 0 0.35rem;
+}
+
+.ranking-table__head [role='columnheader'] {
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ranking-table__body {
+  gap: 0.65rem;
+}
+
+.ranking-table__row {
+  padding: 0.9rem 1rem;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.ranking-table__position,
+.ranking-table__points {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ranking-table__athlete {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.ranking-table__club {
+  color: #475569;
+}
+
+.ranking-table__points {
+  text-align: right;
+}
+
+a {
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-actions,
+  .group-card__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ranking-summary-card__header,
+  .ranking-table__header-row,
+  .ranking-table__row {
+    grid-template-columns: 1fr;
+  }
+
+  .ranking-table__head {
+    display: none;
+  }
+
+  .ranking-table__row {
+    gap: 0.35rem;
+  }
+
+  .ranking-table__position::before,
+  .ranking-table__athlete::before,
+  .ranking-table__club::before,
+  .ranking-table__points::before {
+    display: block;
+    margin-bottom: 0.15rem;
+    color: #64748b;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ranking-table__position::before {
+    content: 'Posición';
+  }
+
+  .ranking-table__athlete::before {
+    content: 'Deportista';
+  }
+
+  .ranking-table__club::before {
+    content: 'Club';
+  }
+
+  .ranking-table__points::before {
+    content: 'Puntos';
+  }
+
+  .ranking-table__points {
+    text-align: left;
+  }
+}
