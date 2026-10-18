@@ -10,6 +10,7 @@ import {
   AdminTrainingClassSummary,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
+  AdminMemberDirectoryPage,
   AdminMemberSummary,
   AdminUpdateMemberRequest,
   AdminReservationSummary,
@@ -25,8 +26,8 @@ export class AdminService {
     return firstValueFrom(this.adminApi.listPendingMemberRequests());
   }
 
-  listMembers(query?: string): Promise<AdminMemberSummary[]> {
-    return firstValueFrom(this.adminApi.listMembers(query));
+  listMembers(query?: string, page = 0): Promise<AdminMemberDirectoryPage> {
+    return firstValueFrom(this.adminApi.listMembers(query, page));
   }
 
   updateMember(memberId: number, request: AdminUpdateMemberRequest): Promise<AdminMemberSummary> {

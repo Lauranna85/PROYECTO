@@ -211,5 +211,12 @@
         </tbody>
       </table>
     </div>
+    @if (hasMoreMembers()) {
+      <div class="toolbar-actions">
+        <button type="button" [disabled]="isLoading()" (click)="loadMoreMembers()">
+          {{ isLoading() ? 'Cargando miembros...' : 'Cargar 20 más' }}
+        </button>
+      </div>
+    }
   }
 </app-section-card>

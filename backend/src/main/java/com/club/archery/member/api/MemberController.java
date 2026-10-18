@@ -1,6 +1,7 @@
 package com.club.archery.member.api;
 
 import com.club.archery.member.api.dto.MemberProfileResponse;
+import com.club.archery.member.api.dto.MemberDirectoryPageResponse;
 import com.club.archery.member.api.dto.UpdateCurrentMemberProfileRequest;
 import com.club.archery.member.application.MemberService;
 import com.club.archery.security.AuthenticatedMemberPrincipal;
@@ -13,8 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
+@Validated
 @RequestMapping("/api/v1/members")
 public class MemberController {
 
@@ -30,8 +33,11 @@ public class MemberController {
     }
 
     @GetMapping
-    public java.util.List<MemberProfileResponse> listMembers(@RequestParam(required = false) String q) {
-        return memberService.listMembers(q);
+    public MemberDirectoryPageResponse listMembers(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") @jakarta.validation.constraints.Min(0) int page
+    ) {
+        return memberService.listMembers(q, page);
     }
 
     @PutMapping("/me")

@@ -91,12 +91,16 @@ describe('AdminService', () => {
 
     await expect(summaryPromise).resolves.toMatchObject({ totalMembers: 14, activeMembers: 11, disabledMembers: 2 });
 
-    const membersPromise = adminService.listMembers('Alice Archer');
+    const membersPromise = adminService.listMembers('Alice Archer', 1);
 
-    const membersRequest = httpTestingController.expectOne('/api/v1/members?q=Alice%20Archer');
+    const membersRequest = httpTestingController.expectOne(
+      (request) => request.url === '/api/v1/members'
+        && request.params.get('q') === 'Alice Archer'
+        && request.params.get('page') === '1'
+    );
     expect(membersRequest.request.method).toBe('GET');
-    membersRequest.flush([
-      {
+    membersRequest.flush({
+      items: [{
         id: 7,
         firstName: 'Alice',
         lastName: 'Archer',
@@ -112,10 +116,11 @@ describe('AdminService', () => {
         bowCategory: null,
         competitionCategory: null,
         roles: ['ROLE_STUDENT']
-      }
-    ]);
+      }],
+      hasMore: true
+    });
 
-    await expect(membersPromise).resolves.toHaveLength(1);
+    await expect(membersPromise).resolves.toMatchObject({ hasMore: true, items: [{ id: 7 }] });
 
     const updatePromise = adminService.updateMember(7, {
       firstName: 'Alicia',

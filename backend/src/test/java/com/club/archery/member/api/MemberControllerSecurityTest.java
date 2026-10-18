@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.club.archery.common.api.GlobalExceptionHandler;
 import com.club.archery.member.api.dto.MemberProfileResponse;
+import com.club.archery.member.api.dto.MemberDirectoryPageResponse;
 import com.club.archery.member.application.AdminContactChangeService;
 import com.club.archery.member.application.MemberService;
 import com.club.archery.reservation.api.ReservationAuthorizationService;
@@ -147,16 +148,18 @@ class MemberControllerSecurityTest {
     void listMembersShouldAllowAdmins() throws Exception {
         when(jwtTokenService.extractMemberId("admin-token")).thenReturn(1L);
         when(memberAuthenticationService.loadActivePrincipal(1L)).thenReturn(java.util.Optional.of(adminPrincipal()));
-        when(memberService.listMembers("alice")).thenReturn(List.of(memberProfileResponse()));
+        when(memberService.listMembers("alice", 1)).thenReturn(new MemberDirectoryPageResponse(List.of(memberProfileResponse()), true));
 
         mockMvc.perform(get("/api/v1/members")
                         .queryParam("q", "alice")
+                        .queryParam("page", "1")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer admin-token"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(7))
-                .andExpect(jsonPath("$[0].firstName").value("Alice"));
+                .andExpect(jsonPath("$.items[0].id").value(7))
+                .andExpect(jsonPath("$.items[0].firstName").value("Alice"))
+                .andExpect(jsonPath("$.hasMore").value(true));
 
-        verify(memberService).listMembers("alice");
+        verify(memberService).listMembers("alice", 1);
     }
 
     @Test

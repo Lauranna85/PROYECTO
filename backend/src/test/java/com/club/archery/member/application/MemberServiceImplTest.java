@@ -23,6 +23,7 @@ import com.club.archery.member.domain.MemberType;
 import com.club.archery.member.domain.Role;
 import com.club.archery.member.domain.RoleCode;
 import com.club.archery.member.infrastructure.MemberRepository;
+import com.club.archery.member.infrastructure.MemberDirectoryPage;
 import com.club.archery.member.infrastructure.RoleRepository;
 import com.club.archery.member.mapper.MemberMapper;
 import java.time.LocalDate;
@@ -80,24 +81,32 @@ class MemberServiceImplTest {
     }
 
     @Test
-    void listMembersShouldUseDirectorySearchWhenQueryProvided() {
+    void listMembersShouldReturnTheRequestedDirectoryPageWhenQueryProvided() {
         Member member = sampleMember();
-        when(memberRepository.searchDirectoryByQuery("alice archer")).thenReturn(java.util.List.of(member));
+        when(memberRepository.searchDirectory("alice archer", 0, 20))
+                .thenReturn(new MemberDirectoryPage(java.util.List.of(member), true));
 
-        MemberProfileResponse response = memberService.listMembers("  Alice   Archer ").getFirst();
+        var page = memberService.listMembers("  Alice   Archer ", 0);
+        MemberProfileResponse response = page.items().getFirst();
 
         assertThat(response.lastName()).isEqualTo("Archer");
-        verify(memberRepository).searchDirectoryByQuery("alice archer");
+        assertThat(page.hasMore()).isTrue();
+        verify(memberRepository).searchDirectory("alice archer", 0, 20);
         verify(memberRepository, never()).findAllByOrderByLastNameAscFirstNameAscIdAsc();
     }
 
     @Test
-    void listMembersShouldReturnEmptyListWhenQueryIsBlank() {
-        java.util.List<MemberProfileResponse> response = memberService.listMembers("   ");
+    void listMembersShouldLoadTheFirstPageForBlankQueries() {
+        Member member = sampleMember();
+        when(memberRepository.searchDirectory("", 0, 20))
+                .thenReturn(new MemberDirectoryPage(java.util.List.of(member), false));
 
-        assertThat(response).isEmpty();
+        var response = memberService.listMembers("   ", 0);
+
+        assertThat(response.items()).extracting(MemberProfileResponse::id).containsExactly(7L);
+        assertThat(response.hasMore()).isFalse();
         verify(memberRepository, never()).findAllByOrderByLastNameAscFirstNameAscIdAsc();
-        verify(memberRepository, never()).searchDirectoryByQuery(any());
+        verify(memberRepository).searchDirectory("", 0, 20);
     }
 
     @Test

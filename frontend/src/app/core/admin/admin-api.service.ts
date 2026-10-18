@@ -11,6 +11,7 @@ import {
   AdminTrainingClassSummary,
   AdminMemberActionResponse,
   AdminMemberDirectorySummary,
+  AdminMemberDirectoryPage,
   AdminMemberSummary,
   AdminUpdateMemberRequest,
   AdminReservationSummary,
@@ -27,14 +28,14 @@ export class AdminApiService {
     return this.httpClient.get<PendingMemberRequest[]>(`${this.environment.apiBaseUrl}/admin/member-requests/pending`);
   }
 
-  listMembers(query?: string): Observable<AdminMemberSummary[]> {
-    let params = new HttpParams();
+  listMembers(query?: string, page = 0): Observable<AdminMemberDirectoryPage> {
+    let params = new HttpParams().set('page', page);
 
     if (query?.trim()) {
       params = params.set('q', query.trim());
     }
 
-    return this.httpClient.get<AdminMemberSummary[]>(`${this.environment.apiBaseUrl}/members`, { params });
+    return this.httpClient.get<AdminMemberDirectoryPage>(`${this.environment.apiBaseUrl}/members`, { params });
   }
 
   updateMember(memberId: number, request: AdminUpdateMemberRequest): Observable<AdminMemberSummary> {

@@ -6,4 +6,6 @@ import java.util.List;
 public interface MemberDirectorySearchRepository {
 
     List<Member> searchDirectoryByQuery(String query);
+
+    MemberDirectoryPage searchDirectory(String query, int page, int pageSize);
 }

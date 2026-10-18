@@ -6,6 +6,7 @@ import com.club.archery.member.api.dto.AdminMemberDirectorySummaryResponse;
 import com.club.archery.member.api.dto.AdminUpdateMemberRequest;
 import com.club.archery.member.api.dto.MemberRequestDecisionResponse;
 import com.club.archery.member.api.dto.MemberProfileResponse;
+import com.club.archery.member.api.dto.MemberDirectoryPageResponse;
 import com.club.archery.member.api.dto.PendingMemberRequestResponse;
 import com.club.archery.member.api.dto.UpdateCurrentMemberProfileRequest;
 import com.club.archery.member.domain.AccountStatus;
@@ -26,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MemberServiceImpl implements MemberService {
+
+    private static final int MEMBER_DIRECTORY_PAGE_SIZE = 20;
 
     private final MemberRepository memberRepository;
     private final MemberMapper memberMapper;
@@ -54,18 +57,14 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<MemberProfileResponse> listMembers(String query) {
+    public MemberDirectoryPageResponse listMembers(String query, int page) {
         String normalizedQuery = normalizeQuery(query);
+        var result = memberRepository.searchDirectory(normalizedQuery, page, MEMBER_DIRECTORY_PAGE_SIZE);
 
-        if (normalizedQuery.isEmpty()) {
-            return List.of();
-        }
-
-        List<Member> members = memberRepository.searchDirectoryByQuery(normalizedQuery);
-
-        return members.stream()
-                .map(memberMapper::toProfileResponse)
-                .toList();
+        return new MemberDirectoryPageResponse(
+                result.members().stream().map(memberMapper::toProfileResponse).toList(),
+                result.hasMore()
+        );
     }
 
     @Override

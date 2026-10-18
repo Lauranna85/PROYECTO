@@ -5,6 +5,7 @@ import com.club.archery.member.api.dto.AdminMemberDirectorySummaryResponse;
 import com.club.archery.member.api.dto.AdminMemberActionResponse;
 import com.club.archery.member.api.dto.AdminUpdateMemberRequest;
 import com.club.archery.member.api.dto.MemberProfileResponse;
+import com.club.archery.member.api.dto.MemberDirectoryPageResponse;
 import com.club.archery.member.api.dto.UpdateCurrentMemberProfileRequest;
 import com.club.archery.member.api.dto.PendingMemberRequestResponse;
 import java.util.List;
@@ -13,7 +14,7 @@ public interface MemberService {
 
     MemberProfileResponse getCurrentMember(Long memberId);
 
-    List<MemberProfileResponse> listMembers(String query);
+    MemberDirectoryPageResponse listMembers(String query, int page);
 
     MemberProfileResponse updateCurrentMember(Long memberId, UpdateCurrentMemberProfileRequest request);
 

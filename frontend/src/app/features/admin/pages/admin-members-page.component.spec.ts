@@ -13,8 +13,8 @@ describe('AdminMembersPageComponent', () => {
   const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
   beforeEach(() => {
-    listMembers.mockImplementation(async (query?: string) => [
-      {
+    listMembers.mockImplementation(async (query?: string, page = 0) => ({
+      items: [{
         id: 7,
         firstName: query === 'LIC-7' ? 'Lucía' : 'Alice',
         lastName: query === 'LIC-7' ? 'Licencia' : 'Archer',
@@ -30,8 +30,9 @@ describe('AdminMembersPageComponent', () => {
         bowCategory: null,
         competitionCategory: null,
         roles: ['ROLE_STUDENT']
-      }
-    ]);
+      }],
+      hasMore: page === 0
+    }));
 
     updateMember.mockImplementation(async (memberId: number, request: Record<string, string>) => ({
       id: memberId,
@@ -81,13 +82,16 @@ describe('AdminMembersPageComponent', () => {
     return fixture;
   }
 
-  it('waits for an explicit search before loading members', async () => {
+  it('loads the first alphabetical directory page on initialization', async () => {
     const fixture = await createComponent();
     const submitButton = fixture.debugElement.query(By.css('button[type="submit"]')).nativeElement as HTMLButtonElement;
 
-    expect(listMembers).not.toHaveBeenCalled();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(listMembers).toHaveBeenCalledWith('', 0);
     expect(submitButton.disabled).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('Usá el buscador para localizar miembros concretos');
+    expect(fixture.nativeElement.textContent).toContain('Alice Archer');
   });
 
   it('submits the query to the backend and renders matching members', async () => {
@@ -103,7 +107,7 @@ describe('AdminMembersPageComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(listMembers).toHaveBeenCalledWith('LIC-7');
+    expect(listMembers).toHaveBeenCalledWith('LIC-7', 0);
     expect(consoleLog).toHaveBeenCalledWith('[AdminMembersPage] search triggered', expect.objectContaining({ normalizedQuery: 'LIC-7' }));
     expect(consoleLog).toHaveBeenCalledWith('[AdminMembersPage] request success', expect.objectContaining({ normalizedQuery: 'LIC-7', resultCount: 1 }));
     expect(fixture.nativeElement.textContent).toContain('Lucía Licencia');
@@ -119,7 +123,7 @@ describe('AdminMembersPageComponent', () => {
     fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
     await fixture.whenStable();
 
-    expect(listMembers).toHaveBeenCalledWith('Alice Archer');
+    expect(listMembers).toHaveBeenCalledWith('Alice Archer', 0);
   });
 
   it('blocks empty searches and keeps the backend untouched', async () => {
@@ -129,7 +133,7 @@ describe('AdminMembersPageComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(listMembers).not.toHaveBeenCalled();
+    expect(listMembers).toHaveBeenCalledTimes(1);
     expect(consoleWarn).toHaveBeenCalledWith('[AdminMembersPage] search blocked because query is empty after normalization');
     expect(fixture.nativeElement.textContent).toContain('Ingresá un nombre, apellido, correo o número de licencia');
   });
@@ -143,7 +147,119 @@ describe('AdminMembersPageComponent', () => {
     fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
     await fixture.whenStable();
 
-    expect(listMembers).toHaveBeenCalledWith('monitor1');
+    expect(listMembers).toHaveBeenCalledWith('monitor1', 0);
+  });
+
+  it('renders 20 distinct members, appends the remaining page, and hides the exhausted load-more button', async () => {
+    const memberPage = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, offset) => {
+      const id = start + offset;
+      return {
+        id,
+        firstName: `Member ${id}`,
+        lastName: 'Archer',
+        email: `member-${id}@example.com`,
+        phone: '555-0101',
+        birthDate: '2000-01-01',
+        dni: `DNI-${id}`,
+        licenseNumber: `LIC-${id}`,
+        licenseExpiryDate: '2030-06-01',
+        accountStatus: 'ACTIVE',
+        memberType: 'STUDENT',
+        bowType: null,
+        bowCategory: null,
+        competitionCategory: null,
+        roles: ['ROLE_STUDENT']
+      };
+    });
+    listMembers.mockImplementation(async (_query?: string, page = 0) => page === 0
+      ? { items: memberPage(1, 20), hasMore: true }
+      : { items: memberPage(21, 21), hasMore: false });
+
+    const fixture = await createComponent();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const renderedInitialMembers = Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLTableRowElement[];
+    expect(renderedInitialMembers).toHaveLength(20);
+    expect(new Set(renderedInitialMembers.map((row) => row.textContent?.match(/Member \d+/)?.[0])).size).toBe(20);
+
+    const loadMoreButton = Array.from(fixture.nativeElement.querySelectorAll('button'))
+      .find((button) => (button as HTMLButtonElement).textContent?.includes('Cargar 20 más')) as HTMLButtonElement | undefined;
+    expect(loadMoreButton).toBeDefined();
+    loadMoreButton!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(listMembers).toHaveBeenCalledWith('', 1);
+    const renderedAllMembers = Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLTableRowElement[];
+    expect(renderedAllMembers).toHaveLength(21);
+    expect(new Set(renderedAllMembers.map((row) => row.textContent?.match(/Member \d+/)?.[0])).size).toBe(21);
+    expect(Array.from(fixture.nativeElement.querySelectorAll('button'))
+      .some((button) => (button as HTMLButtonElement).textContent?.includes('Cargar 20 más'))).toBe(false);
+  });
+
+  it('deduplicates appended pages and replaces pagination state when a new search starts', async () => {
+    const member = (id: number, firstName: string) => ({
+      id,
+      firstName,
+      lastName: 'Archer',
+      email: `${id}@example.com`,
+      phone: '555-0101',
+      birthDate: '2000-01-01',
+      dni: `DNI-${id}`,
+      licenseNumber: `LIC-${id}`,
+      licenseExpiryDate: '2030-06-01',
+      accountStatus: 'ACTIVE',
+      memberType: 'STUDENT',
+      bowType: null,
+      bowCategory: null,
+      competitionCategory: null,
+      roles: ['ROLE_STUDENT']
+    });
+    listMembers.mockImplementation(async (query = '', page = 0) => {
+      if (query === 'Lucía') {
+        return { items: [member(9, 'Lucía')], hasMore: false };
+      }
+
+      return page === 0
+        ? { items: [member(1, 'Alice'), member(2, 'Bruno')], hasMore: true }
+        : { items: [member(2, 'Bruno'), member(3, 'Carla')], hasMore: true };
+    });
+
+    const fixture = await createComponent();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const loadMoreButton = () => Array.from(fixture.nativeElement.querySelectorAll('button'))
+      .find((button) => (button as HTMLButtonElement).textContent?.includes('Cargar 20 más')) as HTMLButtonElement | undefined;
+    loadMoreButton()!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(listMembers).toHaveBeenCalledWith('', 1);
+    expect(Array.from(fixture.nativeElement.querySelectorAll('tbody tr'))).toHaveLength(3);
+    expect(fixture.nativeElement.textContent).toContain('Alice Archer');
+    expect(fixture.nativeElement.textContent).toContain('Bruno Archer');
+    expect(fixture.nativeElement.textContent).toContain('Carla Archer');
+
+    ((fixture.componentInstance as unknown) as { searchControl: { setValue: (value: string) => void } }).searchControl.setValue('Lucía');
+    fixture.detectChanges();
+    fixture.debugElement.query(By.css('.search-panel')).triggerEventHandler('submit', submitEvent);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      currentPage: () => number;
+      hasMoreMembers: () => boolean;
+    };
+    expect(listMembers).toHaveBeenCalledWith('Lucía', 0);
+    expect(component.currentPage()).toBe(0);
+    expect(component.hasMoreMembers()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Lucía Archer');
+    expect(fixture.nativeElement.textContent).not.toContain('Alice Archer');
+    expect(fixture.nativeElement.textContent).not.toContain('Bruno Archer');
+    expect(fixture.nativeElement.textContent).not.toContain('Carla Archer');
+    expect(loadMoreButton()).toBeUndefined();
   });
 
   it('opens the edit flow and persists member changes', async () => {

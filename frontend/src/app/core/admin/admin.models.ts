@@ -32,6 +32,11 @@ export interface AdminMemberSummary {
   roles: string[];
 }
 
+export interface AdminMemberDirectoryPage {
+  items: AdminMemberSummary[];
+  hasMore: boolean;
+}
+
 export type AdminEditableAccountStatus = 'ACTIVE' | 'DISABLED';
 
 export interface AdminUpdateMemberRequest {

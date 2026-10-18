@@ -52,6 +52,8 @@ export class AdminMembersPageComponent {
   protected readonly isLoading = signal(false);
   protected readonly hasSearched = signal(false);
   protected readonly appliedQuery = signal('');
+  protected readonly currentPage = signal(0);
+  protected readonly hasMoreMembers = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
   protected readonly editingMemberId = signal<number | null>(null);
@@ -103,6 +105,7 @@ export class AdminMembersPageComponent {
     this.editForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.syncBowCategoryField(this.editForm.controls.bowType.getRawValue());
     });
+    void this.loadMembers('', 0);
   }
 
   protected async searchMembers(): Promise<void> {
@@ -125,7 +128,7 @@ export class AdminMembersPageComponent {
 
     this.appliedQuery.set(query);
     this.hasSearched.set(true);
-    await this.loadMembers(query);
+    await this.loadMembers(query, 0);
   }
 
   protected clearSearch(): void {
@@ -134,12 +137,14 @@ export class AdminMembersPageComponent {
     this.members.set([]);
     this.hasSearched.set(false);
     this.appliedQuery.set('');
+    this.currentPage.set(0);
+    this.hasMoreMembers.set(false);
     this.errorMessage.set(null);
     this.successMessage.set(null);
     this.closeEditFlow();
   }
 
-  protected async loadMembers(query: string = this.appliedQuery()): Promise<void> {
+  protected async loadMembers(query: string = this.appliedQuery(), page = 0, append = false): Promise<void> {
     const normalizedQuery = this.normalizeQuery(query);
 
     console.log('[AdminMembersPage] preparing member request', {
@@ -148,33 +153,42 @@ export class AdminMembersPageComponent {
       appliedQuery: this.appliedQuery()
     });
 
-    if (!normalizedQuery) {
-      console.warn('[AdminMembersPage] request skipped because normalized query is empty');
-      return;
-    }
-
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
     try {
       console.log('[AdminMembersPage] request start', { normalizedQuery });
-      const members = await this.adminService.listMembers(normalizedQuery);
+      const response = await this.adminService.listMembers(normalizedQuery, page);
       console.log('[AdminMembersPage] request success', {
         normalizedQuery,
-        resultCount: members.length
+        resultCount: response.items.length
       });
-      this.members.set(members);
+      this.members.update((members) => append ? this.appendUniqueMembers(members, response.items) : response.items);
+      this.currentPage.set(page);
+      this.hasMoreMembers.set(response.hasMore);
+      this.hasSearched.set(true);
       this.closeEditFlow();
     } catch (error) {
       console.error('[AdminMembersPage] request error', {
         normalizedQuery,
         error
       });
-      this.members.set([]);
+      if (!append) {
+        this.members.set([]);
+        this.hasMoreMembers.set(false);
+      }
       this.errorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar el directorio de miembros en este momento.' }));
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  protected async loadMoreMembers(): Promise<void> {
+    if (!this.hasMoreMembers() || this.isLoading()) {
+      return;
+    }
+
+    await this.loadMembers(this.appliedQuery(), this.currentPage() + 1, true);
   }
 
   protected openEditFlow(member: AdminMemberSummary): void {
@@ -299,6 +313,22 @@ export class AdminMembersPageComponent {
 
   private normalizeQuery(query: string): string {
     return query.trim().replace(/\s+/g, ' ');
+  }
+
+  private appendUniqueMembers(
+    existingMembers: readonly AdminMemberSummary[],
+    incomingMembers: readonly AdminMemberSummary[]
+  ): AdminMemberSummary[] {
+    const memberIds = new Set(existingMembers.map((member) => member.id));
+
+    return [...existingMembers, ...incomingMembers.filter((member) => {
+      if (memberIds.has(member.id)) {
+        return false;
+      }
+
+      memberIds.add(member.id);
+      return true;
+    })];
   }
 
   private resolveEditableAccountStatus(accountStatus: string): AdminEditableAccountStatus {
