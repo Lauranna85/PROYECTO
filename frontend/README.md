@@ -1,16 +1,16 @@
-# Frontend
+# Aplicación web
 
-Angular standalone frontend foundation for the archery club platform.
+Interfaz de la plataforma del club de tiro con arco, desarrollada con componentes independientes de Angular.
 
-## Stack
+## Tecnologías
 
 - Angular 22
-- Standalone components
+- Componentes independientes
 - Angular Router
 - Angular HttpClient
 - SCSS
 
-## Project structure
+## Estructura del proyecto
 
 ```text
 src/
@@ -30,68 +30,67 @@ src/
 └─ environments/
 ```
 
-## Backend configuration
+## Configuración de la API
 
-The frontend reads the backend base URL from the Angular environment files:
+La aplicación obtiene la URL base de la API de los archivos de entorno de Angular:
 
 - `src/environments/environment.ts`
 - `src/environments/environment.development.ts`
 
-Default value:
+Valor predeterminado:
 
 ```ts
 /api/v1
 ```
 
-For local host-based development, `ng serve` proxies `/api` to `http://localhost:8080` through `proxy.conf.json`.
-For the Docker stack, Nginx proxies `/api` to the backend container.
+Durante el desarrollo local, `ng serve` reenvía las solicitudes de `/api` a `http://localhost:8080` según la configuración de `proxy.conf.json`.
+En Docker, Nginx reenvía estas solicitudes al contenedor del servidor.
 
-## Run locally
+## Ejecución local
 
 ```bash
 npm install
 npm start
 ```
 
-Open `http://localhost:4200/`.
+Abre `http://localhost:4200/`.
 
-The dev server proxies API calls to the backend running on `http://localhost:8080`.
+El servidor de desarrollo reenvía las solicitudes de la API al servidor que se ejecuta en `http://localhost:8080`.
 
-## Run with Docker
+## Ejecución con Docker
 
-From the repository root:
+Desde la raíz del repositorio, ejecuta los siguientes comandos. Omite el primero si ya tienes `.env` o no dispones de una plantilla `.env.example` en la raíz. Comprueba los valores de `.env` antes de iniciar los servicios.
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-Then open `http://localhost:4200/`.
+A continuación, abre `http://localhost:4200/`.
 
-## Build
+## Compilación
 
 ```bash
 npm run build
 ```
 
-## Current scope
+## Funciones disponibles
 
-This frontend currently provides:
+La aplicación web incluye:
 
-- app shell and navigation
-- real login against `POST /api/v1/auth/login`
-- persisted auth session in local storage
-- bearer token interceptor for backend API requests
-- authenticated member bootstrap from `GET /api/v1/members/me`
-- environment-based API configuration
-- reusable base UI section card
-- backend refresh/logout integration
+- Estructura principal y navegación.
+- Inicio de sesión mediante `POST /api/v1/auth/login`.
+- Conservación de la sesión en el almacenamiento local.
+- Interceptor que añade el token de tipo `Bearer` a las solicitudes de la API.
+- Carga inicial del perfil del miembro autenticado mediante `GET /api/v1/members/me`.
+- Configuración de la API por entorno.
+- Tarjeta reutilizable para las secciones de la interfaz.
+- Renovación y cierre de sesión a través de la API.
 
-## Authentication flow
+## Autenticación
 
-- Login lives at `/login`.
-- On successful login, the frontend stores the returned tokens and immediately fetches `/members/me`.
-- Protected routes currently redirect unauthenticated users to `/login?redirectTo=...`.
-- The persisted session is rehydrated on application startup and validated by refetching `/members/me`.
-
-- Refresh uses `POST /api/v1/auth/refresh` and logout uses `POST /api/v1/auth/logout`.
+- La página de inicio de sesión se encuentra en `/login`.
+- Al iniciar sesión, la aplicación guarda los tokens recibidos y consulta de inmediato `/members/me`.
+- Las rutas protegidas redirigen a los usuarios no autenticados a `/login?redirectTo=...`.
+- Al abrir la aplicación, se recupera la sesión guardada y se valida con una nueva consulta a `/members/me`.
+- La sesión se renueva mediante `POST /api/v1/auth/refresh` y se cierra mediante `POST /api/v1/auth/logout`.

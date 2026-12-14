@@ -1,69 +1,69 @@
-# Android local setup guide
+# Configuración local de la aplicación Android
 
-Esta carpeta contiene el proyecto Android nativo (`Kotlin + XML`, un solo módulo `app`) para la app mobile del club.
+Esta carpeta contiene la aplicación nativa del club para Android. Utiliza Kotlin y XML en un único módulo, `app`.
 
-## Estado honesto
+## Requisitos de compilación
 
-El proyecto quedó **preparado para que lo abras y termines de configurar localmente**, pero **no fue compilado en este entorno** porque acá faltan herramientas reales de Android:
+El proyecto se puede abrir en Android Studio. La compilación no se verificó en el entorno original de desarrollo. Antes de compilar, comprueba los siguientes requisitos:
 
-- no hay Gradle CLI disponible
-- no hay Gradle Wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/*`)
-- no hay Android SDK verificado (`sdkmanager`, `adb`)
+- JDK 17 para ejecutar Gradle.
+- Gradle Wrapper, incluido en este repositorio (`gradlew`, `gradlew.bat` y `gradle/wrapper/*`).
+- Android SDK y las herramientas `sdkmanager` y `adb`.
 
-O sea: el repo quedó mejor documentado y listo para bootstrap local, pero la compilación real todavía depende de tu máquina.
+El Gradle Wrapper permite ejecutar la versión de Gradle del proyecto sin instalar Gradle por separado.
 
-## Quick path
+## Inicio rápido
 
-1. Abrí `D:\PROYECTO\mobile` en Android Studio.
-2. Usá **JDK 17** para Gradle.
-3. Instalá **Android SDK Platform 35** y aceptá las licencias que pida Android Studio.
-4. Creá un `local.properties` real a partir de `local.properties.example`.
-5. Sincronizá el proyecto.
-6. Definí `mobileApiBaseUrl` según uses emulador o dispositivo físico.
-7. Ejecutá el módulo `app`.
+1. Abre la carpeta `mobile/` en Android Studio.
+2. Usa **JDK 17** para Gradle.
+3. Instala **Android SDK Platform 35** y acepta las licencias que solicite Android Studio.
+4. Crea `local.properties` a partir de `local.properties.example`.
+5. Sincroniza el proyecto.
+6. Configura `mobileApiBaseUrl` según utilices un emulador o un dispositivo físico.
+7. Ejecuta el módulo `app`.
 
-## Project facts you need locally
+## Datos del proyecto
 
-| Topic | Value |
+| Parámetro | Valor |
 |-------|-------|
-| Android Gradle Plugin | `8.5.2` |
-| Kotlin plugin | `2.0.21` |
+| Android Gradle Plugin | `8.10.1` |
+| Complemento de Kotlin | `2.0.21` |
 | compileSdk | `35` |
 | targetSdk | `35` |
 | minSdk | `26` |
 | Java / JDK | `17` |
-| Module | `app` |
-| Default backend URL | `http://10.0.2.2:8080/api/v1/` |
+| Módulo | `app` |
+| URL predeterminada de la API | `http://10.0.2.2:8080/api/v1/` |
 
-## Local setup in Android Studio
+## Configuración local en Android Studio
 
-### 1) Open the correct folder
+### 1) Abrir la carpeta del proyecto
 
-Abrí **`mobile/`** como proyecto raíz, no el repo completo como proyecto Android.
+Abre **`mobile/`** como carpeta raíz del proyecto Android, no el repositorio completo.
 
-### 2) Configure the JDK
+### 2) Configurar el JDK
 
-En Android Studio verificá que Gradle use **JDK 17**.
+En Android Studio, comprueba que Gradle utilice **JDK 17**.
 
-Si Android Studio te pregunta por el Gradle JDK, elegí uno de estos:
+Si Android Studio solicita el JDK para Gradle, selecciona una de estas opciones:
 
-- Embedded JDK 17 de Android Studio, o
-- una instalación local de JDK 17
+- El JDK 17 integrado en Android Studio, si está disponible.
+- Una instalación local de JDK 17.
 
-### 3) Install the required SDK components
+### 3) Instalar los componentes necesarios del SDK
 
-En **SDK Manager**, asegurate de tener como mínimo:
+En **SDK Manager**, comprueba que estén instalados, como mínimo, los siguientes componentes:
 
 - **Android SDK Platform 35**
 - **Android SDK Build-Tools** compatibles con API 35
 - **Android SDK Platform-Tools**
-- **Android Emulator** (si vas a usar emulador)
+- **Android Emulator** (si vas a utilizar un emulador)
 
-Si Android Studio te propone componentes extra durante el sync, instalalos.
+Si Android Studio propone instalar componentes adicionales durante la sincronización, instálalos.
 
-### 4) Create `local.properties`
+### 4) Crear `local.properties`
 
-Copiá `local.properties.example` a `local.properties` y ajustá `sdk.dir` a tu máquina.
+Copia `local.properties.example` en `local.properties` y ajusta `sdk.dir` a la ubicación del SDK en tu equipo.
 
 Ejemplos típicos en Windows:
 
@@ -79,39 +79,39 @@ sdk.dir=D\\:\\Android\\Sdk
 
 `local.properties` ya está ignorado por Git.
 
-### 5) Sync the project
+### 5) Sincronizar el proyecto
 
 Después de abrir el proyecto:
 
-- dejá que Android Studio haga el primer sync
-- si Android Studio ofrece generar archivos auxiliares locales, aceptá
-- si pide actualizar índices o descargar dependencias, dejalo terminar
+- Espera a que Android Studio complete la primera sincronización.
+- Si ofrece generar archivos auxiliares locales, acepta.
+- Si necesita actualizar índices o descargar dependencias, espera a que termine.
 
-## Backend URL: emulator vs physical device
+## URL de la API según el dispositivo
 
-La app usa `BuildConfig.API_BASE_URL` y hoy toma el valor desde la propiedad Gradle `mobileApiBaseUrl`.
+La aplicación obtiene `BuildConfig.API_BASE_URL` de la propiedad `mobileApiBaseUrl` de Gradle.
 
-### Default behavior
+### Configuración predeterminada
 
-Si no configurás nada, el proyecto usa:
+Si no defines esta propiedad, el proyecto utiliza:
 
 ```text
 http://10.0.2.2:8080/api/v1/
 ```
 
-Eso funciona para el **emulador Android estándar**, donde `10.0.2.2` apunta a la máquina host.
+En el **emulador estándar de Android**, `10.0.2.2` hace referencia al equipo en el que se ejecuta el emulador.
 
-### If you use the Android emulator
+### Emulador de Android
 
-Usá normalmente:
+Utiliza la siguiente configuración:
 
 ```properties
 mobileApiBaseUrl=http://10.0.2.2:8080/api/v1/
 ```
 
-### If you use a physical device
+### Dispositivo físico
 
-`10.0.2.2` **NO sirve** en un teléfono real. Tenés que usar la IP LAN de la PC donde corre el backend, por ejemplo:
+La dirección `10.0.2.2` **no sirve para conectar un teléfono físico al servidor local**. Usa la dirección IP del equipo que ejecuta el servidor en la red local. Por ejemplo:
 
 ```properties
 mobileApiBaseUrl=http://192.168.1.20:8080/api/v1/
@@ -119,17 +119,17 @@ mobileApiBaseUrl=http://192.168.1.20:8080/api/v1/
 
 Requisitos importantes:
 
-- el backend tiene que escuchar en una interfaz accesible desde la red local
-- el teléfono y la PC tienen que estar en la misma red
-- firewall/antivirus no debe bloquear el puerto `8080`
+- El servidor debe escuchar en una interfaz accesible desde la red local.
+- El teléfono y el equipo deben estar conectados a la misma red.
+- Ni el cortafuegos ni el antivirus deben bloquear el puerto `8080`.
 
-### Where to define `mobileApiBaseUrl`
+### Dónde definir `mobileApiBaseUrl`
 
-Podés definirlo de cualquiera de estas maneras:
+Puedes definir esta propiedad de las siguientes formas:
 
-1. En tu `~/.gradle/gradle.properties`
-2. Temporalmente en `mobile/gradle.properties` local
-3. Desde Android Studio / Gradle command line como propiedad `-PmobileApiBaseUrl=...`
+1. En `~/.gradle/gradle.properties`.
+2. De forma temporal en la copia local de `mobile/gradle.properties`.
+3. Desde Android Studio o la línea de comandos de Gradle, mediante la opción `-PmobileApiBaseUrl=...`.
 
 Ejemplo en `~/.gradle/gradle.properties`:
 
@@ -137,17 +137,17 @@ Ejemplo en `~/.gradle/gradle.properties`:
 mobileApiBaseUrl=http://10.0.2.2:8080/api/v1/
 ```
 
-## Recommended emulator settings
+## Configuración recomendada del emulador
 
-Si querés minimizar problemas de red, usá un AVD con:
+Para reducir los problemas de red, utiliza un dispositivo virtual de Android (AVD) con:
 
-- API 35 si está disponible, o una imagen reciente compatible
-- Google APIs image
-- acceso a internet habilitado
+- API 35, si está disponible, o una imagen reciente compatible.
+- Una imagen del sistema con las API de Google.
+- Acceso a Internet habilitado.
 
-Después de iniciar el emulador, verificá que el backend local realmente esté corriendo antes de probar login, clases, reservas o palmarés.
+Después de iniciar el emulador, comprueba que el servidor local esté en ejecución antes de probar el inicio de sesión, las clases, las reservas o el palmarés.
 
-## Package structure
+## Estructura de paquetes
 
 ```text
 app/src/main/java/com/club/archery/mobile
@@ -166,28 +166,28 @@ app/src/main/java/com/club/archery/mobile
    └─ model/
 ```
 
-## What still blocks verification from this environment
+## Comprobaciones antes de compilar
 
-No puedo afirmar que compile acá porque faltan herramientas que no existen en este entorno:
+La presencia de los archivos del proyecto no garantiza que el entorno local esté listo. Comprueba lo siguiente:
 
-- no hay `gradlew` / `gradlew.bat`
-- no hay distribución de Gradle validada en repo
-- no hay Android SDK confirmado
-- no hay `adb` para ejecutar en emulador/dispositivo
-- no hay manera verificable de correr `assembleDebug` o `installDebug`
+- Puedes ejecutar `gradlew` o `gradlew.bat` desde `mobile/`.
+- La distribución de Gradle indicada por el proyecto está disponible.
+- Android Studio reconoce el SDK.
+- `adb` detecta el emulador o dispositivo físico.
+- Puedes ejecutar `assembleDebug` para compilar e `installDebug` para instalar la aplicación de depuración.
 
-## What you should do locally
+## Resumen de la configuración local
 
-1. Abrí `mobile/` en Android Studio.
-2. Configurá JDK 17.
-3. Instalá SDK Platform 35 + Platform-Tools + Emulator.
-4. Creá `local.properties` real.
-5. Configurá `mobileApiBaseUrl` según emulador o dispositivo.
-6. Hacé sync.
-7. Corré `app` en un emulador o teléfono.
+1. Abre `mobile/` en Android Studio.
+2. Configura JDK 17.
+3. Instala SDK Platform 35, Platform-Tools y Emulator.
+4. Crea `local.properties` con la ruta del SDK.
+5. Ajusta `mobileApiBaseUrl` para el emulador o dispositivo físico.
+6. Sincroniza el proyecto.
+7. Ejecuta `app` en un emulador o teléfono.
 
-## Notes
+## Notas
 
-- `android:usesCleartextTraffic="true"` ya está habilitado porque el backend local actual usa HTTP durante desarrollo.
-- El valor default de backend favorece emulador Android, no dispositivo físico.
-- Si más adelante querés compilar por CLI fuera de Android Studio, vas a necesitar agregar o regenerar un **Gradle Wrapper real** desde una máquina que sí tenga Gradle instalado.
+- La opción `android:usesCleartextTraffic="true"` permite utilizar HTTP durante el desarrollo local.
+- La URL predeterminada de la API está pensada para el emulador de Android, no para dispositivos físicos.
+- Para compilar desde la línea de comandos sin abrir Android Studio, utiliza el Gradle Wrapper incluido en `mobile/`.

@@ -1,23 +1,23 @@
-# Archery Club Platform
+# Archery Club Platform: gestión de un club de tiro con arco
 
-## Local Docker stack
+## Entorno local con Docker
 
-This repository now includes a practical local Docker stack for:
+El entorno local incluye tres servicios:
 
 - MySQL
-- Spring Boot backend
-- Angular frontend web
+- Servidor con Spring Boot
+- Aplicación web con Angular
 
-### Verified status in this environment
+### Comprobaciones realizadas en el entorno de desarrollo
 
-- Verified: `docker compose config` succeeds for the root `compose.yaml`.
-- Verified: backend packaging succeeds with `mvn -q -DskipTests package` in `backend/`.
-- Verified: frontend production build succeeds with `npm run build` in `frontend/`.
-- Not verified here: `docker compose up --build`, because Docker daemon access is not available in this environment.
+- `docker compose config` validó el archivo `compose.yaml` de la raíz.
+- En `backend/`, `mvn -q -DskipTests package` generó el paquete del servidor sin ejecutar las pruebas.
+- En `frontend/`, `npm run build` compiló la aplicación web para producción.
+- No se comprobó `docker compose up --build` porque el servicio de Docker no estaba disponible en ese entorno.
 
-### Run locally
+### Ejecución local
 
-1. Copy the local stack environment file:
+1. Revisa el archivo `.env` de la raíz. Si ya existe, pasa al paso 2. Solo si dispones de una plantilla `.env.example` en la raíz y necesitas crear `.env`, usa uno de estos comandos:
 
 ```bash
 cp .env.example .env
@@ -29,39 +29,39 @@ PowerShell:
 Copy-Item .env.example .env
 ```
 
-2. Replace at least these placeholder values in `.env`:
+2. Configura al menos las siguientes variables en `.env` con valores locales propios:
 
 - `MYSQL_PASSWORD`
 - `MYSQL_ROOT_PASSWORD`
 - `APP_SECURITY_JWT_SECRET`
 
-3. Start the stack from the repository root:
+3. Inicia los servicios desde la raíz del repositorio:
 
 ```bash
 docker compose up --build
 ```
 
-4. Open the app:
+4. Accede a los servicios:
 
-- frontend: `http://localhost:4200`
-- backend API: `http://localhost:8080/api/v1`
+- Aplicación web: `http://localhost:4200`
+- API del servidor: `http://localhost:8080/api/v1`
 - MySQL: `localhost:3306`
 
-5. Stop the stack:
+5. Para detener todos los servicios:
 
 ```bash
 docker compose down
 ```
 
-6. Remove containers and database volume for a clean reset:
+6. Para empezar de cero, elimina los contenedores y el volumen de la base de datos. **Esta operación borra los datos locales de MySQL**:
 
 ```bash
 docker compose down -v
 ```
 
-## Notes
+## Notas
 
-- The frontend uses `/api/v1` relative requests and the local web server proxies them to the backend container.
-- The backend keeps direct port exposure on `8080` so you can still hit the API outside the frontend.
-- `APP_FATA_AUTO_SYNC_ENABLED` defaults to `false` in the local Docker stack to avoid background external sync noise during local development.
-- Mobile is intentionally out of scope for this Docker setup.
+- La aplicación web envía solicitudes a la ruta relativa `/api/v1`. El servidor web local las reenvía al contenedor de Spring Boot.
+- La API también está disponible directamente en el puerto `8080`, sin pasar por la aplicación web.
+- En el entorno local de Docker, `APP_FATA_AUTO_SYNC_ENABLED` vale `false` de forma predeterminada para evitar la sincronización externa en segundo plano durante el desarrollo.
+- Esta configuración de Docker no incluye la aplicación móvil.

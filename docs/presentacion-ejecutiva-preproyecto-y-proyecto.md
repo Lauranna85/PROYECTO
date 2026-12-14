@@ -4,7 +4,7 @@ Este documento está pensado para copiarse a Google Presentaciones en una versi�
 
 ---
 
-## Slide 1 — Portada
+## Diapositiva 1 — Portada
 
 **Título**
 Plataforma de gestión para club de tiro con arco
@@ -14,7 +14,7 @@ Preproyecto y estado actual del proyecto
 
 ---
 
-## Slide 2 — Preproyecto
+## Diapositiva 2 — Preproyecto
 
 **Qué se quería resolver**
 - Centralizar la gestión del club.
@@ -24,7 +24,7 @@ Preproyecto y estado actual del proyecto
 
 ---
 
-## Slide 3 — Objetivo
+## Diapositiva 3 — Objetivo
 
 **Objetivo principal**
 - Crear una plataforma que permita gestionar miembros, reservas, entrenamientos y palmarés desde una única solución.
@@ -36,18 +36,18 @@ Preproyecto y estado actual del proyecto
 
 ---
 
-## Slide 4 — Alcance definido
+## Diapositiva 4 — Alcance definido
 
 **Fase inicial**
-- Backend en Spring Boot
+- Servidor en Spring Boot
 - Web en Angular
-- App móvil en Kotlin
+- Aplicación móvil en Kotlin
 - Base de datos MySQL
 - Despliegue local con Docker
 
 ---
 
-## Slide 5 — Roles
+## Diapositiva 5 — Roles
 
 **Usuarios**
 - Alumno
@@ -60,7 +60,7 @@ Preproyecto y estado actual del proyecto
 
 ---
 
-## Slide 6 — Módulos del sistema
+## Diapositiva 6 — Módulos del sistema
 
 **Módulos principales**
 - Registro y acceso
@@ -68,83 +68,83 @@ Preproyecto y estado actual del proyecto
 - Reservas de dianas
 - Entrenamientos
 - Palmarés
-- Panel administrativo
+- Panel de administraciónistrativo
 
 ---
 
-## Slide 7 — Estado actual del backend
+## Diapositiva 7 — Estado actual del servidor
 
 **Ya implementado**
-- Auth completa
+- Autenticación completa
 - Seguridad por roles
 - Perfil
 - Reservas
 - Entrenamientos
 - Palmarés
-- Panel admin
+- Panel de administración
 - Integración FATA
 
 ---
 
-## Slide 8 — Estado actual de la web
+## Diapositiva 8 — Estado actual de la web
 
 **Ya operativo**
-- Home pública
-- Login y registro
+- Página de inicio pública
+- Inicio de sesión y registro
 - Perfil real
 - Reservas reales
 - Entrenamiento real
 - Palmarés real
-- Panel admin diferenciado
+- Panel de administración diferenciado
 
 ---
 
-## Slide 9 — Estado actual del móvil
+## Diapositiva 9 — Estado actual del móvil
 
 **Ya operativo**
-- Login
+- Inicio de sesión
 - Registro
 - Perfil
 - Reservas
 - Entrenamiento
 - Palmarés
-- Refresh / logout
+- Renovación y cierre de sesión
 
 ---
 
-## Slide 10 — Integración FATA
+## Diapositiva 10 — Integración FATA
 
 **Qué aporta**
-- Ranking y clasificaciones externas sincronizadas
+- Clasificaciones externas sincronizadas
 - Gestión de fuentes
 - Sincronización manual y automática
-- Histórico de snapshots
+- Historial de datos sincronizados
 
 ---
 
-## Slide 11 — Valor actual
+## Diapositiva 11 — Valor actual
 
 **Qué ya existe hoy**
 - Producto usable
-- Flujos reales en backend, web y móvil
+- Flujos reales en el servidor, la web y la aplicación móvil
 - Separación clara por roles
 - Base suficientemente sólida para crecer
 
 ---
 
-## Slide 12 — Próximos pasos
+## Diapositiva 12 — Próximos pasos
 
 **Siguiente fase recomendada**
 - Pruebas reales de usuario
-- Pulido UX
+- Mejoras en la experiencia de usuario
 - Despliegue definitivo
 - Integraciones opcionales como correo real
 
 ---
 
-## Slide 13 — Cierre
+## Diapositiva 13 — Cierre
 
 **Conclusión**
 - El proyecto ya pasó de idea a producto funcional.
 - La base técnica está construida.
-- El siguiente trabajo es evolución y despliegue, no arranque desde cero.
+- El siguiente paso es ampliar las funciones y desplegar el sistema.

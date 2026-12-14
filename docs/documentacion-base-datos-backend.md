@@ -1,6 +1,6 @@
-# Documentación de base de datos del backend
+# Documentación de base de datos del servidor
 
-Este documento describe la estructura actual de la base de datos del backend, las tablas principales, sus relaciones y las reglas importantes que hoy están reflejadas en las migraciones Flyway.
+Este documento describe la estructura actual de la base de datos del servidor, las tablas principales, sus relaciones y las reglas importantes que hoy están reflejadas en las migraciones Flyway.
 
 ## Resumen rápido
 
@@ -11,7 +11,7 @@ Este documento describe la estructura actual de la base de datos del backend, la
   - autenticación
   - clases
   - reservas de dianas
-  - palmar�s
+  - palmarés
 - Migraciones actuales:
   - `V1__initial_schema.sql`
   - `V2__enforce_member_registration_fields.sql`
@@ -22,7 +22,7 @@ Este documento describe la estructura actual de la base de datos del backend, la
 
 - Las claves primarias son `BIGINT AUTO_INCREMENT`
 - Se usan columnas `created_at` y `updated_at` en la mayoría de tablas
-- Los valores de enums del backend se guardan como `VARCHAR`
+- Los valores de tipos enumerados del servidor se guardan como `VARCHAR`
 - La integridad entre módulos se protege con claves foráneas
 
 ## Mapa general de tablas
@@ -32,13 +32,13 @@ Este documento describe la estructura actual de la base de datos del backend, la
 | `roles` | Catálogo de roles de seguridad |
 | `members` | Miembros del club y administradores funcionales |
 | `member_roles` | Relación N:M entre miembros y roles |
-| `refresh_tokens` | Tokens de refresco persistidos |
+| `refresh_tokens` | Tokens de renovación almacenados |
 | `class_sessions` | Clases publicadas |
 | `class_enrollments` | Inscripciones de alumnos en clases |
 | `targets` | Dianas disponibles para reserva |
 | `target_reservations` | Reservas de dianas |
-| `championships` | Palmar�s |
-| `championship_participation_notices` | Avisos de participación en palmar�s |
+| `championships` | Palmarés |
+| `championship_participation_notices` | Avisos de participación en palmarés |
 | `championship_results` | Resultados y puntuaciones |
 
 ## Relaciones principales
@@ -78,7 +78,7 @@ Catálogo de roles de seguridad del sistema.
 
 - `uk_roles_code` sobre `code`
 
-### Seeds actuales
+### Datos iniciales
 
 - `ROLE_ADMIN`
 - `ROLE_MONITOR`
@@ -95,8 +95,8 @@ Tabla principal de miembros.
 | `id` | `BIGINT` | No | Clave primaria |
 | `first_name` | `VARCHAR(100)` | No | Nombre |
 | `last_name` | `VARCHAR(100)` | No | Apellidos |
-| `email` | `VARCHAR(150)` | No | Email de acceso |
-| `password_hash` | `VARCHAR(255)` | No | Contraseña cifrada con BCrypt |
+| `email` | `VARCHAR(150)` | No | Correo electrónico de acceso |
+| `password_hash` | `VARCHAR(255)` | No | Resumen criptográfico de la contraseña generado con BCrypt |
 | `phone` | `VARCHAR(32)` | No | Teléfono |
 | `dni` | `VARCHAR(32)` | No | Documento identificativo |
 | `birth_date` | `DATE` | No | Fecha de nacimiento |
@@ -141,7 +141,7 @@ Relaciona miembros con roles de seguridad.
 
 ## 4. `refresh_tokens`
 
-Guarda los refresh tokens persistidos del sistema.
+Almacena los tokens de renovación del sistema.
 
 ### Columnas
 
@@ -149,7 +149,7 @@ Guarda los refresh tokens persistidos del sistema.
 |---|---|---|---|
 | `id` | `BIGINT` | No | Clave primaria |
 | `member_id` | `BIGINT` | No | FK al miembro |
-| `token` | `VARCHAR(255)` | No | Valor del refresh token |
+| `token` | `VARCHAR(255)` | No | Valor del token de renovación |
 | `expires_at` | `TIMESTAMP` | No | Expiración |
 | `revoked_at` | `TIMESTAMP` | Sí | Revocación |
 | `created_at` | `TIMESTAMP` | No | Creación |
@@ -231,7 +231,7 @@ Catálogo de dianas reservables.
 
 - `uk_targets_code` sobre `code`
 
-### Seeds actuales
+### Datos iniciales
 
 - `TARGET-1`
 - `TARGET-2`
@@ -269,7 +269,7 @@ Tabla central del módulo de reservas.
 
 ### Regla clave introducida en `V3`
 
-Solo bloquean reutilización de una diana en la misma fecha/franja las reservas con estado:
+Solo bloquean la reutilización de una diana en la misma fecha/franja las reservas con estado:
 
 - `PENDING`
 - `APPROVED`
@@ -279,13 +279,13 @@ Las reservas:
 - `REJECTED`
 - `CANCELLED`
 
-no deben bloquear reutilización.
+no deben bloquear la reutilización.
 
 Eso se implementa con la columna generada `active_reservation_blocker`.
 
 ## 9. `championships`
 
-Catálogo de palmar�s.
+Catálogo de palmarés.
 
 ### Columnas
 
@@ -306,7 +306,7 @@ Catálogo de palmar�s.
 
 ## 10. `championship_participation_notices`
 
-Avisos de participación de miembros en palmar�s.
+Avisos de participación de miembros en palmarés.
 
 ### Columnas
 
@@ -327,7 +327,7 @@ Avisos de participación de miembros en palmar�s.
 
 ## 11. `championship_results`
 
-Resultados deportivos de miembros en palmar�s.
+Resultados deportivos de miembros en palmarés.
 
 ### Columnas
 
@@ -362,7 +362,7 @@ Hace obligatorios en `members`:
 
 ## `V3__limit_target_slot_uniqueness_to_active_reservations.sql`
 
-Corrige el modelo de reservas para que la unicidad de diana/fecha/franja solo aplique a reservas activas.
+Corrige el modelo de reservas para que la unicidad de diana/fecha/franja solo se aplique a reservas activas.
 
 ## `V4__seed_application_admin.sql`
 
@@ -381,21 +381,21 @@ Además:
 | Tabla | Restricción | Significado |
 |---|---|---|
 | `roles` | `uk_roles_code` | No puede haber dos roles con el mismo código |
-| `members` | `uk_members_email` | Email único |
+| `members` | `uk_members_email` | Correo electrónico único |
 | `members` | `uk_members_dni` | DNI único |
 | `member_roles` | PK compuesta | Un rol no se repite en el mismo miembro |
-| `class_sessions` | `uk_class_sessions_slot_monitor` | Un monitor no duplica clase en misma fecha/franja |
+| `class_sessions` | `uk_class_sessions_slot_monitor` | Un monitor no puede duplicar una clase en la misma fecha y franja |
 | `class_enrollments` | `uk_class_enrollments_session_student` | Un alumno no se inscribe dos veces en la misma clase |
 | `targets` | `uk_targets_code` | Código de diana único |
 | `target_reservations` | `uk_target_reservations_active_slot` | Una diana no puede tener dos reservas activas en la misma fecha/franja |
-| `championship_participation_notices` | `uk_championship_notices_member_championship` | Un miembro no avisa dos veces el mismo campeonato |
+| `championship_participation_notices` | `uk_championship_notices_member_championship` | Un miembro no puede enviar dos avisos para el mismo campeonato |
 | `championship_results` | `uk_championship_results_member_championship` | Un miembro no duplica resultado en el mismo campeonato |
 
 ## Reglas funcionales reflejadas en BD
 
 ### Miembros
 
-- email único
+- correo electrónico único
 - DNI único
 - campos de registro relevantes obligatorios
 
@@ -406,10 +406,10 @@ Además:
 
 ### Reservas
 
-- solo 4 dianas seed iniciales
+- cuatro dianas iniciales
 - unicidad real solo para reservas activas
 
-### Palmar�s
+### Palmarés
 
 - unicidad de aviso por miembro/campeonato
 - unicidad de resultado por miembro/campeonato
@@ -417,7 +417,7 @@ Además:
 ## Limitaciones y observaciones actuales
 
 - la base de datos está modelada en inglés a nivel técnico
-- la documentación funcional y de negocio puede mantenerse en castellano sin cambiar contratos del backend
+- la documentación funcional y de negocio puede mantenerse en castellano sin cambiar contratos del servidor
 - algunas reglas complejas siguen resueltas en servicio y no solo en esquema
 - el módulo de autenticación usa `refresh_tokens` persistidos, pero su endurecimiento futuro todavía puede crecer
 

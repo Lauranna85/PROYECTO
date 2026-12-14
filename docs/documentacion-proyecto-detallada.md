@@ -4,9 +4,9 @@
 
 El proyecto consiste en una plataforma para la gestión de un club de tiro con arco con tres frentes principales:
 
-- backend
+- servidor
 - web
-- app móvil
+- aplicación móvil
 
 La intención del sistema es cubrir la operación real del club, separando claramente los flujos públicos, los flujos de socio y los flujos administrativos.
 
@@ -27,7 +27,7 @@ Construir un sistema centralizado que permita:
 
 La parte pública del sistema permite:
 
-- visualizar la home pública
+- consultar la página de inicio pública
 - acceder a cursos de iniciación
 - acceder al flujo de registro
 
@@ -75,7 +75,7 @@ La administración puede:
 
 - El usuario reserva por fecha y franja.
 - No elige la diana física.
-- El backend asigna automáticamente una diana libre.
+- El servidor asigna automáticamente una diana libre.
 - Solo hay 4 dianas reservables en total.
 
 ### 4.3 Entrenamientos
@@ -93,11 +93,11 @@ La administración puede:
 
 ## 5. Arquitectura técnica
 
-### 5.1 Backend
+### 5.1 Servidor
 
 - Spring Boot
 - Spring Security
-- JWT + refresh token
+- JWT y token de renovación
 - JPA
 - Flyway
 - MySQL
@@ -105,7 +105,7 @@ La administración puede:
 ### 5.2 Web
 
 - Angular
-- estructura separada por flujos público, miembro y admin
+- áreas separadas para visitantes, miembros y administradores
 
 ### 5.3 Móvil
 
@@ -116,14 +116,14 @@ La administración puede:
 ### 5.4 Despliegue local
 
 - Docker Compose
-- MySQL + backend + frontend
+- MySQL, servidor y aplicación web
 
-## 6. Estado actual del backend
+## 6. Estado actual del servidor
 
-El backend ya dispone de:
+El servidor ya dispone de:
 
 - autenticación completa
-- control de sesión con refresh/logout
+- renovación y cierre de sesión
 - perfil de miembro
 - reservas operativas
 - entrenamientos operativos
@@ -136,31 +136,31 @@ El backend ya dispone de:
 La web ya dispone de:
 
 - portada pública
-- login y registro reales
+- inicio de sesión y registro
 - perfil real
 - flujo real de reservas
 - flujo real de entrenamiento
 - palmarés integrado
-- panel admin separado
+- panel de administración independiente
 - interfaz en español
 
-## 8. Estado actual de la app móvil
+## 8. Estado actual de la aplicación móvil
 
-La app móvil ya dispone de:
+La aplicación móvil ya dispone de:
 
-- login real
+- inicio de sesión
 - registro real
 - perfil real
 - reservas reales
 - entrenamiento real
 - palmarés real
-- refresh/logout
+- renovación y cierre de sesión
 
 ## 9. Módulo FATA
 
 ### 9.1 Objetivo
 
-Permitir consumir, persistir y exponer resultados externos de la Federación Andaluza de Tiro con Arco sin depender directamente de su HTML en el frontend.
+Permitir consumir, persistir y exponer resultados externos de la Federación Andaluza de Tiro con Arco sin depender directamente de su HTML en la aplicación web.
 
 ### 9.2 Fuentes actuales
 
@@ -170,21 +170,21 @@ Permitir consumir, persistir y exponer resultados externos de la Federación And
 
 ### 9.3 Capacidades implementadas
 
-- parser por fuente
-- sincronización manual desde admin
+- analizador de datos para cada fuente
+- sincronización manual desde el panel de administración
 - sincronización automática cada 48 horas
-- snapshots históricos
-- fallback al último snapshot válido
-- fuentes administrables desde admin
+- historial de datos sincronizados
+- recuperación de la última copia válida en caso de error
+- gestión de fuentes desde el panel de administración
 
-## 10. Panel administrativo
+## 10. Panel de administraciónistrativo
 
 El panel administrativo se ha ido refinando hasta separar claramente:
 
 - gestión global
 - operación diaria del monitor
 
-Actualmente el admin tiene vistas específicas para:
+El administrador dispone de vistas específicas para:
 
 - miembros
 - reservas de diana
@@ -193,34 +193,34 @@ Actualmente el admin tiene vistas específicas para:
 
 ## 11. Móvil: estado de madurez
 
-Aunque la app móvil ya tiene varios verticales reales, todavía necesita:
+Aunque la aplicación móvil ya ofrece varias funciones completas, todavía necesita:
 
 - más pruebas automáticas
 - más validación en dispositivo real
-- pulido UX
+- mejoras en la experiencia de usuario
 
 La base, sin embargo, ya no es meramente estructural: es funcional.
 
 ## 12. Riesgos o deuda no bloqueante
 
-- algunas áreas aún arrastran pequeños warnings de estilos
-- faltan más tests Android propios
+- quedan algunas advertencias sobre los estilos
+- faltan pruebas específicas de Android
 - Brevo todavía no está conectado
-- quedan pequeños residuos internos de naming o copy no críticos
+- quedan pequeños ajustes de nomenclatura y redacción interna
 
 ## 13. Próximos pasos sugeridos
 
 ### Opción A — despliegue
 
-- decidir hosting/dominio
+- elegir el alojamiento y el dominio
 - preparar despliegue real
 - revisar variables definitivas de entorno
 
 ### Opción B — móvil
 
-- más tests
-- más UX
-- más validación real
+- ampliar las pruebas
+- mejorar la experiencia de usuario
+- realizar más pruebas en dispositivos físicos
 
 ### Opción C — integración de correo
 
@@ -231,10 +231,10 @@ La base, sin embargo, ya no es meramente estructural: es funcional.
 
 El proyecto ya dispone de una base transversal real:
 
-- backend funcional
+- servidor funcional
 - web usable
-- móvil con varios verticales reales
-- panel admin claro
+- aplicación móvil con varias funciones completas
+- panel de administración claro
 - integración externa FATA operativa
 
-El siguiente trabajo no es arrancar arquitectura, sino mejorar producto, despliegue e integración real.
+Los próximos pasos son mejorar el producto, preparar el despliegue y completar las integraciones.
