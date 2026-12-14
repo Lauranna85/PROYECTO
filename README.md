@@ -2,7 +2,7 @@
 
 ## Aplicación Android
 
-[Descargar el APK de prueba para el emulador](https://raw.githubusercontent.com/Lauranna85/PROYECTO/master/descargas/Club-Arco-1.0.0-debug.apk)
+[Descargar el APK de prueba para el emulador](descargas/Club-Arco-1.0.0-debug.apk?raw=true)
 
 Esta versión de depuración está firmada con una clave de desarrollo y requiere Android 8.0 o posterior. Para iniciar sesión y consultar datos, arranca los servicios de Docker como se explica más abajo. El APK se conecta al servidor del equipo desde el emulador de Android Studio mediante `http://10.0.2.2:8080/api/v1/`. Para instalarlo, arrastra el APK a la ventana del emulador.
 
