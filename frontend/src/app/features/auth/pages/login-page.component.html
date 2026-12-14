@@ -2,7 +2,7 @@
   <app-section-card
     eyebrow="Autenticación"
     title="Acceso de miembros"
-    description="Ingresá con tu cuenta del club para continuar con reservas, clases, palmarés y perfil."
+    description="Inicia sesión con tu cuenta del club para continuar con reservas, clases, palmarés y perfil."
   >
     <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
@@ -10,7 +10,7 @@
         <input type="email" formControlName="email" placeholder="member@example.com" autocomplete="email" />
       </label>
       @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="field-error">Ingresa un correo electrónico válido.</p>
+        <p class="field-error">Introduce un correo electrónico válido.</p>
       }
 
       <label>

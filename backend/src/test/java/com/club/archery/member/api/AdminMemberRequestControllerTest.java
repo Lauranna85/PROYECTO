@@ -54,7 +54,7 @@ class AdminMemberRequestControllerTest {
     void listPendingMemberRequestsShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/admin/member-requests/pending"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticación para acceder a este recurso."));
 
         verifyNoInteractions(memberService);
     }

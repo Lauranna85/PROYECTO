@@ -54,10 +54,10 @@ export class AdminFataPageComponent implements OnInit {
 
   protected buildFreshnessSummary(source: AdminFataSourceSummary): string {
     if (source.latestSnapshotFetchedAt) {
-      return `Último snapshot: ${formatDateTime(source.latestSnapshotFetchedAt)}.`;
+      return `Última sincronización: ${formatDateTime(source.latestSnapshotFetchedAt)}.`;
     }
 
-    return 'Todavía no hay snapshot sincronizado para esta fuente.';
+    return 'Todavía no se han sincronizado los datos de esta fuente.';
   }
 
   protected buildSyncStatus(source: AdminFataSourceSummary): string {
@@ -75,8 +75,8 @@ export class AdminFataPageComponent implements OnInit {
     }
 
     return source.latestEntryCount === 1
-      ? '1 entrada en el último snapshot.'
-      : `${source.latestEntryCount} entradas en el último snapshot.`;
+      ? '1 entrada en la última sincronización.'
+      : `${source.latestEntryCount} entradas en la última sincronización.`;
   }
 
   protected buildRunSummary(run: AdminFataSyncRunSummary): string {
@@ -96,7 +96,7 @@ export class AdminFataPageComponent implements OnInit {
   protected async createSource(): Promise<void> {
     if (this.sourceForm.invalid) {
       this.sourceForm.markAllAsTouched();
-      this.fataErrorMessage.set('Revisá los datos de la nueva fuente FATA antes de guardarla.');
+      this.fataErrorMessage.set('Revisa los datos de la nueva fuente FATA antes de guardarla.');
       return;
     }
 

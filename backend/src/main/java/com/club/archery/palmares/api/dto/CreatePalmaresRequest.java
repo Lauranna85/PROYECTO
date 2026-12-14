@@ -9,20 +9,20 @@ import java.time.LocalDate;
 
 public record CreatePalmaresRequest(
         @NotBlank(message = "El nombre del campeonato es obligatorio.")
-        @Size(max = 150, message = "El nombre del campeonato debe tener como maximo 150 caracteres.")
+        @Size(max = 150, message = "El nombre del campeonato debe tener como máximo 150 caracteres.")
         String name,
         @NotNull(message = "La modalidad del campeonato es obligatoria.")
         ChampionshipModality modality,
         @NotNull(message = "El tipo de entorno del campeonato es obligatorio.")
         ChampionshipEnvironmentType environmentType,
-        @NotBlank(message = "La ubicacion del campeonato es obligatoria.")
-        @Size(max = 150, message = "La ubicacion del campeonato debe tener como maximo 150 caracteres.")
+        @NotBlank(message = "La ubicación del campeonato es obligatoria.")
+        @Size(max = 150, message = "La ubicación del campeonato debe tener como máximo 150 caracteres.")
         String location,
         @NotNull(message = "La fecha de inicio del campeonato es obligatoria.")
         LocalDate startDate,
-        @NotNull(message = "La fecha de finalizacion del campeonato es obligatoria.")
+        @NotNull(message = "La fecha de finalización del campeonato es obligatoria.")
         LocalDate endDate,
-        @Size(max = 512, message = "La URL externa debe tener como maximo 512 caracteres.")
+        @Size(max = 512, message = "La URL externa debe tener como máximo 512 caracteres.")
         String externalUrl,
         boolean active
 ) {

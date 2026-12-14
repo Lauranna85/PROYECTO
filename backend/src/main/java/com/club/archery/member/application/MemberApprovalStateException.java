@@ -6,7 +6,7 @@ import com.club.archery.member.domain.AccountStatus;
 public class MemberApprovalStateException extends RuntimeException {
 
     public MemberApprovalStateException(Long memberId, AccountStatus accountStatus) {
-        super("El miembro '" + memberId + "' no puede cambiar el estado de aprobacion desde '"
+        super("El miembro '" + memberId + "' no puede cambiar el estado de aprobación desde '"
                 + UserVisibleEnumFormatter.formatAccountStatus(accountStatus) + "'.");
     }
 }

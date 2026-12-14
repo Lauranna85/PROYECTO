@@ -51,7 +51,7 @@ class AdminReservationControllerTest {
     void listReservationsShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/admin/reservations"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticación para acceder a este recurso."));
 
         verifyNoInteractions(reservationService);
     }

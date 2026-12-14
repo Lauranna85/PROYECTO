@@ -79,7 +79,7 @@ class ClassScheduleControllerTest {
     @Test
     void enrollShouldMapDuplicateEnrollmentToConflict() throws Exception {
         when(classScheduleService.enroll(eq(55L), eq(7L), any()))
-                .thenThrow(new ClassScheduleConflictException("El alumno 7 ya esta inscrito en la clase 55."));
+                .thenThrow(new ClassScheduleConflictException("El alumno 7 ya está inscrito en la clase 55."));
 
         SecurityContextHolder.getContext().setAuthentication(authenticatedStudentPrincipal());
 

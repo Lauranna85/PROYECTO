@@ -28,11 +28,11 @@ describe('app route metadata', () => {
     const adminPalmaresRoute = shellChildRoutes.find((route) => route.path === 'admin/palmares');
 
     expect(palmaresNavigation?.description).toBe(
-      'Consulta exclusiva para socios de rankings FATA y seguimiento deportivo del club en un solo recorrido.'
+      'Área exclusiva para socios con las clasificaciones de la FATA y el seguimiento deportivo del club.'
     );
     expect(palmaresNavigation?.requiresAuthentication).toBe(true);
     expect(palmaresCard?.description).toBe(
-      'Rankings FATA, resultados publicados y seguimiento de participación disponibles solo dentro del área de socios.'
+      'Clasificaciones de la FATA, resultados publicados y seguimiento de participación disponibles solo dentro del área de socios.'
     );
     expect(adminPalmaresRoute).toBeUndefined();
   });

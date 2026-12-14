@@ -120,8 +120,8 @@ describe('ProfilePageComponent', () => {
 
     expect(text).toContain('Contacto editable del administrador');
     expect(text).toContain('Solicitar código');
-    expect(text).toContain('confirmás el código de verificación del pedido actual');
-    expect(text).toContain('Si la integración real de correo todavía no está disponible');
+    expect(text).toContain('confirmas el código de verificación de la solicitud actual');
+    expect(text).toContain('Si el envío de correo todavía no está disponible');
     expect(text).not.toContain('DNI');
     expect(text).not.toContain('Número de licencia');
     expect(fixture.nativeElement.querySelector('.profile-layout')?.classList.contains('profile-layout--admin')).toBe(true);
@@ -185,9 +185,9 @@ describe('ProfilePageComponent', () => {
     const text = fixture.nativeElement.textContent;
 
     expect(requestAdminContactChange).toHaveBeenCalled();
-    expect(text).toContain('Ingresá el código registrado en los logs del servidor para a***n@example.com.');
+    expect(text).toContain('Introduce el código que aparece en los registros del servidor para a***n@example.com.');
     expect(text).toContain('10 minutos desde la solicitud');
-    expect(text).not.toContain('Ingresá el código enviado a a***n@example.com.');
+    expect(text).not.toContain('Introduce el código enviado a a***n@example.com.');
   });
 
   it('renders disabled account status as baja in the member summary', async () => {

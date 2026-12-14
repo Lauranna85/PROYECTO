@@ -46,7 +46,7 @@ const shellRouteDefinitions: RouteMetadata[] = [
     dashboardCard: {
       eyebrow: 'Área de miembros',
       title: 'Perfil del miembro',
-      description: 'Actualiza tus datos personales y consultá tu información deportiva.',
+      description: 'Actualiza tus datos personales y consulta tu información deportiva.',
       actionLabel: 'Ver perfil'
     },
     loadComponent: () => import('../../features/member/pages/profile-page.component').then((m) => m.ProfilePageComponent)
@@ -62,7 +62,7 @@ const shellRouteDefinitions: RouteMetadata[] = [
     dashboardCard: {
       eyebrow: 'Flujo operativo',
       title: 'Reservas',
-      description: 'Elegí tu turno, revisá la disponibilidad y seguí cada solicitud.',
+      description: 'Elige tu turno, revisa la disponibilidad y sigue cada solicitud.',
       actionLabel: 'Ver reservas'
     },
     loadComponent: () => import('../../features/reservations/pages/reservations-page.component').then((m) => m.ReservationsPageComponent)
@@ -107,13 +107,13 @@ const shellRouteDefinitions: RouteMetadata[] = [
     canActivate: [authGuard],
     navigation: {
       label: 'Palmarés',
-      description: 'Consulta exclusiva para socios de rankings FATA y seguimiento deportivo del club en un solo recorrido.',
+      description: 'Área exclusiva para socios con las clasificaciones de la FATA y el seguimiento deportivo del club.',
       iconKey: 'championships'
     },
     dashboardCard: {
       eyebrow: 'Área de socios',
       title: 'Palmarés',
-      description: 'Rankings FATA, resultados publicados y seguimiento de participación disponibles solo dentro del área de socios.',
+      description: 'Clasificaciones de la FATA, resultados publicados y seguimiento de participación disponibles solo dentro del área de socios.',
       actionLabel: 'Ver palmarés'
     },
     loadComponent: () => import('../../features/palmares/pages/palmares-page.component').then((m) => m.MemberPalmaresPageComponent)
@@ -170,7 +170,7 @@ const standaloneRouteDefinitions: RouteMetadata[] = [
     dashboardCard: {
       eyebrow: 'Autenticación',
       title: 'Acceso',
-      description: 'Ingresá con tu cuenta para continuar con tu actividad en el club.',
+      description: 'Inicia sesión con tu cuenta para continuar con tu actividad en el club.',
       actionLabel: 'Abrir acceso'
     },
     loadComponent: () => import('../../features/auth/pages/login-page.component').then((m) => m.LoginPageComponent)
@@ -181,7 +181,7 @@ const standaloneRouteDefinitions: RouteMetadata[] = [
     dashboardCard: {
       eyebrow: 'Autenticación',
       title: 'Registro',
-      description: 'Completá tu solicitud de alta para incorporarte al club.',
+      description: 'Completa tu solicitud de alta para incorporarte al club.',
       actionLabel: 'Abrir registro'
     },
     loadComponent: () => import('../../features/auth/pages/register-page.component').then((m) => m.RegisterPageComponent)

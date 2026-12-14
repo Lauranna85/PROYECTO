@@ -115,7 +115,7 @@ public class PalmaresServiceImpl implements PalmaresService {
     ) {
         Championship championship = findChampionship(championshipId);
         if (!championship.isActive()) {
-            throw new PalmaresConflictException("Los avisos de participacion solo estan permitidos para palmar�s activos.");
+            throw new PalmaresConflictException("Solo se admiten avisos de participación en campeonatos activos.");
         }
 
         ChampionshipParticipationNotice notice = new ChampionshipParticipationNotice();
@@ -135,7 +135,7 @@ public class PalmaresServiceImpl implements PalmaresService {
             );
         } catch (DataIntegrityViolationException exception) {
             throw new PalmaresConflictException(
-                    "El miembro " + memberId + " ya tiene un aviso de participacion para el campeonato " + championshipId + "."
+                    "El miembro " + memberId + " ya tiene un aviso de participación para el campeonato " + championshipId + "."
             );
         }
     }
@@ -212,7 +212,7 @@ public class PalmaresServiceImpl implements PalmaresService {
 
     private void validateDateRange(java.time.LocalDate startDate, java.time.LocalDate endDate) {
         if (endDate.isBefore(startDate)) {
-            throw new PalmaresConflictException("La fecha de finalizacion del campeonato debe ser igual o posterior a la fecha de inicio.");
+            throw new PalmaresConflictException("La fecha de finalización del campeonato debe ser igual o posterior a la fecha de inicio.");
         }
     }
 

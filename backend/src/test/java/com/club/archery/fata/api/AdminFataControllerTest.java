@@ -61,7 +61,7 @@ class AdminFataControllerTest {
     void syncShouldRequireAuthentication() throws Exception {
         mockMvc.perform(post("/api/v1/admin/fata/sync/FATA_SALA_2025_2026"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticación para acceder a este recurso."));
 
         verifyNoInteractions(fataAdminService, fataSyncService);
     }

@@ -39,7 +39,7 @@ public class ResultadosFataParser implements FataParser {
                 .toList();
 
         if (groups.isEmpty()) {
-            throw invalidDocument("Overview groups were not found in resultados.php.");
+            throw invalidDocument("No se encontraron grupos en el resumen de resultados.php.");
         }
 
         Element title = document.selectFirst("div.fondo1 h2");
@@ -55,7 +55,7 @@ public class ResultadosFataParser implements FataParser {
         Element heading = selectPrimaryContentElement(document, "h3");
         Element tableBody = selectPrimaryContentElement(document, "table.table tbody");
         if (heading == null || tableBody == null) {
-            throw invalidDocument("Ranking table was not found in resultados.php category page.");
+            throw invalidDocument("No se encontró la tabla de clasificación en la página de la categoría de resultados.php.");
         }
 
         String category = normalizeText(heading.text());
@@ -79,7 +79,7 @@ public class ResultadosFataParser implements FataParser {
         }
 
         if (entries.isEmpty()) {
-            throw invalidDocument("Ranking entries were not found in resultados.php category page.");
+            throw invalidDocument("No se encontraron resultados en la página de la categoría de resultados.php.");
         }
 
         return new FataParsedGroup(
@@ -96,12 +96,12 @@ public class ResultadosFataParser implements FataParser {
         Document document = Jsoup.parse(html, pageUri.toString());
         Element athleteHeading = selectPrimaryContentElement(document, "h4");
         if (athleteHeading == null) {
-            throw invalidDocument("Athlete detail was not found in resultados.php detail page.");
+            throw invalidDocument("No se encontraron los datos del deportista en la página de detalles de resultados.php.");
         }
 
         String clubName = extractClubName(document, athleteHeading);
         if (clubName.isBlank()) {
-            throw invalidDocument("Athlete club was not found in resultados.php detail page.");
+            throw invalidDocument("No se encontró el club del deportista en la página de detalles de resultados.php.");
         }
 
         return new FataParsedEntry(

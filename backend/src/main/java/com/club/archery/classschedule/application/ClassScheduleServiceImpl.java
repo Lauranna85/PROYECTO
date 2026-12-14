@@ -289,7 +289,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
         ClassSession session = findSession(classSessionId);
         Member creator = memberRepository.findById(session.getCreatedByMonitorId())
-                .orElseThrow(() -> new ClassScheduleAccessDeniedException("La clase no tiene un monitor valido asociado."));
+                .orElseThrow(() -> new ClassScheduleAccessDeniedException("La clase no tiene un monitor válido asociado."));
 
         if (!isMonitorMember(creator)) {
             throw new ClassScheduleAccessDeniedException("Solo se pueden eliminar clases creadas por monitores desde este panel.");
@@ -303,7 +303,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
                 classSessionId,
                 deletedEnrollments,
                 deletedEnrollments == 1
-                        ? "La clase y su inscripcion asociada se eliminaron definitivamente."
+                        ? "La clase y su inscripción asociada se eliminaron definitivamente."
                         : "La clase y sus inscripciones asociadas se eliminaron definitivamente."
         );
     }
@@ -518,7 +518,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
 
     private void ensureSessionPublished(ClassSession session) {
         if (session.getStatus() != ClassSessionStatus.PUBLISHED) {
-            throw new ClassSessionStateException("Solo las clases publicadas aceptan decisiones de inscripcion.");
+            throw new ClassSessionStateException("Solo las clases publicadas aceptan decisiones de inscripción.");
         }
     }
 
@@ -590,7 +590,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
             return classEnrollmentRepository.saveAndFlush(enrollment);
         } catch (DataIntegrityViolationException exception) {
             throw new ClassScheduleConflictException(
-                    "El alumno " + studentMemberId + " ya esta inscrito en la clase " + classSessionId + "."
+                    "El alumno " + studentMemberId + " ya está inscrito en la clase " + classSessionId + "."
             );
         }
     }
@@ -615,7 +615,7 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
     private String normalizeRequiredReason(String reason) {
         String normalized = normalizeNotes(reason);
         if (normalized == null) {
-            throw new ClassSessionStateException("El motivo de cancelacion es obligatorio.");
+            throw new ClassSessionStateException("El motivo de cancelación es obligatorio.");
         }
         return normalized;
     }

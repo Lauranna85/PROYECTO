@@ -172,7 +172,7 @@ export class MemberPalmaresPageComponent implements OnInit {
       this.fataSources.set([]);
       this.selectedFataSourceCode.set(null);
       this.latestFataRanking.set(null);
-      this.fataListErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar los rankings FATA en este momento.' }));
+      this.fataListErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se pueden cargar las clasificaciones de la FATA en este momento.' }));
     } finally {
       this.isFataSourcesLoading.set(false);
     }
@@ -191,9 +191,9 @@ export class MemberPalmaresPageComponent implements OnInit {
       this.hasLoadedFataRanking.set(false);
 
       if (error instanceof HttpErrorResponse && error.status === 404) {
-        this.fataEmptyRankingMessage.set('Todavía no hay un ranking disponible para la fuente seleccionada.');
+        this.fataEmptyRankingMessage.set('Todavía no hay una clasificación disponible para la fuente seleccionada.');
       } else {
-        this.fataRankingErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar el ranking seleccionado en este momento.' }));
+        this.fataRankingErrorMessage.set(resolveErrorMessage(error, { fallback: 'No se puede cargar la clasificación seleccionada en este momento.' }));
       }
     } finally {
       this.isFataRankingLoading.set(false);

@@ -190,7 +190,7 @@ export class RegisterPageComponent {
 
     return resolveErrorMessage(error, {
       fallback,
-      offlineMessage: 'No se puede conectar con el backend. Confirma que la API esté en ejecución y accesible desde el frontend.'
+      offlineMessage: 'No se puede conectar con el servidor. Confirma que la API esté en ejecución y accesible desde la aplicación web.'
     });
   }
 }

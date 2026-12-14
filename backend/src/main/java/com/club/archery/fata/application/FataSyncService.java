@@ -63,7 +63,7 @@ public class FataSyncService {
 
     public FataSyncResponse syncSource(String sourceCode) {
         FataSource source = fataSourceRepository.findByCode(sourceCode)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "FATA source was not found."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró la fuente de la FATA."));
         return syncSource(source);
     }
 
@@ -92,7 +92,7 @@ public class FataSyncService {
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "This FATA source is not supported yet in the current integration slice."
+                        "Esta fuente de la FATA aún no es compatible."
                 ));
 
         FataSyncRun syncRun = new FataSyncRun();
@@ -205,7 +205,7 @@ public class FataSyncService {
 
     private String trimErrorMessage(String message) {
         if (message == null || message.isBlank()) {
-            return "Unexpected FATA sync failure.";
+            return "Se produjo un error inesperado al sincronizar los datos de la FATA.";
         }
         return message.length() <= 1000 ? message : message.substring(0, 1000);
     }

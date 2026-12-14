@@ -124,7 +124,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.register(request))
                 .isInstanceOf(DuplicateMemberEmailException.class)
-                .hasMessage("Ya existe un miembro con el correo electronico 'alice@example.com'.");
+                .hasMessage("Ya existe un miembro con el correo electrónico 'alice@example.com'.");
     }
 
     @Test
@@ -196,7 +196,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.login(new LoginRequest("alice@example.com", "PlainPassword1!")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("403 FORBIDDEN \"La cuenta esta pendiente de aprobacion y todavia no puede autenticarse.\"");
+                .hasMessageContaining("403 FORBIDDEN \"La cuenta está pendiente de aprobación y todavía no puede autenticarse.\"");
     }
 
     @Test
@@ -247,7 +247,7 @@ class JwtAuthServiceTest {
         assertThat(response.refreshToken()).isEqualTo("rotated-refresh-token");
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("401 UNAUTHORIZED \"El token de actualizacion es invalido o ha expirado.\"");
+                .hasMessageContaining("401 UNAUTHORIZED \"El token de renovación no es válido o ha caducado.\"");
     }
 
     @Test
@@ -263,7 +263,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("401 UNAUTHORIZED \"El token de actualizacion es invalido o ha expirado.\"");
+                .hasMessageContaining("401 UNAUTHORIZED \"El token de renovación no es válido o ha caducado.\"");
     }
 
     @Test
@@ -280,7 +280,7 @@ class JwtAuthServiceTest {
 
         assertThatThrownBy(() -> service.refresh(new RefreshTokenRequest("refresh-token")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("401 UNAUTHORIZED \"El token de actualizacion es invalido o ha expirado.\"");
+                .hasMessageContaining("401 UNAUTHORIZED \"El token de renovación no es válido o ha caducado.\"");
 
         verify(refreshTokenRepository).revokeIfActive("refresh-token", LocalDateTime.of(2026, 6, 20, 21, 0));
     }

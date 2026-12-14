@@ -54,7 +54,7 @@ class AuthControllerTest {
                 "PENDING_APPROVAL",
                 "STUDENT",
                 Set.of("ROLE_STUDENT"),
-                "La solicitud de registro se envio correctamente."
+                "La solicitud de registro se envió correctamente."
         ));
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -114,7 +114,7 @@ class AuthControllerTest {
                 "Bearer",
                 900,
                 "ACTIVE",
-                "Autenticacion exitosa."
+                "Inicio de sesión correcto."
         ));
 
         mockMvc.perform(post("/api/v1/auth/login")
@@ -179,6 +179,6 @@ class AuthControllerTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("El token de actualizacion es obligatorio."));
+                .andExpect(jsonPath("$.message").value("El token de renovación es obligatorio."));
     }
 }

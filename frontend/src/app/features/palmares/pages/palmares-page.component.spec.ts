@@ -89,7 +89,7 @@ describe('MemberPalmaresPageComponent', () => {
 
     expect(listSources).toHaveBeenCalled();
     expect(getLatestRanking).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('Rankings FATA');
+    expect(fixture.nativeElement.textContent).toContain('Clasificaciones de la FATA');
     expect(fixture.nativeElement.textContent).toContain('Fuente disponible');
     expect(fixture.nativeElement.textContent).not.toContain('Buscar deportista');
     expect(fixture.nativeElement.textContent).not.toContain('Listado del palmarés');
@@ -128,7 +128,7 @@ describe('MemberPalmaresPageComponent', () => {
     fixture.detectChanges();
 
     expect(getLatestRanking).toHaveBeenCalledWith('FATA_SALA_2025_2026');
-    expect(fixture.nativeElement.textContent).toContain('Mostrando el top 3 de cada categoría');
+    expect(fixture.nativeElement.textContent).toContain('Mostrando los tres primeros puestos de cada categoría');
     expect(fixture.nativeElement.textContent).toContain('Agustín Rodríguez');
     expect(fixture.nativeElement.textContent).toContain('Carlos López');
     expect(fixture.nativeElement.textContent).toContain('Diego Martín');
@@ -140,7 +140,7 @@ describe('MemberPalmaresPageComponent', () => {
 
     expect(getLatestRanking).toHaveBeenCalledTimes(1);
     expect(fixture.nativeElement.textContent).toContain('Enzo Navarro');
-    expect(fixture.nativeElement.textContent).toContain('Ranking cargado');
+    expect(fixture.nativeElement.textContent).toContain('Clasificación cargada');
     expect(fixture.nativeElement.textContent).toContain('Mostrando coincidencias para Enzo');
   });
 

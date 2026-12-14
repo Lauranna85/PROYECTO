@@ -77,7 +77,7 @@ export class AdminTrainingPageComponent implements OnInit {
 
   protected async deleteTrainingClass(classSession: AdminTrainingClassSummary): Promise<void> {
     const confirmed = window.confirm(
-      `¿Querés eliminar definitivamente la clase de ${classSession.createdByMonitorName} del ${this.formatDate(classSession.classDate)}? Esta acción borrará también las inscripciones asociadas.`
+      `¿Quieres eliminar definitivamente la clase de ${classSession.createdByMonitorName} del ${this.formatDate(classSession.classDate)}? Esta acción borrará también las inscripciones asociadas.`
     );
 
     if (!confirmed) {

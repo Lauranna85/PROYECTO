@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Palmarés"
   title="Palmarés del club"
-  description="Rankings FATA, resultados publicados y seguimiento deportivo solo para socios en una sola experiencia."
+  description="Clasificaciones de la FATA, resultados publicados y seguimiento deportivo solo para socios en una sola experiencia."
 >
   <div class="status-stack">
     @if (fataListErrorMessage(); as message) {
@@ -15,24 +15,24 @@
 
   <div class="palmares-surface palmares-surface--spaced">
     <div class="section-heading">
-      <h2>Rankings FATA</h2>
+      <h2>Clasificaciones de la FATA</h2>
       <p>
-        Consulta para socios de los rankings sincronizados desde FATA integrada en el recorrido del club, sin un menú separado.
+        Los socios pueden consultar aquí las clasificaciones sincronizadas con la FATA.
       </p>
     </div>
 
     <div class="page-layout">
       <section class="panel panel--source-selector">
         <div class="section-heading">
-          <h3>Fuente del ranking</h3>
-          <p>Elegí una temporada o circuito sin ocupar espacio con tarjetas repetidas.</p>
+          <h3>Fuente de la clasificación</h3>
+          <p>Elige una temporada o circuito para consultar la clasificación.</p>
         </div>
 
         @if (isFataSourcesLoading()) {
-          <div class="status-box status-box--info" aria-live="polite">Cargando rankings FATA...</div>
+          <div class="status-box status-box--info" aria-live="polite">Cargando clasificaciones de la FATA...</div>
         } @else if (fataSources().length === 0) {
           <div class="empty-state">
-            <p>No hay rankings FATA publicados para mostrar.</p>
+            <p>No hay clasificaciones de la FATA publicadas para mostrar.</p>
           </div>
         } @else {
           <div class="source-selector-card">
@@ -43,7 +43,7 @@
                 [disabled]="isFataRankingLoading()"
                 (change)="handleFataSourceSelection($any($event.target).value)"
               >
-                <option value="">Seleccioná una fuente</option>
+                <option value="">Selecciona una fuente</option>
                 @for (source of fataSources(); track source.sourceCode) {
                   <option [value]="source.sourceCode">{{ fataSourceLabel(source) }}</option>
                 }
@@ -64,8 +64,8 @@
       @if (hasSelectedFataSource()) {
         <section class="panel panel--ranking-results">
           <div class="section-heading">
-            <h3>Ranking más reciente</h3>
-            <p>Al elegir la fuente vas a ver automáticamente el top 3 de cada categoría y después podés refinar por deportista.</p>
+            <h3>Clasificación más reciente</h3>
+            <p>Al elegir la fuente, verás los tres primeros puestos de cada categoría y después podrás filtrar por deportista.</p>
           </div>
 
           <form class="filter-grid filter-grid--compact" [formGroup]="fataRankingFilterForm" (ngSubmit)="searchFataRanking()">
@@ -76,10 +76,10 @@
 
             <div class="panel-actions panel-actions--tight filter-actions filter-actions--split">
               <button type="submit" [disabled]="isFataRankingLoading() || !selectedFataSourceCode()">
-                {{ isFataRankingLoading() ? 'Buscando ranking...' : 'Buscar en ranking' }}
+                {{ isFataRankingLoading() ? 'Buscando clasificación...' : 'Buscar en la clasificación' }}
               </button>
               <button type="button" class="secondary-button" [disabled]="isFataRankingLoading() || !selectedFataSourceCode()" (click)="showFullFataRanking()">
-                Ver ranking completo
+                Ver clasificación completa
               </button>
               <button type="button" class="secondary-button" [disabled]="isFataRankingLoading()" (click)="clearFataRankingView()">
                 Limpiar
@@ -91,7 +91,7 @@
             <div class="status-box status-box--info" aria-live="polite">Cargando ranking...</div>
           } @else if (!hasLoadedFataRanking()) {
             <div class="empty-state">
-              <p>Seleccioná una fuente para mostrar automáticamente el top 3 de cada categoría.</p>
+              <p>Selecciona una fuente para mostrar automáticamente los tres primeros puestos de cada categoría.</p>
             </div>
           } @else if (fataEmptyRankingMessage(); as message) {
             <div class="empty-state">
@@ -101,7 +101,7 @@
             <div class="ranking-summary-card">
               <div class="ranking-summary-card__header">
                 <div>
-                  <span class="summary-label">Ranking cargado</span>
+                  <span class="summary-label">Clasificación cargada</span>
                   <h3>{{ selectedFataSourceLabel(ranking.sourceCode) }}</h3>
                 </div>
 
@@ -110,11 +110,11 @@
 
               <p class="card-meta">
                 @if (isShowingFullFataRanking()) {
-                  Mostrando el ranking completo de {{ selectedFataSourceLabel(ranking.sourceCode) }} publicado el {{ formatDate(ranking.rankingDate) }}.
+                  Mostrando la clasificación completa de {{ selectedFataSourceLabel(ranking.sourceCode) }} publicada el {{ formatDate(ranking.rankingDate) }}.
                 } @else if (!fataRankingSearchQuery()) {
-                  Mostrando el top 3 de cada categoría de {{ selectedFataSourceLabel(ranking.sourceCode) }} (ranking del {{ formatDate(ranking.rankingDate) }}).
+                  Mostrando los tres primeros puestos de cada categoría de {{ selectedFataSourceLabel(ranking.sourceCode) }} (clasificación del {{ formatDate(ranking.rankingDate) }}).
                 } @else {
-                  Mostrando coincidencias para {{ fataRankingSearchQuery() }} en {{ selectedFataSourceLabel(ranking.sourceCode) }} (ranking del {{ formatDate(ranking.rankingDate) }}).
+                  Mostrando coincidencias para {{ fataRankingSearchQuery() }} en {{ selectedFataSourceLabel(ranking.sourceCode) }} (clasificación del {{ formatDate(ranking.rankingDate) }}).
                 }
               </p>
             </div>
@@ -167,7 +167,7 @@
             }
           } @else {
             <div class="empty-state">
-              <p>Seleccioná una fuente para consultar su ranking.</p>
+              <p>Selecciona una fuente para consultar su clasificación.</p>
             </div>
           }
         </section>
@@ -179,7 +179,7 @@
     <div class="palmares-surface palmares-surface--spaced">
       <div class="info-box">
         <strong>Seguimiento para socios</strong>
-        <p>Si sos socio y necesitás avisar participaciones o revisar tus resultados publicados, ingresá con tu cuenta desde este mismo recorrido.</p>
+        <p>Si eres socio, inicia sesión para comunicar tu participación o consultar tus resultados.</p>
         <a routerLink="/login">Acceso de socios</a>
       </div>
     </div>

@@ -122,7 +122,7 @@ export class AdminMembersPageComponent {
       this.members.set([]);
       this.hasSearched.set(false);
       this.appliedQuery.set('');
-      this.errorMessage.set('Ingresá un nombre, apellido, correo o número de licencia para buscar en el directorio.');
+      this.errorMessage.set('Introduce un nombre, apellido, correo o número de licencia para buscar en el directorio.');
       return;
     }
 
@@ -259,7 +259,7 @@ export class AdminMembersPageComponent {
   }
 
   protected async disableMember(member: AdminMemberSummary): Promise<void> {
-    const confirmed = window.confirm(`¿Querés dar de baja a ${member.firstName} ${member.lastName} para retirarlo del directorio activo?`);
+    const confirmed = window.confirm(`¿Quieres dar de baja a ${member.firstName} ${member.lastName} para retirarlo del directorio activo?`);
 
     if (!confirmed) {
       return;

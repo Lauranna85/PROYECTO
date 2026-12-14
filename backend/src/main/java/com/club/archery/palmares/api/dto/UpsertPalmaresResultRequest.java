@@ -5,12 +5,12 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public record UpsertPalmaresResultRequest(
-        @Positive(message = "La posicion en el ranking debe ser mayor que cero.")
+        @Positive(message = "La posición en la clasificación debe ser mayor que cero.")
         Integer rankingPosition,
-        @PositiveOrZero(message = "La puntuacion debe ser cero o mayor.")
+        @PositiveOrZero(message = "La puntuación debe ser cero o mayor.")
         Integer score,
         boolean wonChampionship,
-        @Size(max = 1000, message = "Las notas deben tener como maximo 1000 caracteres.")
+        @Size(max = 1000, message = "Las notas deben tener como máximo 1000 caracteres.")
         String notes
 ) {
 }

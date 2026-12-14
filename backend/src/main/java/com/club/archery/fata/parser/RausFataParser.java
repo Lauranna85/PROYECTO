@@ -32,7 +32,7 @@ public class RausFataParser implements FataParser {
                 .toList();
 
         if (groups.isEmpty()) {
-            throw invalidDocument("Overview groups were not found in raus.php.");
+            throw invalidDocument("No se encontraron grupos en el resumen de raus.php.");
         }
 
         String title = document.selectFirst("div.fondo1 h2") != null
@@ -48,7 +48,7 @@ public class RausFataParser implements FataParser {
         Element heading = document.selectFirst("main h3");
         Element table = document.selectFirst("table.table tbody");
         if (heading == null || table == null) {
-            throw invalidDocument("Ranking table was not found in raus.php category page.");
+            throw invalidDocument("No se encontró la tabla de clasificación en la página de la categoría de raus.php.");
         }
 
         String category = normalizeText(heading.text());
@@ -77,7 +77,7 @@ public class RausFataParser implements FataParser {
         }
 
         if (entries.isEmpty()) {
-            throw invalidDocument("Ranking entries were not found in raus.php category page.");
+            throw invalidDocument("No se encontraron resultados en la página de la categoría de raus.php.");
         }
 
         return new FataParsedGroup(
@@ -95,7 +95,7 @@ public class RausFataParser implements FataParser {
         Element athleteHeading = document.selectFirst("main h4");
         Element clubElement = document.selectFirst("main h4 + span");
         if (athleteHeading == null || clubElement == null) {
-            throw invalidDocument("Athlete detail was not found in raus.php detail page.");
+            throw invalidDocument("No se encontraron los datos del deportista en la página de detalles de raus.php.");
         }
 
         return new FataParsedEntry(

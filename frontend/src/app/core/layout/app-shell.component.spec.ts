@@ -292,7 +292,7 @@ describe('AppShellComponent', () => {
     expect(navText).toContain('Reservas de diana');
     expect(navText).toContain('Entrenamientos');
     expect(navText).toContain('Altas pendientes');
-    expect(navText).not.toContain('Palmar�s');
+    expect(navText).not.toContain('Palmarés');
     expect(fixture.nativeElement.textContent).toContain('Modo administración');
     expect(fixture.nativeElement.querySelector('.admin-topbar')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Accesos operativos complementarios');

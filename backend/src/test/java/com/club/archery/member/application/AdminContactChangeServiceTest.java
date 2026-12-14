@@ -80,7 +80,7 @@ class AdminContactChangeServiceTest {
         assertThat(response.deliveryMode()).isEqualTo("LOG_ONLY");
         assertThat(response.destinationEmail()).contains("***");
         assertThat(response.expiresAt()).isEqualTo(LocalDateTime.of(2026, 7, 2, 12, 10));
-        assertThat(response.message()).contains("logs del servidor");
+        assertThat(response.message()).contains("registros del servidor");
         verify(verificationRepository).save(any(AdminContactChangeVerification.class));
         verify(emailSender).sendVerificationCode(any());
     }
@@ -106,7 +106,7 @@ class AdminContactChangeServiceTest {
         assertThat(response.member().phone()).isEqualTo("699888777");
         assertThat(response.member().dni()).isNull();
         assertThat(response.member().licenseNumber()).isNull();
-        assertThat(response.message()).contains("aplico correctamente");
+        assertThat(response.message()).contains("aplicó correctamente");
         assertThat(verification.getConsumedAt()).isEqualTo(LocalDateTime.of(2026, 7, 2, 12, 0));
     }
 
@@ -125,7 +125,7 @@ class AdminContactChangeServiceTest {
 
         assertThatThrownBy(() -> adminContactChangeService.confirmContactChange(1L, new AdminContactChangeConfirmRequest("123456")))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("vencio");
+                .hasMessageContaining("ha caducado");
     }
 
     private Member sampleAdmin() {

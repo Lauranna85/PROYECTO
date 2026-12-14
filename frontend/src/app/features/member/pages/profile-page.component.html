@@ -27,11 +27,11 @@
         <form class="profile-form" [formGroup]="adminContactForm" (ngSubmit)="saveProfile()">
           <div class="section-heading">
             <h2>Contacto editable del administrador</h2>
-            <p>Solo podés cambiar correo y teléfono. El cambio se aplica recién cuando confirmás el código de verificación del pedido actual.</p>
+            <p>Solo puedes cambiar el correo y el teléfono. El cambio se aplica cuando confirmas el código de verificación de la solicitud actual.</p>
           </div>
 
           <div class="editing-note" aria-live="polite">
-            Si la integración real de correo todavía no está disponible en este entorno, el código queda registrado solo en los logs del servidor.
+            Si el envío de correo todavía no está disponible en este entorno, el código solo aparece en los registros del servidor.
           </div>
 
           <div class="form-grid">
@@ -40,7 +40,7 @@
               <input type="email" formControlName="email" autocomplete="email" />
             </label>
             @if (adminContactForm.controls.email.touched && adminContactForm.controls.email.invalid) {
-              <p class="field-error">Ingresá un correo electrónico válido.</p>
+              <p class="field-error">Introduce un correo electrónico válido.</p>
             }
 
             <label>
@@ -67,12 +67,12 @@
                 <h2>Confirmar cambio</h2>
                 @if (isLogOnlyVerification(verificationRequest)) {
                   <p>
-                    Ingresá el código registrado en los logs del servidor para {{ verificationRequest.destinationEmail }}. Vence el
+                    Introduce el código que aparece en los registros del servidor para {{ verificationRequest.destinationEmail }}. Caduca el
                     {{ formatVerificationExpiry(verificationRequest.expiresAt) }}.
                   </p>
                 } @else {
                   <p>
-                    Ingresá el código enviado a {{ verificationRequest.destinationEmail }}. Vence el
+                    Introduce el código enviado a {{ verificationRequest.destinationEmail }}. Caduca el
                     {{ formatVerificationExpiry(verificationRequest.expiresAt) }}.
                   </p>
                 }
@@ -84,7 +84,7 @@
                   <input type="text" formControlName="code" autocomplete="one-time-code" />
                 </label>
                 @if (adminVerificationForm.controls.code.touched && adminVerificationForm.controls.code.invalid) {
-                  <p class="field-error">Ingresá el código de verificación.</p>
+                  <p class="field-error">Introduce el código de verificación.</p>
                 }
 
                 <div class="form-actions verification-actions">
@@ -100,7 +100,7 @@
         <form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
           <div class="section-heading">
             <h2>Datos editables del perfil</h2>
-            <p>Actualizá solo tus datos de contacto y tu perfil deportivo para la actividad dentro del club.</p>
+            <p>Actualiza solo tus datos de contacto y tu perfil deportivo para la actividad dentro del club.</p>
           </div>
 
           <div class="editing-note" aria-live="polite">
@@ -183,7 +183,7 @@
             {{
               isAdmin()
                 ? 'Se muestra solo el resumen necesario para la cuenta administrativa.'
-                : 'Correo, DNI y licencia quedan en solo lectura. Si necesitás corregirlos, gestioná el cambio con administración.'
+                : 'Correo, DNI y licencia quedan en solo lectura. Si necesitas corregirlos, gestiona el cambio con administración.'
             }}
           </p>
         </div>

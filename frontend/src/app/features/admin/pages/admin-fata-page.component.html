@@ -1,7 +1,7 @@
 <app-section-card
   eyebrow="Administración"
   title="Sincronización FATA"
-  description="Gestioná las fuentes, el historial y la frescura de snapshots FATA desde el panel administrativo."
+  description="Gestiona las fuentes de FATA y consulta el historial y la fecha de la última sincronización."
 >
   <div class="dashboard-actions">
     <button type="button" class="secondary-button" [disabled]="isFataLoading()" (click)="refreshSources()">
@@ -24,7 +24,7 @@
       <div>
         <span class="summary-label">Alta administrativa</span>
         <h2>Nueva fuente FATA</h2>
-        <p>Cargá temporada, tipo y URL para evitar depender de cambios de código cuando aparezcan nuevas ediciones compatibles.</p>
+        <p>Indica la temporada, el tipo y la URL para añadir nuevas ediciones compatibles sin modificar el código.</p>
       </div>
     </div>
 
@@ -66,7 +66,7 @@
     </form>
 
     @if (hasFieldError('name') || hasFieldError('seasonLabel') || hasFieldError('competitionType') || hasFieldError('sourceUrl')) {
-      <p class="form-hint">Completá todos los campos obligatorios antes de guardar.</p>
+      <p class="form-hint">Completa todos los campos obligatorios antes de guardar.</p>
     }
   </section>
 
@@ -75,7 +75,7 @@
       <div>
         <span class="summary-label">Operación</span>
         <h2>Fuentes FATA</h2>
-        <p>Revisá actividad, snapshots, fallos recientes y acciones administrativas por fuente.</p>
+        <p>Consulta la actividad, los datos sincronizados, los errores recientes y las acciones de administración de cada fuente.</p>
       </div>
     </div>
 

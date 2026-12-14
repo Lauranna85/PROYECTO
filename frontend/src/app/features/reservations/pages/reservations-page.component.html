@@ -25,7 +25,7 @@
     <form class="reservation-panel" [formGroup]="form" (ngSubmit)="loadAvailability()">
         <div class="section-heading">
         <h2>Buscar disponibilidad</h2>
-        <p>Elegí una fecha y una franja para encontrar una plaza disponible en la jornada.</p>
+        <p>Elige una fecha y una franja para encontrar una plaza disponible en la jornada.</p>
       </div>
 
       <div class="form-grid">
@@ -89,18 +89,18 @@
         </div>
 
         <div class="info-box" [class.info-box--warning]="!availabilitySnapshot.hasCapacity">
-          <strong>{{ availabilitySnapshot.hasCapacity ? 'Hay cupo disponible' : 'Turno completo' }}</strong>
+          <strong>{{ availabilitySnapshot.hasCapacity ? 'Hay plazas disponibles' : 'Turno completo' }}</strong>
           <p>
             @if (availabilitySnapshot.hasCapacity) {
               Quedan {{ availabilitySnapshot.availableCount }} de {{ availabilitySnapshot.totalTargets }} plazas para esta fecha y franja.
             } @else {
-              Ya se ocuparon las {{ availabilitySnapshot.totalTargets }} plazas de esta fecha y franja. No podés enviar una nueva reserva.
+              Ya se ocuparon las {{ availabilitySnapshot.totalTargets }} plazas de esta fecha y franja. No puedes enviar una nueva reserva.
             }
           </p>
         </div>
       } @else {
         <div class="empty-state">
-          <p>Consultá disponibilidad para la fecha y franja seleccionadas.</p>
+          <p>Consulta la disponibilidad para la fecha y franja seleccionadas.</p>
         </div>
       }
     </div>
@@ -174,7 +174,7 @@
     <div class="reservation-panel reservation-panel--full-width">
       <div class="section-heading">
         <h2>Revisión pendiente</h2>
-        <p>Espacio de monitoría y administración para confirmar o rechazar solicitudes pendientes.</p>
+        <p>Los monitores y administradores pueden confirmar o rechazar las solicitudes pendientes.</p>
       </div>
 
       <div class="panel-actions panel-actions--top">
@@ -253,7 +253,7 @@
       <div class="reservation-request-modal" role="dialog" aria-modal="true" aria-labelledby="reservation-request-title" (click)="$event.stopPropagation()">
         <div class="section-heading section-heading--compact">
           <h2 id="reservation-request-title">Solicitar reserva</h2>
-          <p>Podés agregar una nota opcional antes de enviar la solicitud para la fecha y franja seleccionadas.</p>
+          <p>Puedes agregar una nota opcional antes de enviar la solicitud para la fecha y franja seleccionadas.</p>
         </div>
 
         <div class="summary-strip summary-strip--modal">

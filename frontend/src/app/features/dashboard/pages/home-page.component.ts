@@ -27,7 +27,7 @@ export class HomePageComponent {
   protected readonly activeHeroSlide = computed(() => this.heroSlides[this.activeHeroIndex()]);
   protected readonly heroTitle = 'Tiro con arco, formación y vida de club en un mismo lugar';
   protected readonly heroDescription =
-    'Descubrí entrenamientos, cursos de iniciación y todo lo necesario para sumarte a la comunidad del club.';
+    'Descubre entrenamientos, cursos de iniciación y todo lo necesario para unirte a la comunidad del club.';
   protected readonly heroActions: readonly HeroAction[] = [
     {
       label: 'Cursos de iniciación',

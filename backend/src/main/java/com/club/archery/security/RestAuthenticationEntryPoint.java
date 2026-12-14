@@ -34,7 +34,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
                 Instant.now(),
                 HttpStatus.UNAUTHORIZED.value(),
                 "UNAUTHORIZED",
-                "Se requiere autenticacion para acceder a este recurso.",
+                "Se requiere autenticación para acceder a este recurso.",
                 request.getRequestURI()
         ));
     }

@@ -48,7 +48,7 @@ public class LoggingClassCancellationEmailSender implements ClassCancellationEma
     private String formatBowCategory(String bowCategory) {
         return switch (bowCategory) {
             case "OLYMPIC" -> "Olímpico";
-            case "BAREBOW" -> "Barebow";
+            case "BAREBOW" -> "Arco desnudo";
             case "COMPOUND" -> "Compuesto";
             default -> bowCategory;
         };

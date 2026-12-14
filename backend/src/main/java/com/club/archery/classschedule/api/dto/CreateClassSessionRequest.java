@@ -16,9 +16,9 @@ public record CreateClassSessionRequest(
         TimeSlot timeSlot,
         @NotNull(message = "El tipo de arco es obligatorio.")
         BowType bowType,
-        @NotNull(message = "La categoria del arco es obligatoria.")
+        @NotNull(message = "La categoría del arco es obligatoria.")
         BowCategory bowCategory,
-        @Size(max = 1000, message = "Las notas deben tener como maximo 1000 caracteres.")
+        @Size(max = 1000, message = "Las notas deben tener como máximo 1000 caracteres.")
         String notes
 ) {
 }

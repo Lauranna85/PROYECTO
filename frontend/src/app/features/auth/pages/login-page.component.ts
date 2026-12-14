@@ -55,7 +55,7 @@ export class LoginPageComponent {
       this.errorMessage.set(
         resolveErrorMessage(error, {
           fallback: 'No se pudo iniciar sesión. Revisa tus credenciales e inténtalo nuevamente.',
-          offlineMessage: 'No se puede conectar con el backend. Confirma que la API esté en ejecución y accesible desde el frontend.'
+          offlineMessage: 'No se puede conectar con el servidor. Confirma que la API esté en ejecución y accesible desde la aplicación web.'
         })
       );
     } finally {

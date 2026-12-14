@@ -143,7 +143,7 @@ class FataResultadosIntegrationTest {
                         .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.code").value("BAD_GATEWAY"))
-                .andExpect(jsonPath("$.message").value("Athlete detail was not found in resultados.php detail page."))
+                .andExpect(jsonPath("$.message").value("No se encontraron los datos del deportista en la página de detalles de resultados.php."))
                 .andExpect(jsonPath("$.path").value("/api/v1/admin/fata/sync/" + SOURCE_CODE));
 
         var source = fataSourceRepository.findByCode(SOURCE_CODE).orElseThrow();
@@ -151,7 +151,7 @@ class FataResultadosIntegrationTest {
 
         assertThat(syncRun.getStatus().name()).isEqualTo("FAILED");
         assertThat(syncRun.getFinishedAt()).isEqualTo(java.time.LocalDateTime.of(2026, 7, 7, 18, 0));
-        assertThat(syncRun.getErrorMessage()).isEqualTo("Athlete detail was not found in resultados.php detail page.");
+        assertThat(syncRun.getErrorMessage()).isEqualTo("No se encontraron los datos del deportista en la página de detalles de resultados.php.");
         assertThat(fataRankingSnapshotRepository.findAllBySource_IdOrderByFetchedAtDescIdDesc(source.getId())).isEmpty();
         assertThat(fataRankingEntryRepository.findAll()).isEmpty();
 

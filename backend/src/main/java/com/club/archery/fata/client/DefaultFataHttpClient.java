@@ -25,7 +25,7 @@ public class DefaultFataHttpClient implements FataHttpClient {
     public String fetch(String url) {
         URI uri = URI.create(url);
         if (!"https".equalsIgnoreCase(uri.getScheme())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "FATA sync requires an HTTPS source URL.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La sincronización con la FATA requiere una URL de origen que utilice HTTPS.");
         }
 
         HttpRequest request = HttpRequest.newBuilder(uri)
@@ -39,15 +39,15 @@ public class DefaultFataHttpClient implements FataHttpClient {
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_GATEWAY,
-                        "FATA source returned HTTP " + response.statusCode() + "."
+                        "La fuente de la FATA devolvió el código HTTP " + response.statusCode() + "."
                 );
             }
             return response.body();
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "FATA sync was interrupted.", exception);
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Se interrumpió la sincronización con la FATA.", exception);
         } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "FATA source could not be fetched.", exception);
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "No se pudieron obtener los datos de la fuente de la FATA.", exception);
         }
     }
 }

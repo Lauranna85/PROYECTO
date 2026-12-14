@@ -62,7 +62,7 @@ describe('AdminDashboardPageComponent', () => {
     expect(text).not.toContain('Sincronizar ahora');
     expect(text).not.toContain('Sincronización FATA');
     expect(text).not.toContain('Abrir sincronización');
-    expect(text).not.toContain('Administración de palmar�s');
+    expect(text).not.toContain('Administración de palmarés');
     expect(text).not.toContain('Directorio de miembros');
     expect(text).not.toContain('Acceso operativo complementario');
     expect(text).not.toContain('Los flujos cotidianos de aprobación o rechazo');

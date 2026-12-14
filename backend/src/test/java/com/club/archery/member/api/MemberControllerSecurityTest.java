@@ -61,7 +61,7 @@ class MemberControllerSecurityTest {
     void getCurrentMemberShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/members/me"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticación para acceder a este recurso."));
 
         verifyNoInteractions(memberService);
     }
@@ -113,7 +113,7 @@ class MemberControllerSecurityTest {
     void getMemberByIdShouldRequireAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/members/7"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Se requiere autenticacion para acceder a este recurso."));
+                .andExpect(jsonPath("$.message").value("Se requiere autenticación para acceder a este recurso."));
 
         verifyNoInteractions(memberService);
     }
@@ -251,7 +251,7 @@ class MemberControllerSecurityTest {
         when(memberService.updateMemberAsAdmin(org.mockito.ArgumentMatchers.eq(11L), org.mockito.ArgumentMatchers.any()))
                 .thenThrow(new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.CONFLICT,
-                        "Los cambios de correo o telefono de administradores deben confirmarse desde el flujo de verificacion dedicado."
+                        "Los cambios de correo o teléfono de administradores deben confirmarse desde el flujo de verificación dedicado."
                 ));
 
         mockMvc.perform(put("/api/v1/admin/members/11")
@@ -304,7 +304,7 @@ class MemberControllerSecurityTest {
                         "LOG_ONLY",
                         "a***n@example.com",
                         java.time.LocalDateTime.of(2026, 7, 2, 12, 10),
-                        "Codigo registrado en logs."
+                        "Código guardado en los registros del servidor."
                 ));
 
         mockMvc.perform(post("/api/v1/admin/profile/contact-change/request")
@@ -360,7 +360,7 @@ class MemberControllerSecurityTest {
                                 null,
                                 Set.of("ROLE_ADMIN")
                         ),
-                        "El cambio de contacto del administrador se aplico correctamente."
+                        "El cambio de contacto del administrador se aplicó correctamente."
                 ));
 
         mockMvc.perform(post("/api/v1/admin/profile/contact-change/confirm")
@@ -373,7 +373,7 @@ class MemberControllerSecurityTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.member.email").value("admin.updated@example.com"))
-                .andExpect(jsonPath("$.message").value("El cambio de contacto del administrador se aplico correctamente."));
+                .andExpect(jsonPath("$.message").value("El cambio de contacto del administrador se aplicó correctamente."));
 
         verify(adminContactChangeService).confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any());
     }
@@ -385,7 +385,7 @@ class MemberControllerSecurityTest {
         when(adminContactChangeService.confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any()))
                 .thenThrow(new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.BAD_REQUEST,
-                        "El codigo de verificacion no es valido."
+                        "El código de verificación no es válido."
                 ));
 
         mockMvc.perform(post("/api/v1/admin/profile/contact-change/confirm")
@@ -397,7 +397,7 @@ class MemberControllerSecurityTest {
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("El codigo de verificacion no es valido."));
+                .andExpect(jsonPath("$.message").value("El código de verificación no es válido."));
 
         verify(adminContactChangeService).confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any());
     }
@@ -409,7 +409,7 @@ class MemberControllerSecurityTest {
         when(adminContactChangeService.confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any()))
                 .thenThrow(new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.CONFLICT,
-                        "El codigo de verificacion vencio. Solicita uno nuevo para continuar."
+                        "El código de verificación ha caducado. Solicita uno nuevo para continuar."
                 ));
 
         mockMvc.perform(post("/api/v1/admin/profile/contact-change/confirm")
@@ -421,7 +421,7 @@ class MemberControllerSecurityTest {
                                 }
                                 """))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("El codigo de verificacion vencio. Solicita uno nuevo para continuar."));
+                .andExpect(jsonPath("$.message").value("El código de verificación ha caducado. Solicita uno nuevo para continuar."));
 
         verify(adminContactChangeService).confirmContactChange(org.mockito.ArgumentMatchers.eq(1L), org.mockito.ArgumentMatchers.any());
     }

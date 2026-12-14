@@ -134,14 +134,14 @@ public class AdminContactChangeService {
             verification.setConsumedAt(now);
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "El codigo de verificacion vencio. Solicita uno nuevo para continuar."
+                    "El código de verificación ha caducado. Solicita uno nuevo para continuar."
             );
         }
 
         if (!passwordEncoder.matches(request.code().trim(), verification.getVerificationCodeHash())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "El codigo de verificacion no es valido."
+                    "El código de verificación no es válido."
             );
         }
 
@@ -154,7 +154,7 @@ public class AdminContactChangeService {
 
         return new AdminContactChangeConfirmResponse(
                 memberMapper.toCurrentProfileResponse(savedAdmin),
-                "El cambio de contacto del administrador se aplico correctamente."
+                "El cambio de contacto del administrador se aplicó correctamente."
         );
     }
 
@@ -166,7 +166,7 @@ public class AdminContactChangeService {
                 .anyMatch(role -> role.getCode() == RoleCode.ROLE_ADMIN);
 
         if (!admin) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Este flujo solo esta disponible para administradores.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Esta función solo está disponible para administradores.");
         }
 
         return member;
@@ -194,10 +194,10 @@ public class AdminContactChangeService {
 
     private String buildRequestMessage(AdminContactChangeEmailDeliveryMode deliveryMode) {
         if (deliveryMode == AdminContactChangeEmailDeliveryMode.EMAIL) {
-            return "Se envio un codigo de verificacion al correo actual del administrador para confirmar el cambio de contacto.";
+            return "Se envió un código de verificación al correo actual del administrador para confirmar el cambio de contacto.";
         }
 
-        return "Se genero un codigo de verificacion para confirmar el cambio de contacto. En este entorno el correo real todavia no esta integrado, por lo que el codigo quedo registrado solo en los logs del servidor.";
+        return "Se generó un código de verificación para confirmar el cambio de contacto. El envío de correo no está configurado en este entorno. El código solo está disponible en los registros del servidor.";
     }
 
     private String maskEmail(String email) {

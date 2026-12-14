@@ -146,7 +146,7 @@ class ReservationServiceImplTest {
 
         assertThatThrownBy(() -> reservationService.createReservation(7L, List.of("ROLE_STUDENT"), request))
                 .isInstanceOf(TargetReservationConflictException.class)
-                .hasMessageContaining("No hay cupo disponible")
+                .hasMessageContaining("No hay plazas disponibles")
                 .hasMessageContaining("turno mañana");
     }
 

@@ -12,7 +12,7 @@
   <section class="hero-panel">
     <div class="hero-copy">
       <span class="summary-label">Consulta por fecha</span>
-      <h3>Seleccioná un día para revisar reservas y cancelaciones</h3>
+      <h3>Selecciona un día para revisar reservas y cancelaciones</h3>
       <p>La fecha elegida filtra el listado administrativo disponible para que puedas revisar con claridad quién reservó, qué se canceló y en qué estado quedó cada solicitud.</p>
     </div>
 
@@ -54,7 +54,7 @@
 
   <div class="info-box">
     <strong>{{ selectedDateLabel() }}</strong>
-    <p>No aprueba, rechaza ni cancela directamente. La fecha trabaja sobre el listado administrativo ya cargado. Si necesitás refrescar estados antes de revisar el día, actualizá este panel. Para actuar sobre una solicitud concreta, usá la pantalla operativa de <a routerLink="/reservations">reservas</a>.</p>
+    <p>La fecha filtra la lista ya cargada. Actualiza el panel para ver los últimos cambios. Para aprobar, rechazar o cancelar una solicitud, ve a <a routerLink="/reservations">reservas</a>.</p>
   </div>
 
   @if (isLoading()) {

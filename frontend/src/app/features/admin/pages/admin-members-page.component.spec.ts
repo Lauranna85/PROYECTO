@@ -135,7 +135,7 @@ describe('AdminMembersPageComponent', () => {
 
     expect(listMembers).toHaveBeenCalledTimes(1);
     expect(consoleWarn).toHaveBeenCalledWith('[AdminMembersPage] search blocked because query is empty after normalization');
-    expect(fixture.nativeElement.textContent).toContain('Ingresá un nombre, apellido, correo o número de licencia');
+    expect(fixture.nativeElement.textContent).toContain('Introduce un nombre, apellido, correo o número de licencia');
   });
 
   it('accepts email-style identifiers used by admins in practice', async () => {
@@ -348,7 +348,7 @@ describe('AdminMembersPageComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(confirmSpy).toHaveBeenCalledWith('¿Querés dar de baja a Alice Archer para retirarlo del directorio activo?');
+    expect(confirmSpy).toHaveBeenCalledWith('¿Quieres dar de baja a Alice Archer para retirarlo del directorio activo?');
     expect(disableMember).toHaveBeenCalledWith(7);
     expect(fixture.nativeElement.textContent).toContain('Miembro deshabilitado y retirado del directorio activo correctamente.');
     expect(fixture.nativeElement.textContent).not.toContain('Alice Archer');

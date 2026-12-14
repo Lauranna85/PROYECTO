@@ -30,7 +30,7 @@ const ENUM_TRANSLATIONS: Record<string, string> = {
   TRADITIONAL: 'Tradicional',
   COMPOUND: 'Compuesto',
   OLYMPIC: 'Olímpico',
-  BAREBOW: 'Barebow',
+  BAREBOW: 'Arco desnudo',
   CADET: 'Cadete / U18',
   U15: 'U15',
   U18: 'Cadete / U18',
@@ -111,7 +111,7 @@ export function resolveErrorMessage(error: unknown, options: ErrorResolutionOpti
     }
 
     if (error.status === 0) {
-      return options.offlineMessage ?? 'No es posible conectar con el backend en este momento.';
+      return options.offlineMessage ?? 'No es posible conectar con el servidor en este momento.';
     }
   }
 

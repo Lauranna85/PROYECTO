@@ -28,7 +28,7 @@
       @if (normalizedSearchQuery()) {
         Consulta lista: "{{ normalizedSearchQuery() }}"
       } @else {
-        Escribí un nombre, apellido, correo o licencia para habilitar la búsqueda.
+        Escribe un nombre, apellido, correo o licencia para habilitar la búsqueda.
       }
     </p>
 
@@ -45,7 +45,7 @@
     <div class="status-box status-box--info" aria-live="polite">Cargando miembros...</div>
   } @else if (!hasSearched()) {
     <div class="empty-state">
-      <p>Usá el buscador para localizar miembros concretos por nombre, apellido, correo o licencia.</p>
+      <p>Usa el buscador para localizar miembros concretos por nombre, apellido, correo o licencia.</p>
     </div>
   } @else if (members().length === 0) {
     <div class="empty-state">

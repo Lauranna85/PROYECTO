@@ -204,11 +204,11 @@ public class GlobalExceptionHandler {
 
     private String defaultMessageFor(HttpStatus status) {
         return switch (status) {
-            case BAD_REQUEST -> "La solicitud no es valida.";
-            case UNAUTHORIZED -> "No esta autorizado para realizar esta accion.";
-            case FORBIDDEN -> "No tiene permiso para acceder a este recurso.";
-            case NOT_FOUND -> "No se encontro el recurso solicitado.";
-            case CONFLICT -> "La solicitud entro en conflicto con el estado actual del recurso.";
+            case BAD_REQUEST -> "La solicitud no es válida.";
+            case UNAUTHORIZED -> "No tienes autorización para realizar esta acción.";
+            case FORBIDDEN -> "No tienes permiso para acceder a este recurso.";
+            case NOT_FOUND -> "No se encontró el recurso solicitado.";
+            case CONFLICT -> "La solicitud entró en conflicto con el estado actual del recurso.";
             case INTERNAL_SERVER_ERROR -> "Se produjo un error interno del servidor.";
             default -> status.getReasonPhrase();
         };

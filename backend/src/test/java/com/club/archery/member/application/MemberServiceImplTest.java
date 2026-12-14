@@ -246,7 +246,7 @@ class MemberServiceImplTest {
                 CompetitionCategory.NOVICE
         )))
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
-                .hasMessageContaining("flujo de verificacion dedicado");
+                .hasMessageContaining("flujo de verificación dedicado");
 
         verify(memberRepository, never()).findByEmailIgnoreCase(any());
         verify(memberRepository, never()).saveAndFlush(any(Member.class));
@@ -304,7 +304,7 @@ class MemberServiceImplTest {
                 CompetitionCategory.U21
         )))
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
-                .hasMessageContaining("flujo de verificacion por correo");
+                .hasMessageContaining("flujo de verificación por correo");
     }
 
     @Test

@@ -144,7 +144,7 @@ export class ProfilePageComponent {
       this.loadErrorMessage.set(
         resolveErrorMessage(error, {
           fallback: 'No se puede cargar el perfil del miembro autenticado en este momento.',
-          offlineMessage: 'No se puede conectar con el backend mientras se carga el perfil.'
+          offlineMessage: 'No se puede conectar con el servidor mientras se carga el perfil.'
         })
       );
     } finally {
@@ -175,7 +175,7 @@ export class ProfilePageComponent {
       this.saveErrorMessage.set(
         resolveErrorMessage(error, {
           fallback: 'No se pueden guardar los cambios del perfil en este momento.',
-          offlineMessage: 'No se puede conectar con el backend mientras se guarda el perfil.'
+          offlineMessage: 'No se puede conectar con el servidor mientras se guarda el perfil.'
         })
       );
     } finally {
@@ -209,7 +209,7 @@ export class ProfilePageComponent {
       this.saveErrorMessage.set(
         resolveErrorMessage(error, {
           fallback: 'No se puede confirmar el cambio de contacto del administrador en este momento.',
-          offlineMessage: 'No se puede conectar con el backend mientras se confirma el cambio de contacto.'
+          offlineMessage: 'No se puede conectar con el servidor mientras se confirma el cambio de contacto.'
         })
       );
     } finally {
@@ -296,7 +296,7 @@ export class ProfilePageComponent {
       this.saveErrorMessage.set(
         resolveErrorMessage(error, {
           fallback: 'No se puede iniciar la verificación del cambio de contacto en este momento.',
-          offlineMessage: 'No se puede conectar con el backend mientras se solicita el código de verificación.'
+          offlineMessage: 'No se puede conectar con el servidor mientras se solicita el código de verificación.'
         })
       );
     } finally {

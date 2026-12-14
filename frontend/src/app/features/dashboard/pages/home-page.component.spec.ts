@@ -31,7 +31,7 @@ describe('HomePageComponent', () => {
 
     expect(fixture.nativeElement.querySelector('.hero-copy')).not.toBeNull();
     expect(text).toContain('Tiro con arco, formación y vida de club en un mismo lugar');
-    expect(text).toContain('Descubrí entrenamientos, cursos de iniciación y todo lo necesario para sumarte a la comunidad del club.');
+    expect(text).toContain('Descubre entrenamientos, cursos de iniciación y todo lo necesario para unirte a la comunidad del club.');
     expect(text).toContain('Cursos de iniciación');
     expect(text).toContain('Acceso de socios');
     expect(text).toContain('Entrenamientos con foco y continuidad');

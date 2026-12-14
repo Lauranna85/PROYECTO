@@ -85,7 +85,7 @@ describe('ReservationsPageComponent', () => {
     fixture.detectChanges();
 
     expect(loadAvailability).toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('Hay cupo disponible');
+    expect(fixture.nativeElement.textContent).toContain('Hay plazas disponibles');
     expect(fixture.nativeElement.textContent).toContain('3 libres');
   });
 
@@ -183,7 +183,7 @@ describe('ReservationsPageComponent', () => {
     const submitButton = fixture.nativeElement.querySelectorAll('.form-actions button')[1] as HTMLButtonElement;
 
     expect(fixture.nativeElement.textContent).not.toContain('3 libres');
-    expect(fixture.nativeElement.textContent).toContain('Consultá disponibilidad para la fecha y franja seleccionadas.');
+    expect(fixture.nativeElement.textContent).toContain('Consulta la disponibilidad para la fecha y franja seleccionadas.');
     expect(submitButton.disabled).toBe(true);
   });
 
@@ -241,7 +241,7 @@ describe('ReservationsPageComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('1 libres');
-    expect(fixture.nativeElement.textContent).toContain('Hay cupo disponible');
+    expect(fixture.nativeElement.textContent).toContain('Hay plazas disponibles');
 
     requestA.resolve([
       {
@@ -259,7 +259,7 @@ describe('ReservationsPageComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('1 libres');
     expect(fixture.nativeElement.textContent).not.toContain('3 libres');
-    expect(fixture.nativeElement.textContent).not.toContain('Consultá disponibilidad para la fecha y franja seleccionadas.');
+    expect(fixture.nativeElement.textContent).not.toContain('Consulta la disponibilidad para la fecha y franja seleccionadas.');
   });
 
   async function configureTestingModule(roles: string[]): Promise<void> {

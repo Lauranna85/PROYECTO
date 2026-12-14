@@ -84,7 +84,7 @@ public class MemberServiceImpl implements MemberService {
         if (isAdmin(member)) {
             throw new org.springframework.web.server.ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Los administradores deben confirmar los cambios de contacto desde el flujo de verificacion por correo."
+                    "Los administradores deben confirmar los cambios de contacto desde el flujo de verificación por correo."
             );
         }
         memberMapper.applyCurrentMemberProfileUpdate(member, request);
@@ -94,7 +94,7 @@ public class MemberServiceImpl implements MemberService {
         } catch (DataIntegrityViolationException exception) {
             throw new org.springframework.web.server.ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "La actualizacion del perfil entro en conflicto con los datos almacenados."
+                    "La actualización del perfil entró en conflicto con los datos almacenados."
             );
         }
     }
@@ -117,7 +117,7 @@ public class MemberServiceImpl implements MemberService {
         } catch (DataIntegrityViolationException exception) {
             throw new org.springframework.web.server.ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "La actualizacion del miembro entro en conflicto con los datos almacenados."
+                    "La actualización del miembro entró en conflicto con los datos almacenados."
             );
         }
     }
@@ -225,7 +225,7 @@ public class MemberServiceImpl implements MemberService {
         if (emailChanged || phoneChanged) {
             throw new org.springframework.web.server.ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Los cambios de correo o telefono de administradores deben confirmarse desde el flujo de verificacion dedicado."
+                    "Los cambios de correo o teléfono de administradores deben confirmarse desde el flujo de verificación dedicado."
             );
         }
     }
