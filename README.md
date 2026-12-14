@@ -1,5 +1,33 @@
 # Archery Club Platform: gestión de un club de tiro con arco
 
+## Aplicación Android
+
+[Descargar el APK de prueba para el emulador](https://raw.githubusercontent.com/Lauranna85/PROYECTO/master/descargas/Club-Arco-1.0.0-debug.apk)
+
+Esta versión de depuración está firmada con una clave de desarrollo y requiere Android 8.0 o posterior. Para iniciar sesión y consultar datos, arranca los servicios de Docker como se explica más abajo. El APK se conecta al servidor del equipo desde el emulador de Android Studio mediante `http://10.0.2.2:8080/api/v1/`. Para instalarlo, arrastra el APK a la ventana del emulador.
+
+### Generar el APK desde Windows
+
+Instala el JDK 17 o 21 y la plataforma Android SDK 35. Abre `mobile/` en Android Studio para que configure la ruta del SDK en `mobile/local.properties`. También puedes copiar `mobile/local.properties.example` y ajustar `sdk.dir`.
+
+Desde la raíz del repositorio, ejecuta en PowerShell:
+
+```powershell
+.\mobile\gradlew.bat -p mobile :app:assembleDebug "-PmobileApiBaseUrl=http://10.0.2.2:8080/api/v1/"
+```
+
+Gradle genera el archivo `mobile/app/build/outputs/apk/debug/app-debug.apk`. Para ejecutar las pruebas unitarias, usa `.\mobile\gradlew.bat -p mobile :app:testDebugUnitTest`.
+
+### Usar un teléfono físico
+
+Conecta el teléfono y el equipo a la misma red. Sustituye la IP de ejemplo por la del equipo que ejecuta el servidor, conserva la barra final y vuelve a compilar:
+
+```powershell
+.\mobile\gradlew.bat -p mobile :app:assembleDebug "-PmobileApiBaseUrl=http://192.168.1.20:8080/api/v1/"
+```
+
+Comprueba que el puerto 8080 sea accesible desde el teléfono. Copia el APK recién generado al dispositivo y ábrelo para instalarlo. Consulta la [guía de Android](mobile/README.md) para configurar el entorno.
+
 ## Entorno local con Docker
 
 El entorno local incluye tres servicios:
