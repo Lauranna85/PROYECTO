@@ -115,7 +115,7 @@ class ReservationsViewModel(
 
         if (currentState.availability?.hasCapacity != true) {
             _uiState.value = currentState.copy(
-                submissionErrorMessage = "No hay cupo disponible para la fecha y franja seleccionadas.",
+                submissionErrorMessage = "No hay plazas disponibles para la fecha y franja seleccionadas.",
                 successMessage = null
             )
             return
@@ -140,7 +140,7 @@ class ReservationsViewModel(
                 val successMessage = if (reservation.status == "PENDING") {
                     "La solicitud de reserva se envió correctamente y quedó pendiente de revisión."
                 } else {
-                    "La reserva se creó correctamente y ya quedó aprobada."
+                    "La reserva se creó correctamente y ya está aprobada."
                 }
 
                 _uiState.value = (_uiState.value ?: currentState).copy(

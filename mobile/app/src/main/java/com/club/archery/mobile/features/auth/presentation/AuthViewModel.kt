@@ -92,7 +92,7 @@ class AuthViewModel(
         if (email.isBlank() || password.isBlank()) {
             _uiState.value = currentState.copy(
                 email = email,
-                errorMessage = "Completá email y contraseña para continuar."
+                errorMessage = "Introduce tu correo electrónico y tu contraseña para continuar."
             )
             return
         }
@@ -106,7 +106,7 @@ class AuthViewModel(
                 _uiState.value = (_uiState.value ?: AuthUiState()).copy(isSubmitting = false, errorMessage = null)
             }.onFailure { throwable ->
                 val message = (throwable as? AppException)?.message
-                    ?: "No se pudo iniciar sesión. Intentá nuevamente."
+                    ?: "No se pudo iniciar sesión. Inténtalo de nuevo."
 
                 _uiState.value = (_uiState.value ?: AuthUiState()).copy(
                     isSubmitting = false,
@@ -136,7 +136,7 @@ class AuthViewModel(
                 )
             }.onFailure { throwable ->
                 val message = (throwable as? AppException)?.message
-                    ?: "No se pudo completar el registro. Intentá nuevamente."
+                    ?: "No se pudo completar el registro. Inténtalo de nuevo."
 
                 _uiState.value = (_uiState.value ?: AuthUiState()).copy(
                     mode = AuthMode.REGISTER,

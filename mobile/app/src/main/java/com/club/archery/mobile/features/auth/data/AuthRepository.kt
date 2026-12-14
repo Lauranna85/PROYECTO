@@ -78,7 +78,7 @@ class AuthRepository(
         } catch (exception: Throwable) {
             if (!_sessionState.value.isAuthenticated) {
                 clearLocalSession()
-                throw AppException("La sesión devuelta por el backend no pudo validarse. Volvé a intentar.", exception)
+                throw AppException("No se pudo validar la sesión con el servidor. Inténtalo de nuevo.", exception)
             }
             throw mapException(exception)
         }
@@ -144,7 +144,7 @@ class AuthRepository(
                         } catch (retryException: Throwable) {
                             if (retryException is HttpException && retryException.code() in listOf(401, 403)) {
                                 clearLocalSession()
-                                throw AppException("Tu sesión ya no es válida. Volvé a iniciar sesión.", retryException)
+                                throw AppException("Tu sesión ya no es válida. Vuelve a iniciar sesión.", retryException)
                             }
 
                             throw retryException
@@ -152,12 +152,12 @@ class AuthRepository(
                     }
 
                     clearLocalSession()
-                    throw AppException("Tu sesión ya no es válida. Volvé a iniciar sesión.", exception)
+                    throw AppException("Tu sesión ya no es válida. Vuelve a iniciar sesión.", exception)
                 }
 
                 if (exception.code() == 403) {
                     clearLocalSession()
-                    throw AppException("Tu sesión ya no es válida. Volvé a iniciar sesión.", exception)
+                    throw AppException("Tu sesión ya no es válida. Vuelve a iniciar sesión.", exception)
                 }
             }
 
@@ -204,7 +204,7 @@ class AuthRepository(
             }
 
             throw when (exception) {
-                is IOException -> AppException("No se pudo renovar la sesión. Verificá la conexión e intentá nuevamente.", exception)
+                is IOException -> AppException("No se pudo renovar la sesión. Comprueba la conexión e inténtalo de nuevo.", exception)
                 is HttpException -> AppException(
                     parseApiErrorMessage(
                         exception = exception,
@@ -301,9 +301,9 @@ class AuthRepository(
 
     private fun mapRegistrationException(exception: Throwable): Throwable = when (exception) {
         is AppException -> exception
-        is IOException -> AppException("No se pudo enviar el registro. Verificá la red y la URL del backend.")
+        is IOException -> AppException("No se pudo enviar el registro. Comprueba la conexión de red y la URL del servidor.")
         is HttpException -> AppException(parseRegistrationErrorMessage(exception), exception)
-        else -> AppException("Ocurrió un problema inesperado al enviar el registro. Intentá nuevamente.", exception)
+        else -> AppException("Ocurrió un problema inesperado al enviar el registro. Inténtalo de nuevo.", exception)
     }
 
     private fun mapApiException(
@@ -312,7 +312,7 @@ class AuthRepository(
         handleAuthStatusCodes: Boolean = false
     ): Throwable = when (exception) {
         is AppException -> exception
-        is IOException -> AppException("No se pudo conectar con el servidor. Verificá la red y la URL del backend.")
+        is IOException -> AppException("No se pudo conectar con el servidor. Comprueba la conexión de red y la URL del servidor.")
         is HttpException -> AppException(
             parseApiErrorMessage(
                 exception = exception,
@@ -321,7 +321,7 @@ class AuthRepository(
             ),
             exception
         )
-        else -> AppException("Ocurrió un problema inesperado. Intentá nuevamente.", exception)
+        else -> AppException("Ocurrió un problema inesperado. Inténtalo de nuevo.", exception)
     }
 
     private fun parseApiErrorMessage(
@@ -330,8 +330,8 @@ class AuthRepository(
         handleAuthStatusCodes: Boolean
     ): String {
         val fallback = when {
-            handleAuthStatusCodes && exception.code() == 401 -> "Email o contraseña incorrectos."
-            handleAuthStatusCodes && exception.code() == 403 -> "Tu cuenta todavía no está habilitada para ingresar."
+            handleAuthStatusCodes && exception.code() == 401 -> "El correo electrónico o la contraseña no son válidos."
+            handleAuthStatusCodes && exception.code() == 403 -> "Tu cuenta aún no está habilitada para iniciar sesión."
             else -> defaultMessage
         }
 
@@ -351,11 +351,11 @@ class AuthRepository(
         }
 
         return when {
-            exception.code() >= 500 -> "No se puede enviar el registro en este momento. Intentá nuevamente más tarde."
+            exception.code() >= 500 -> "No se puede enviar el registro en este momento. Inténtalo más tarde."
             apiError?.code == "DUPLICATE_EMAIL" -> "Ya existe una cuenta con ese correo electrónico."
             apiError?.code == "DUPLICATE_DNI" -> "Ya existe una cuenta con ese DNI."
-            apiError?.code == "VALIDATION_ERROR" -> "Revisá los datos obligatorios del registro e intentá nuevamente."
-            else -> "No se pudo completar el registro. Revisá los datos enviados e intentá nuevamente."
+            apiError?.code == "VALIDATION_ERROR" -> "Revisa los datos obligatorios del registro e inténtalo de nuevo."
+            else -> "No se pudo completar el registro. Revisa los datos enviados e inténtalo de nuevo."
         }
     }
 

@@ -117,7 +117,7 @@ class PalmaresViewModel(
             hasLoadedRanking = true,
             rankingErrorMessage = null,
             emptyRankingMessage = if (displayedGroups.isEmpty()) {
-                "No hay deportistas que coincidan con “${searchRequest.athleteQuery}” en el ranking seleccionado."
+                "No hay deportistas que coincidan con “${searchRequest.athleteQuery}” en la clasificación seleccionada."
             } else {
                 null
             }
@@ -209,9 +209,9 @@ class PalmaresViewModel(
                 hasLoadedRanking = false,
                 isRankingLoading = false,
                 rankingErrorMessage = if (throwable.isNotFoundError()) null else (throwable as? AppException)?.message
-                    ?: "No se puede cargar el ranking seleccionado en este momento.",
+                    ?: "No se puede cargar la clasificación seleccionada en este momento.",
                 emptyRankingMessage = if (throwable.isNotFoundError()) {
-                    "Todavía no hay un ranking disponible para la fuente seleccionada."
+                    "Todavía no hay una clasificación disponible para la fuente seleccionada."
                 } else {
                     null
                 }

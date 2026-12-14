@@ -14,7 +14,7 @@ class FataRepository(
     }
 
     override suspend fun getLatestRanking(sourceCode: String): FataLatestRanking = authRepository.executeSessionBoundRequest(
-        fallbackMessage = "No se puede cargar el ranking seleccionado en este momento."
+        fallbackMessage = "No se puede cargar la clasificación seleccionada en este momento."
     ) {
         fataApiService.getLatestRanking(sourceCode)
     }
