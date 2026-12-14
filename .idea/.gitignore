@@ -1,8 +1,8 @@
-# Default ignored files
+# Archivos excluidos de forma predeterminada
 /shelf/
 /workspace.xml
-# Editor-based HTTP Client requests
+# Solicitudes del cliente HTTP del editor
 /httpRequests/
-# Datasource local storage ignored files
+# Archivos locales excluidos de los orígenes de datos
 /dataSources/
 /dataSources.local.xml

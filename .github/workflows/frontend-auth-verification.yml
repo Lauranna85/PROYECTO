@@ -1,4 +1,4 @@
-name: Frontend auth verification
+name: Verificación de la autenticación web
 
 on:
   pull_request:
@@ -21,24 +21,24 @@ jobs:
         working-directory: frontend
 
     steps:
-      - name: Check out repository
+      - name: Descargar el repositorio
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install frontend dependencies
+      - name: Instalar las dependencias de la aplicación web
         run: npm ci
 
-      - name: Guard focused frontend tests
+      - name: Comprobar que se ejecuta el conjunto completo de pruebas
         run: npm run test:guard-focused
 
-      - name: Run frontend unit tests
+      - name: Ejecutar las pruebas unitarias de la aplicación web
         run: npx ng test --watch=false
 
-      - name: Build frontend
+      - name: Compilar la aplicación web
         run: npm run build

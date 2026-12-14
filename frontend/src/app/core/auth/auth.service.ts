@@ -60,7 +60,7 @@ export class AuthService {
       try {
         await firstValueFrom(this.authApi.logout({ refreshToken }));
       } catch {
-        // Local logout still completes even if backend token revocation fails.
+        // La sesión local se cierra aunque el servidor no pueda revocar el token.
       }
     }
 

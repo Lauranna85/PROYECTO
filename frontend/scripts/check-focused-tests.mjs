@@ -12,7 +12,7 @@ const violations = [];
 scanDirectory(ROOT);
 
 if (violations.length > 0) {
-  console.error('Focused tests are not allowed:');
+  console.error('No se permiten pruebas marcadas para ejecutarse en exclusiva:');
 
   for (const violation of violations) {
     console.error(`- ${violation}`);

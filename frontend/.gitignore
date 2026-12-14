@@ -1,6 +1,6 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Consulta https://docs.github.com/get-started/getting-started-with-git/ignoring-files para saber cómo excluir archivos.
 
-# Compiled output
+# Archivos compilados
 /dist
 /tmp
 /out-tsc
@@ -11,7 +11,7 @@
 npm-debug.log
 yarn-error.log
 
-# IDEs and editors
+# Entornos de desarrollo y editores
 .idea/
 .project
 .classpath
@@ -29,7 +29,7 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
-# Miscellaneous
+# Varios
 /.angular/cache
 .sass-cache/
 /connect.lock
@@ -39,6 +39,6 @@ testem.log
 /typings
 __screenshots__/
 
-# System files
+# Archivos del sistema
 .DS_Store
 Thumbs.db

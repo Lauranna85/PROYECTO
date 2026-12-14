@@ -2,7 +2,7 @@
 @email = admin@clubarchery.es
 @password = 5mT85kO%uEF?
 
-### Login as seeded admin
+### Iniciar sesión con la cuenta de administración inicial
 # @name login
 POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
@@ -12,17 +12,17 @@ Content-Type: application/json
   "password": "{{password}}"
 }
 
-### Access token from login
+### Token de acceso obtenido al iniciar sesión
 @accessToken = {{login.response.body.accessToken}}
 
-### Refresh token from login
+### Token de renovación obtenido al iniciar sesión
 @refreshToken = {{login.response.body.refreshToken}}
 
-### Get current member profile
+### Consultar el perfil del socio actual
 GET {{baseUrl}}/api/v1/members/me
 Authorization: Bearer {{accessToken}}
 
-### Refresh access token
+### Renovar el token de acceso
 POST {{baseUrl}}/api/v1/auth/refresh
 Content-Type: application/json
 
@@ -30,14 +30,14 @@ Content-Type: application/json
   "refreshToken": "{{refreshToken}}"
 }
 
-### Create palmares entry as admin
+### Crear una entrada del palmarés como administrador
 # @name createPalmares
 POST {{baseUrl}}/api/v1/admin/palmares
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "name": "National Open",
+  "name": "Abierto nacional",
   "modality": "TARGET",
   "environmentType": "OUTDOOR",
   "location": "Madrid",
@@ -47,10 +47,10 @@ Content-Type: application/json
   "active": true
 }
 
-### Championship id from create response
+### Identificador del campeonato obtenido al crearlo
 @palmaresId = {{createPalmares.response.body.id}}
 
-### Upsert championship result as admin
+### Crear o actualizar un resultado del campeonato como administrador
 PUT {{baseUrl}}/api/v1/admin/palmares/{{palmaresId}}/results/1
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
@@ -59,5 +59,5 @@ Content-Type: application/json
   "rankingPosition": 1,
   "score": 640,
   "wonChampionship": true,
-  "notes": "Gold medal"
+  "notes": "Medalla de oro"
 }

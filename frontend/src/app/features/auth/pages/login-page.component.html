@@ -7,7 +7,7 @@
     <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
       <label>
         Correo electrónico
-        <input type="email" formControlName="email" placeholder="member@example.com" autocomplete="email" />
+        <input type="email" formControlName="email" placeholder="socio@example.com" autocomplete="email" />
       </label>
       @if (form.controls.email.touched && form.controls.email.invalid) {
         <p class="field-error">Introduce un correo electrónico válido.</p>
@@ -31,7 +31,7 @@
       }
 
       <button type="submit" [disabled]="form.invalid || isSubmitting()">
-        {{ isSubmitting() ? 'Ingresando...' : 'Ingresar' }}
+        {{ isSubmitting() ? 'Iniciando sesión...' : 'Iniciar sesión' }}
       </button>
     </form>
 
